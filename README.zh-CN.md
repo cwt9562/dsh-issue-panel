@@ -1,185 +1,141 @@
-[English](README.md) | 简体中文
+# Issue Flow
 
-# dsh-mattpocock-workflow
+Issue Flow 是 DeepSeek Harness（DSH）的右侧栏插件：不离开当前会话，就能把工单按一条清晰的流程推进。
+工单系统仍是唯一事实来源——Matt Pocock 的分诊标签、assignee、Pull Request、review 和关闭信号决定
+工单走到哪一步。Issue Flow **不新增流程阶段标签**。
 
-在 DSH 里运行 [mattpocock/skills](https://github.com/mattpocock/skills) 工作流的 MattWorkflow 任务面板插件。
+[English](README.md)
 
-右侧栏新增一个“MattWorkflow”页签，含四个视图：
+## 做什么
 
-- **列表**：读取当前工作区的工单与“可接 / 阻塞 / 已关闭”统计，支持按状态过滤与按「分配给我 / 我创建的」过滤
-  （两者各自独立，可同时开启取并集，并与状态筛选交叉生效）、按状态/更新时间/创建时间/编号/标题排序，
-  并把“新建需求”“+ bug”“to-spec 需求”和每张票技能徽标对应的提示词按用户选择填进当前会话或新会话。
-  “+ 新建需求”注入插件自带的 `/mattwf-feature` 和一个“一句话需求”槽位，“+ bug”注入 `/mattwf-bug` 和
-  现象 / 复现步骤 / 预期行为三个槽位；两个入池命令只把报告写成一张原始工单——缺陷打 `bug` + `needs-triage`，
-  需求只打 `needs-triage`，分类留给 `/triage`；不复现、不翻代码、不拆票，建完后给出票的链接和一行下一步建议就停下。
-  入池命令随插件在内存里注册，不写入用户的技能目录。
-  插件还注册 `/mattwf-close`：改动合并后，用户带上票的引用显式调用时，agent 读这张票的要求、之后的改动与评论，
-  判断能否关闭；能关就先把判断依据写成评论再关票（GitHub / GitLab / Gitea 走各自 CLI，本地 Markdown 把
-  `Status:` 改成 `resolved`），不能关或判断不了就只报告差什么，不动票、不改状态标签。
-  “+ to-spec 需求”注入 `/to-spec` 和一个“需求描述：”槽位，不先入池：需求已经清楚时由技能直接建一张带规格、
-  带 `ready-for-agent` 的需求票，之后按需拆票、实现；建票与打标签都在技能正文里，面板不代为执行。
-  点击工单行打开详情；列表行与详情头部的技能徽标共用同一套判定，点击才填入对应技能的提示词；不可开工的票显示原因徽标，不提供注入入口。
-  开放工单的列表行与详情头部都通过同一个「手动技能」菜单提供手动技能（`/research`、`/codebase-design`、`/prototype`）：面板不自动推荐，详情里的入口排在关闭按钮之前；每项写明适用场景，并分左右两段：左侧把「手势 + 引用」（如 `/research #25`）填进当前会话，右侧用同一段提示词开新会话。
-  有正文摘要的行在标题下显示一行纯文本摘要（最多 240 个码点），没有摘要时不占位。
-  详情头部有手动刷新按钮：重读这张票并同步列表快照，失败时保留旧内容、在头部下方说明原因，不把详情切成错误页。
-  工单提示词只有技能手势和工单引用（如 `/implement #40`），取票、实现、验证与复审都写在技能正文里，面板不复述。
-  顶部三个按钮与工单技能徽标都是分裂动作：主键填进当前会话，右侧小箭头用同一段提示词直接开一个新会话
-  （沿用当前工作区，草稿策略是追加，不自动发送）。环境检查的会话动作仍然只填当前会话。
-  宿主不提供新建会话能力时只禁用小箭头，并在悬停说明与能力诊断里给出原因。
-  默认只看未关闭工单，并按“可接 → 阻塞 → 其他开放 → 已关闭”排序；筛选、人员开关、排序键、布局与方向按工作区记住，
-  重新打开面板或切回该工作区时恢复。偏好只存在浏览器本地存储里，不随工作区删除而清理，最多保留 50 个工作区条目；
-  存储不可用时静默退回默认视图；
-  列表头右侧布局切换的左边有一个「行内显示」图标（滑杆），两个入口同在一个分段组里；点开浮层后是四个开关：分配人、创建人、创建时间与更新时间；
-  创建人与创建时间默认打开（与加入开关前的行内信息一致），更新时间与分配人默认关闭，四个开关都按工作区记住。
-  创建人与分配人同时显示时，两组各自带「创建人」「分配人」角色标签，同名用户也能区分；只剩一组时不加标签，保持行内紧凑。
-  创建时间不再依附创建人：没有创建人的行（本地 Markdown）也显示「创建 X」，关掉创建人时时间照常显示；
-  只在创建人与创建时间同排时保留裸露的相对创建时间。
-  打开「更新时间」后，时间区追加「更新 Y」，与创建时间并排时两段都带前缀；
-  打开「分配人」后，标签之后显示带头像的分配人名（最多两个，其余折成 `+N`，悬停可看完整名单），
-  没有头像地址时回退首字母色块；没有分配人的行不渲染占位；本地 Markdown 后端不提供分配人开关；
-  列表支持**平铺**与**父子**两种布局，默认平铺：父子布局用已加载且通过当前筛选的票建树，子票逐层缩进，
-  父行可收起整棵子树并显示可见子票数；父票被筛掉、还没加载、在别的仓库或是 GitLab epic 时，子票升到顶层并显示父级引用徽标，
-  不伪造父行。GitHub 用原生子工单，GitLab 用工作项层级（列表返回后按每批最多 100 张票用一次 GraphQL 补齐，失败时只禁用父子布局、列表照常），
-  本地 Markdown 用 `Parent:` 行；Gitea 没有原生子工单，用子票正文首行的 `Part of #编号`。布局只改变组织方式：
-  判定、统计、筛选、排序、技能徽标、提示词注入与详情都不变；布局按工作区记住，切换不发请求；
+在右侧栏点击 `+`，选择 **Issue Flow**。面板顶部有 **Issue / PR / Wiki / 环境检查** 四个页签；
+PR 和 Wiki 目前是置灰的占位入口。
 
-- **概览**：一屏给出项目身份（仓库、后端、实例主机、快照时间、样本量）、压力总览（规模 / 阻塞 / 时效三张档位卡）、
-  关键数字（开放积压、可接容量、待 triage、陈旧票、近 30 天新开与关闭、净流入）、状态与分类构成条，以及最多 5 张
-  最该先看的票。三个维度各自判档，总档位取最重的一维；每条结论都带触发它的具体事实。点击关注清单里的票会切到列表并定位。
-  后端给不出的指标显示“不可用”并说明缺什么，不用 0 或更新时间近似；样本被截断时，关闭类指标标注“可能低估”，
-  由关闭数派生的净流入标注“可能高估”；
-- **流程帮助**：面板顶部的 tips 图标打开，按场景分页签，用竖向排版的 SVG 流程图讲清入池与 triage 状态机、需求链、
-  需求已明确时的直达规格路径、缺陷链、`/grill-with-docs` 与 `/wayfinder` 的取舍，以及实现之后的评审、PR 与关票（`/mattwf-close`）。图不可点击，图例区分插件自带的 `mattwf-` 命令与 matt 技能，
-  并标出 agent 停下等用户发下一条命令的节点；从列表或环境检查进入，返回时回到原来的视图与筛选；
-  图下方的手动技能目录列出面板不自动推荐的技能（`/research`、`/codebase-design`、`/prototype`）与各自适用场景。
-- **环境检查**：打开时自动逐项检查主目录、后端选择、后端 CLI 是否安装并登录、仓库是否可达、工作区是否初始化、
-  本地工单目录（仅本地 Markdown 后端，或后端未判定时）、面板用到的技能是否安装。每个失败项给出与原因对应的解决：工作区、技能与本地工单类给会话动作（只填提示词、不发送），
-  CLI、登录与远端类给可复制的命令和文档链接，超时与探测失败给“重新检查”。前置项没通过时后续项标为“跳过”，
-  并提供跳到根因项的入口。底部折叠的“能力诊断”列出插件用到的 DSH 宿主服务和界面扩展点（含新建会话能力）是否可用，缺失项写明影响与补法。
-  插件自带的 `mattwf-` 命令不计入“需要用户安装的技能”。缺两项以上技能时，检查项列表上方另有“技能总装”卡片，
-  一条提示词一次装齐全部缺失技能；技能默认装到用户主目录（`~/.agents/skills`，`~/.dsh/skills` 同样有效），所有工作区通用。
+Issue 页签是一张流程看板：
 
-面板本身只读工单与环境，不修改工单、不安装、不登录、不改用户的工作区文件，也不会自动发送提示词；建票与关票由 agent 按插件命令用跟踪器自己的方式完成，解决区只提供命令与提示词，不代为执行。
+- **默认树形布局**：父子票缩进、子票完成进度、展开/折叠。可切换为按阶段分组；布局选择按工作区
+  记住。
+- 每行开头显示工单编号（例如 `#123`），并展示标签和里程碑（有则显示），以及阶段等元信息。
+- 阶段条、搜索框、**需要我处理**筛选与**显示已关闭**开关。
+- **登记**按钮：开新会话并预填 `/flow-to-issue`。
+- 每张票**一个快捷按钮**：正面是当前阶段的主推技能，点击即用该技能开新会话；箭头打开下拉，
+  **Chat 置顶**，下面是当前阶段可用的流程技能和阶段辅助技能。提示词只包含 skill 手势、工单引用
+  和标题，只预填不自动发送。未解除阻塞时，开工选项会被置灰。
+- 点击一张票进入详情：阶段与推导依据、下一步、正文、父子关系、关联 PR（head、检查、验收结论）、
+  本地交付/验收记录，以及受控写操作。GitHub 写操作包括认领/指派、请求评审、验收通过、打回、合入、
+  关票；本地写操作是追加验收记录或把 `Status` 改为 `resolved`。每次写入前都会确认，写的是
+  工单系统/PR 本身的信号，不保存插件私有流程状态。
 
-## 安装
+**环境检查**只看三个核心阻塞项：工单后端、`/flow-setup` 文档、`flow-*` 技能；可随时重新检查。
 
-三种方式效果相同，选一种即可；都要求 DSH `>= 0.2.0-rc.2`。
+## 流程技能
 
-1. **按包名从 npm 安装**：`dsh plugin --profile <profile> add @cnzgray/dsh-mattpocock-workflow`。
-   这是唯一支持「插件」页检查更新与就地升级的通道；包由 CI 用可信发布（OIDC）发布，带 provenance。
-2. **一条命令从 Git 安装**：`dsh plugin --profile <profile> add github:cnzgray/dsh-mattpocock-workflow`。
-   仓库自带的 `prepare` 会从源码构建出宿主入口与客户端 bundle。
-3. **从 Release 下载预构建 tarball**：在 GitHub Releases 里取
-   `cnzgray-dsh-mattpocock-workflow-<版本>.tgz`，再执行
-   `dsh plugin --profile <profile> add /绝对路径/<文件>.tgz`。tarball 里已含构建产物，安装不触发构建脚本，
-   适合网络受限、或想固定版本离线留存的场景。
+插件运行时注册以下技能：
 
-Desktop 的 profile 由应用自己管理，在「插件」页安装即可；安装确认框会写明来源（npm 版本、Git 提交还是
-tarball 资产），以及这次安装会不会执行构建脚本。上面的命令用于 web / tui 等自建 profile。
+| 技能                | 中文   | 作用                                                   |
+| ------------------- | ------ | ------------------------------------------------------ |
+| `flow-to-issue`     | 登记   | 记录原始现状与需求，只建 `needs-triage` 票             |
+| `flow-triage-grill` | 分析   | 查现状、盘问决策、诊断与探路                           |
+| `flow-to-spec`      | 定票   | 复述需求并确认，写定版规格和验收标准                   |
+| `flow-to-tickets`   | 拆票   | 拆成可独立交付的子票并声明阻塞边                       |
+| `flow-assign`       | 指派   | 设置实现者与合适的 `ready-for-*` 标签                  |
+| `flow-impl`         | 实现   | TDD、端到端实测证据、commit，并交付 PR 或本地 Handoff  |
+| `flow-verify`       | 验收   | 对固定版本按验收标准复核，通过或打回                   |
+| `flow-close`        | 结票   | 合入已验收版本并关票                                   |
+| `flow-setup`        | 初始化 | 在已有 Matt setup 上增量补充 Issue Flow 文档           |
+| `flow-guide`        | 导航   | 只读回答“下一步是什么、该用哪个技能”                   |
+| `flow-anything`     | —      | 聊天里的总入口调度器：一次推进一个阶段，到人工关卡就停 |
 
-### 装不上怎么办
+常规路径是 `登记 → [分析] → 定票 → [拆票] → [指派] → 实现 → [验收] → 结票`，方括号内为可选步骤。
+定票确认、验收与合入/关票是人工关卡。commit 属于实现阶段，PR 是实现的出口；验收绑定当前 PR head，
+后推 commit 会让旧批准失效。别人实现时验收必做。
 
-从 Git 安装会执行仓库的 `prepare`，pnpm 10 起默认拦下依赖的构建脚本。DSH 的安装界面会给出
-**「允许这些脚本并重试」**，点它即可；用 CLI 时把 pnpm 报错里建议的键**原样**加进 profile 的
-`pnpm-workspace.yaml`（`allowBuilds` 下一行 `<键>: true`）。键就是这次安装的 spec，不同 pnpm 版本
-可能带、也可能不带末尾的提交号，以 pnpm 打印的为准：
+Matt 原有技能继续按需用作辅助：`grilling`、`diagnosing-bugs`、`research`、`prototype`、
+`wayfinder`、`tdd`、`code-review`、`pr`、`handoff`、`wait-what`、`retro`。没有覆盖 Matt 的
+`ask-matt`，Issue Flow 自己的导航技能是 `flow-guide`。端到端验证是共用检查表，不单列技能。
 
-```yaml
-allowBuilds:
-  '@cnzgray/dsh-mattpocock-workflow@github:cnzgray/dsh-mattpocock-workflow#<提交>': true
+仓库内的完整约定见 [`docs/agents/workflow.md`](docs/agents/workflow.md)。`/flow-setup` 会写入或更新
+`docs/agents/` 下的文档、`AGENTS.md` 指针，以及 GitHub 或 Gitea 模式下缺少的默认标签；它先探索、
+展示草稿，得到确认后再写入。
+
+`/flow-setup` 兼容已有的 Matt setup：它把现有的
+`docs/agents/{issue-tracker,triage-labels,domain}.md`、`CLAUDE.md`/`AGENTS.md` 中的
+`## Agent skills` 块以及自定义选项当作权威。它只补缺失的 Issue Flow workflow 文档和
+`### Workflow` 指针，不替换 Matt 的文件、不重写模板、不重置自定义标签映射。**它不会在打开文件夹时
+自动运行**，需要在那个仓库的会话里手动调用。已有 Matt setup 时，打开 GitHub、Gitea 或本地 Markdown
+仓库面板就能读票；`/flow-setup` 只是补上流程文档。
+
+## 后端
+
+- **GitHub**：用 `gh` 读取（GraphQL 的 issue/PR 快照）和写入，不新增标签。阶段从标签、assignee、
+  PR 的 draft/就绪状态、当前 head 的评审、合入与关闭信号推导。
+- **Gitea**：通过 REST API 读取（分页的 issue 和 PR；只对关联 PR 补详情与评审；对开放的 issue 查依赖），
+  并通过 REST 写入指派、评审、合入与关闭信号。令牌优先取 `GITEA_TOKEN`，否则用 `tea` 的
+  `config.yml` 里与 remote 主机匹配的登录（Windows 在 `%LOCALAPPDATA%\tea\config.yml`，其他平台常见
+  为 `$XDG_CONFIG_HOME/tea/config.yml`）；令牌不会打印。沿用仓内的 `Part of #N`（子票正文首行）与
+  PR 正文 `Closes #N` 约定；阻塞读 Gitea 原生依赖。每个开放的 issue 各有一次依赖请求，票多时刷新会慢一些。
+- **本地 Markdown**：`.scratch/<feature>/issues/NN-slug.md`，使用 `Status:`、`Parent:`、
+  `Blocked by:` 以及追加式交付/验收段落。本地是单人模式：没有 assignee，不显示“实现中”，
+  不要求分支、commit 或 SHA。见 [`docs/local-issues.md`](docs/local-issues.md)。
+
+目前还不支持 GitLab。如果仓库的 `docs/agents/issue-tracker.md` 声明了 GitLab 或其他不支持的 tracker，
+面板和环境检查会明确说明，而不是显示空的本地看板；现有 tracker 文档保持不动。每次打开或手动**刷新**
+读取当前状态；目前还没有持久快照库或后台自动刷新。
+
+有子票的父票是**总票**：子票未全关时显示进度、主推 Chat；全关后进入**待结票**，主推 `/flow-close`。
+未解除的 `Blocked by` 只显示徽标，不改变阶段；需要开工的技能会被禁用，原本被阻塞的主推改为 Chat。
+
+## 安装与试用
+
+需要提供 `slots`、`sidebarRightTabs`、`uiWorkspace`、`connection`、`subprocess` 和 `skills` 服务的
+DSH；开发需要 Node 24 与 pnpm 11。包名是 `@cwt9562/dsh-issue-flow`，显示名是 **Issue Flow**。
+
+当前 checkout 已通过本地链接装进 desktop profile。其他 profile 可以这样安装：
+
+```bash
+dsh plugin --profile <profile> add link:<checkout 的绝对路径>
 ```
 
-Release tarball 安装不需要这一步；从 npm 安装同样不触发构建脚本。
+也可以在 DSH 的插件页把本文件夹作为本地插件安装。包发布到 npm 后可按包名安装：
 
-### 卸载
+```bash
+dsh plugin --profile <profile> add @cwt9562/dsh-issue-flow
+```
 
-`dsh plugin --profile <profile> remove @cnzgray/dsh-mattpocock-workflow`；Desktop 在「插件」页移除。
-卸载会一并移除 profile 里的组合包层，但不会删除插件自己的快照缓存
-（`$DSH_HOME/cache/dsh-mattpocock-workflow/`，见下文），需要时手动删除。
-
-## 界面语言
-
-面板文案跟随 DSH 的界面语言（设置 → 通用 → 语言），当前提供中文与英文两套；其余语言沿 DSH 的回退链显示英文。
-切换语言后面板立即改写，不需要刷新页面或重开面板。插件不另设语言开关，DSH 的语言设置是唯一来源。
-
-- 宿主提供 locale 服务时，插件在浏览器端注册自己的命名空间词典（`@cnzgray/dsh-mattpocock-workflow`），
-  面板通过同一个翻译入口取词；locale 服务晚于面板就绪也能接上；
-- 宿主没有 locale 服务（老版本 DSH）时，面板使用内置中文词典，行为与接入前一致；
-  环境检查底部的「能力诊断」会把「界面语言服务」记为缺失；
-- 面板自己的全部界面文案集中在 `src/client/messages.ts`：中文是键集来源，英文必须覆盖同一组键（漏译在编译期失败）；
-- 注入到会话里的提示词同样跟随界面语言，但技能手势与技能名（`/implement` 等）、仓库名、工单引用、
-  状态/分类标签字面值、命令、路径与链接保持原样；
-- 插件在「设置 → 插件」里的标题与说明来自随包发布的 `locale/<语言>.json`（英文为基准），
-  `package.json` 的 `description` 只作兜底。补一门语言时新增一份与 `en` 同目录的词典文件，
-  并在 `src/client/messages.ts` 增加对应词典；只交中英两套时，其余语言自动显示英文。
-
-面板会在自己的缓存目录里保存最近一次成功拉取的工单数据（本地快照库），用于首屏先出数据与远端不可用时仍能查看：
-
-- 位置：`$DSH_HOME/cache/dsh-mattpocock-workflow/`，未设置 `DSH_HOME` 时是 `~/.dsh/cache/dsh-mattpocock-workflow/`；目录不可写时退回系统临时目录。
-- 每个工作区一个文件，存后端返回的原始工单、每张票的分配人、当前登录用户与拉取时刻，不存判定结果；判定按当前规则重算。
-  缓存格式升到 7 后，没有结构化分配人、摘要或评论数的旧条目会整体作废并全量重拉，避免把缺字段的旧数据当成完整数据。
-- 打开面板先读库（不发远端请求），随即发起一次刷新把库推向最新：有可用库且后端支持增量时只取变更过的票，否则全量重拉。增量结果要与后端的权威总数对账，对不上（远端删过票）就当次改走全量。
-- 面板开着时，agent 用跟踪器命令行建票、改标签、改状态或关票，这一轮结束后面板会自己做一次增量刷新；
-  拉回来与当前显示的一致就不改动界面，数据变了才更新；无论哪种，筛选、排序、正在看的票与输入框里的提示词草稿都不受影响。
-- 界面会标出数据来自「实时」还是「本地缓存」，刷新失败时保留旧数据并说明失败原因，不会清屏。
-- 缓存只在插件自己的目录里，不写工作区，也不写仓库。卸载插件后这个目录仍会留在磁盘上，可以在环境检查里「清除本地快照库」，或直接删掉该目录。
-
-工单后端按 `origin` 远端自动选择：
-
-- `github.com` → GitHub，通过 `gh` 读取；
-- `gitlab.com` 或 `glab` 已登录的自建实例 → GitLab，通过 `glab` 读取，支持嵌套 group；
-- `tea` 已登录的自建 Gitea 实例 → Gitea，通过 `tea` 读取；
-- 其余情况（没有 git、没有远端、主机不匹配）→ 本地 Markdown，读取
-  `.scratch/<feature>/issues/*.md`。
-
-面板顶部会标出当前后端（GitHub / GitLab / Gitea / 本地）；Gitea 后端还显示实例主机，便于区分多个
-自建实例。四种后端共用同一套判定、统计、过滤排序与提示词注入。GitHub 在同一次 GraphQL 查询里取回
-当前登录用户、每张票的结构化分配人、正文摘要与评论数；GitLab / Gitea 在列表之外并行查询一次 `/user`，
-列表响应里带描述与评论数。身份查询失败不影响列表，
-只是人员筛选行不出现。本地 Markdown 没有创建人与分配人，因此不显示人员筛选行。
-
-父子关系来源随后端不同，并且只用于组织列表：
-
-- GitHub：列表 GraphQL 一并取父票编号与所在仓库；同仓库存 `#编号`，跨仓库存完整 `仓库#编号`，不新增请求；
-- GitLab：列表仍走 issue 接口（默认同时返回 issue 与 task），返回后按每批最多 100 个 iid 用一次
-  `workItems` GraphQL 补齐父级；父级是 Issue / Task 时存 `#iid`，是 Epic 时存 `&iid` 作为列表外引用。
-  层级查询失败只把本次快照标为无父子能力，列表照常；增量与库的父子能力不一致时退回全量重拉；
-- Gitea：没有原生子工单，父子能力为约定：子票正文**第一个非空行**写 `Part of #编号`（`to-tickets` 发布的
-  ticket 就是这样挂到来源 spec 下），在已有列表响应里解析，不新增请求。这一行不在首个非空行、带引用块 / 标题前缀
-  或多余文字、跨仓库写法、自引用都按无父级处理；父票正文里的任务列表不解析；阻塞依赖不当父级；
-- 本地 Markdown：在 `Status:` / `Blocked by:` 同一段前言里写 `Parent: NN`，只认同一 feature 下存在的另一张票；
-  评论里的 `Parent:`、缺失、自引用与跨 feature 引用都按无父级处理。
-
-GitLab 的原生阻塞关系：首屏只等列表，阻塞数先按描述回退，原生阻塞数在列表显示之后补齐。
-列表响应带 `blocking_issues_count` 时直接判定支持；否则按实例主机只探测一次，支持时用一次批量
-GraphQL 查询取回阻塞数。不支持（Community 版对 links 接口返回
-`200` + 空数组）或探测失败时只用描述 `Blocked by:` 回退，不再逐票请求。探测结果按实例主机缓存，
-刷新不会重复探测。
-
-## 环境要求
-
-- DSH `>= 0.2.0-rc.2`；
-- GitHub：已安装并登录 GitHub CLI（`gh auth login`）；
-- GitLab：已安装 GitLab CLI 并登录（`glab auth login`）；自建实例需要登录该实例。
-  最低支持 `glab` 1.126（本插件验证的版本）；更早版本未验证，登录状态识别失败时会回退本地 Markdown；
-- Gitea：已安装 `tea` 0.16 或更高版本并登录实例（`tea login add`）；自建实例需要登录该实例；
-- 当前工作区是 git 仓库且有远端；或直接把工单放在 `.scratch/<feature>/issues/NN-<slug>.md`
-  （见 [本地工单约定](docs/local-issues.md)）。
-- 同一个工作区有多个远端时，以 `origin` 为准；同一个主机同时出现在 `glab` 与 `tea` 的登录列表里时按
-  GitLab 处理。
-
-缺 `gh` / `glab` / `tea` 或未登录时，列表会显示对应的操作提示，并提供“查看环境检查”入口；读取 `.scratch` 失败时只给出文件权限提示。
-自建 GitLab 或 Gitea 未在对应 CLI 登录时，面板回退本地 Markdown，并在顶部标明“本地”；环境检查会点名缺的是安装还是登录，
-给出 `gh auth login` / `glab auth login` / `tea login add` 这类可执行建议。
-Gitea 后端选定之后，如果 `tea` 不见了、令牌失效或权限不够，列表会显示安装或重新登录的提示
-（`tea-missing` / `tea-unauthenticated`），环境检查里的 Gitea 三项也会给出同样的结论。
+然后在右侧栏的 `+` 菜单里选择 **Issue Flow**。旧 MattWorkflow 插件保存的页签会保留，升级后直接显示
+Issue Flow 面板。在仓库会话里运行一次 `/flow-setup` 补充或刷新流程文档。已有 Matt setup 且 tracker
+是 GitHub、Gitea 或本地 Markdown 时，运行 setup 前面板已经可以读票，setup 只补 Issue Flow 那一层；
+本仓库两件事都已经完成。
 
 ## 开发
 
-见 [CONTRIBUTING.md](CONTRIBUTING.md)。开发时用 `pnpm dev` 同时 watch 宿主与客户端构建，配合 DSH HMR
-做到保存即刷新。各层的约定写在 `src/<层>/README.md`，依赖方向由
-`.dependency-cruiser.json` 检查；业务术语见 [GLOSSARY.md](GLOSSARY.md)。
+```bash
+pnpm install
+pnpm build          # lib/index.js 与 lib/client.js
+pnpm check          # 格式、lint、类型、依赖方向、文件大小、测试与覆盖率
+pnpm test:watch
+pnpm dev            # 构建监听；脚本会打印 HMR 配置说明
+```
 
-## 许可证
+架构概览：
 
-MIT
+- `src/protocol`：共享名称、类型、RPC 方法和 `evaluatePr`。
+- `src/core`：纯阶段推导、技能建议、本地记录解析与写入。
+- `src/adapters`：GitHub（`gh`）、Gitea（REST）与本地 Markdown 的读写。
+- `src/host`：DSH 入口——运行时技能注册、RPC、环境检查和写操作。
+- `src/client`：React 面板；用户可见文案集中在 `src/client/messages.ts`，颜色走 DSH 的 `--dsw-*`
+  变量。
+
+规范与发布说明见 [`CONTRIBUTING.md`](CONTRIBUTING.md)，文档索引见
+[`docs/README.md`](docs/README.md)。
+
+## 当前限制
+
+- 界面只做中文（`locale/` 目录里的双语文件是包的元数据）。
+- PR、Wiki 页签是置灰占位。
+- GitLab 尚未支持。
+- 暂时不读取 Matt 自定义 `triage-labels.md` 映射里的非默认标签名（默认五个标签可用）；已有映射不会
+  被覆盖。
+- Issue 看板没有洞察视图；目前没有持久缓存、时间线视图或图片证据画廊，详情以文本展示 PR 验收状态
+  与本地记录。
+- 快捷按钮依赖 DSH 的新会话能力；能力缺失时按钮禁用，环境检查会报告失败。

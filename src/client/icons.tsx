@@ -1,332 +1,209 @@
-/**
- * 面板用到的线性图标：16 网格、描边跟随文字颜色，读屏忽略。
- */
+/** 面板的线性图标：统一描边、尺寸与 currentColor，不新增图标依赖。 */
 import * as React from 'react'
 
-/** 仓库行前的文件夹图标。 */
-export function FolderIcon(): React.ReactElement {
+import { CHAT_ACTION, FLOW } from '../protocol/workflow.ts'
+
+export type IconName =
+  | 'issue'
+  | 'pr'
+  | 'wiki'
+  | 'shield'
+  | 'search'
+  | 'plus'
+  | 'refresh'
+  | 'chevronDown'
+  | 'user'
+  | 'flag'
+  | 'sparkle'
+  | 'code'
+  | 'message'
+  | 'list'
+  | 'target'
+  | 'sliders'
+  | 'compass'
+  | 'layers'
+  | 'bug'
+  | 'eye'
+
+interface IconProps {
+  readonly name: IconName
+  readonly size?: number
+  readonly strokeWidth?: number
+  readonly style?: React.CSSProperties
+}
+
+const ICONS: Readonly<Record<IconName, React.ReactNode>> = {
+  issue: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <circle cx="12" cy="12" r="2.5" fill="currentColor" stroke="none" />
+    </>
+  ),
+  pr: (
+    <>
+      <circle cx="6" cy="5" r="2.2" />
+      <circle cx="6" cy="19" r="2.2" />
+      <path d="M6 7.2v9.6" />
+      <circle cx="18" cy="19" r="2.2" />
+      <path d="M18 16.8v-4.3a4 4 0 0 0-4-4h-2" />
+      <path d="m14 6.5-2 2 2 2" />
+    </>
+  ),
+  wiki: (
+    <>
+      <path d="M4 5.5c2.7-.6 5.4-.3 8 1 2.6-1.3 5.3-1.6 8-1v13c-2.7-.6-5.4-.3-8 1-2.6-1.3-5.3-1.6-8-1z" />
+      <path d="M12 6.5v13" />
+    </>
+  ),
+  shield: (
+    <>
+      <path d="M12 3 4.5 6v6c0 4.5 3.2 7.5 7.5 9 4.3-1.5 7.5-4.5 7.5-9V6L12 3Z" />
+      <path d="m8.5 12 2.2 2.2 4.8-4.7" />
+    </>
+  ),
+  search: (
+    <>
+      <circle cx="10.5" cy="10.5" r="6.2" />
+      <path d="m15.2 15.2 4.3 4.3" />
+    </>
+  ),
+  plus: <path d="M12 5v14M5 12h14" />,
+  refresh: (
+    <>
+      <path d="M20 7v5h-5" />
+      <path d="M4.8 16.5A8 8 0 0 0 20 12" />
+      <path d="M4 17v-5h5" />
+      <path d="M19.2 7.5A8 8 0 0 0 4 12" />
+    </>
+  ),
+  chevronDown: <path d="m6 9 6 6 6-6" />,
+  user: (
+    <>
+      <circle cx="12" cy="8" r="3.5" />
+      <path d="M5 20c.7-3.5 3.4-5.5 7-5.5s6.3 2 7 5.5" />
+    </>
+  ),
+  flag: (
+    <>
+      <path d="M5 21V4" />
+      <path d="M5 5h11l-2 3.5 2 3.5H5" />
+    </>
+  ),
+  sparkle: (
+    <>
+      <path d="m12 3 1.6 5.4L19 10l-5.4 1.6L12 17l-1.6-5.4L5 10l5.4-1.6L12 3Z" />
+      <path d="m19 15 .7 2.3L22 18l-2.3.7L19 21l-.7-2.3L16 18l2.3-.7L19 15Z" />
+    </>
+  ),
+  code: (
+    <>
+      <path d="m8 8-4 4 4 4" />
+      <path d="m16 8 4 4-4 4" />
+      <path d="m13.5 5-3 14" />
+    </>
+  ),
+  message: (
+    <>
+      <path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-4 4v-4H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" />
+      <path d="M8 10h8M8 13h5" />
+    </>
+  ),
+  list: (
+    <>
+      <path d="M8 6h12M8 12h12M8 18h12" />
+      <circle cx="4" cy="6" r="1" fill="currentColor" stroke="none" />
+      <circle cx="4" cy="12" r="1" fill="currentColor" stroke="none" />
+      <circle cx="4" cy="18" r="1" fill="currentColor" stroke="none" />
+    </>
+  ),
+  target: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <circle cx="12" cy="12" r="4.5" />
+      <circle cx="12" cy="12" r="1" fill="currentColor" stroke="none" />
+    </>
+  ),
+  sliders: (
+    <>
+      <path d="M4 6h10M18 6h2M4 12h3M11 12h9M4 18h8M18 18h2" />
+      <circle cx="16" cy="6" r="2" />
+      <circle cx="9" cy="12" r="2" />
+      <circle cx="14" cy="18" r="2" />
+    </>
+  ),
+  compass: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="m15.5 8.5-2.1 4.9-4.9 2.1 2.1-4.9 4.9-2.1Z" />
+    </>
+  ),
+  layers: (
+    <>
+      <path d="m12 3 9 5-9 5-9-5 9-5Z" />
+      <path d="m3 12 9 5 9-5" />
+      <path d="m3 16 9 5 9-5" />
+    </>
+  ),
+  bug: (
+    <>
+      <path d="M9 9V7a3 3 0 0 1 6 0v2" />
+      <rect x="7" y="9" width="10" height="11" rx="5" />
+      <path d="M3 13h4M17 13h4M4 8l3 2M20 8l-3 2M4 19l3-2M20 19l-3-2" />
+    </>
+  ),
+  eye: (
+    <>
+      <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" />
+      <circle cx="12" cy="12" r="2.7" />
+    </>
+  ),
+}
+
+const BASE_STYLE: React.CSSProperties = {
+  display: 'inline-block',
+  flexShrink: 0,
+  fill: 'none',
+  stroke: 'currentColor',
+  strokeLinecap: 'round',
+  strokeLinejoin: 'round',
+  verticalAlign: 'middle',
+}
+
+export function Icon(props: IconProps): React.ReactElement {
+  const { name, size = 14, strokeWidth = 1.8, style } = props
   return (
     <svg
-      width="13"
-      height="13"
-      viewBox="0 0 16 16"
-      fill="none"
       aria-hidden="true"
-      style={{ flex: 'none' }}
+      data-icon={name}
+      viewBox="0 0 24 24"
+      style={{ ...BASE_STYLE, width: size, height: size, strokeWidth, ...style }}
     >
-      <path
-        d="M1.8 4.2A1.2 1.2 0 0 1 3 3h3.1l1.4 1.5H13a1.2 1.2 0 0 1 1.2 1.2v6.1A1.2 1.2 0 0 1 13 13H3a1.2 1.2 0 0 1-1.2-1.2V4.2Z"
-        stroke="currentColor"
-        strokeWidth="1.2"
-        strokeLinejoin="round"
-      />
+      {ICONS[name]}
     </svg>
   )
 }
 
-/** 刷新按钮图标。 */
-export function RefreshIcon(): React.ReactElement {
-  return (
-    <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      <path
-        d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 2.5v3.2h-3.2"
-        stroke="currentColor"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  )
+const SKILL_ICONS: Readonly<Record<string, IconName>> = {
+  [FLOW.toIssue]: 'plus',
+  [FLOW.triageGrill]: 'sparkle',
+  [FLOW.toSpec]: 'target',
+  [FLOW.toTickets]: 'list',
+  [FLOW.assign]: 'user',
+  [FLOW.impl]: 'code',
+  [FLOW.verify]: 'shield',
+  [FLOW.close]: 'flag',
+  [FLOW.setup]: 'sliders',
+  [FLOW.guide]: 'compass',
+  [FLOW.anything]: 'layers',
+  'diagnosing-bugs': 'bug',
+  research: 'search',
+  prototype: 'layers',
+  wayfinder: 'compass',
+  'code-review': 'eye',
+  [CHAT_ACTION]: 'message',
 }
 
-/** 新建按钮的加号。 */
-export function PlusIcon(): React.ReactElement {
-  return (
-    <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      <path d="M8 3v10M3 8h10" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-    </svg>
-  )
-}
-
-/** 分裂动作右侧的小箭头：把同一段提示词带到新会话，不是展开菜单。 */
-export function NewSessionIcon(): React.ReactElement {
-  return (
-    <svg
-      width="11"
-      height="11"
-      viewBox="0 0 16 16"
-      fill="none"
-      aria-hidden="true"
-      style={{ flex: 'none' }}
-    >
-      <path
-        d="M9.6 3.2h3.2v3.2M12.8 3.2 7.4 8.6"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M11.6 9.6v2.3a1.1 1.1 0 0 1-1.1 1.1H4.1A1.1 1.1 0 0 1 3 11.9V5.5a1.1 1.1 0 0 1 1.1-1.1h2.3"
-        stroke="currentColor"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  )
-}
-
-/** 技能按钮的“填入输入框”：箭头进入右侧括号，说明点击是往会话输入框里放提示词。 */
-export function InsertDraftIcon(): React.ReactElement {
-  return (
-    <svg
-      width="12"
-      height="12"
-      viewBox="0 0 16 16"
-      fill="none"
-      aria-hidden="true"
-      style={{ flex: 'none' }}
-    >
-      <path
-        d="M2.3 8h7.3M7.1 5.3 9.9 8 7.1 10.7"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M12.2 2.9h1.7v10.2h-1.7"
-        stroke="currentColor"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  )
-}
-
-/** 提示词已填入输入框：按钮换成对勾。 */
-export function CheckIcon(): React.ReactElement {
-  return (
-    <svg
-      width="12"
-      height="12"
-      viewBox="0 0 16 16"
-      fill="none"
-      aria-hidden="true"
-      style={{ flex: 'none' }}
-    >
-      <path
-        d="m3.2 8.4 3.2 3.2 6.4-6.8"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  )
-}
-
-/** 返回按钮的左箭头。 */
-export function ChevronLeftIcon(): React.ReactElement {
-  return (
-    <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      <path
-        d="M10 3.5 5.5 8l4.5 4.5"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  )
-}
-
-/** 标签、分配人小块上的移除叉号。 */
-export function CloseIcon(): React.ReactElement {
-  return (
-    <svg width="10" height="10" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-    </svg>
-  )
-}
-
-/** 搜索框前的放大镜。 */
-export function SearchIcon(): React.ReactElement {
-  return (
-    <svg
-      width="12"
-      height="12"
-      viewBox="0 0 16 16"
-      fill="none"
-      aria-hidden="true"
-      style={{ flex: 'none' }}
-    >
-      <circle cx="7" cy="7" r="4.2" stroke="currentColor" strokeWidth="1.4" />
-      <path d="m10.3 10.3 2.9 2.9" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-    </svg>
-  )
-}
-
-/** 属性条里标签组的前导图标。 */
-export function TagIcon(): React.ReactElement {
-  return (
-    <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      <path
-        d="M2 3.2A1.2 1.2 0 0 1 3.2 2h4.1l6.4 6.4a1.2 1.2 0 0 1 0 1.7l-3.6 3.6a1.2 1.2 0 0 1-1.7 0L2 7.3V3.2Z"
-        stroke="currentColor"
-        strokeWidth="1.2"
-        strokeLinejoin="round"
-      />
-      <circle cx="5.2" cy="5.2" r="1" fill="currentColor" />
-    </svg>
-  )
-}
-
-/** 属性条里分配人组的前导图标。 */
-export function PersonIcon(): React.ReactElement {
-  return (
-    <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      <circle cx="8" cy="5.5" r="2.7" stroke="currentColor" strokeWidth="1.2" />
-      <path
-        d="M2.8 13.6c.6-2.5 2.7-4 5.2-4s4.6 1.5 5.2 4"
-        stroke="currentColor"
-        strokeWidth="1.2"
-        strokeLinecap="round"
-      />
-    </svg>
-  )
-}
-
-/** 复制链接按钮的图标。 */
-export function LinkIcon(): React.ReactElement {
-  return (
-    <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      <path
-        d="M6.8 9.2a2.8 2.8 0 0 0 4 0l2.2-2.2a2.8 2.8 0 0 0-4-4l-.8.8M9.2 6.8a2.8 2.8 0 0 0-4 0L3 9a2.8 2.8 0 0 0 4 4l.8-.8"
-        stroke="currentColor"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-      />
-    </svg>
-  )
-}
-
-/** 头部“更多操作”按钮的三点图标。 */
-export function MoreIcon(): React.ReactElement {
-  return (
-    <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-      <circle cx="3.5" cy="8" r="1.3" />
-      <circle cx="8" cy="8" r="1.3" />
-      <circle cx="12.5" cy="8" r="1.3" />
-    </svg>
-  )
-}
-
-/** 删除菜单项的垃圾桶图标。 */
-export function TrashIcon(): React.ReactElement {
-  return (
-    <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      <path
-        d="M2.5 4h11M6.2 4V2.6h3.6V4M4 4l.7 9.2a1 1 0 0 0 1 .8h4.6a1 1 0 0 0 1-.8L12 4"
-        stroke="currentColor"
-        strokeWidth="1.3"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  )
-}
-
-/** 行内显示配置：两条带滑块的轨道，表示可调的显示项。 */
-export function DisplaySettingsIcon(): React.ReactElement {
-  return (
-    <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      <path
-        d="M2.5 5h2M7.5 5h6M2.5 11h6M11.5 11h2"
-        stroke="currentColor"
-        strokeWidth="1.2"
-        strokeLinecap="round"
-      />
-      <circle cx="6" cy="5" r="1.6" stroke="currentColor" strokeWidth="1.2" />
-      <circle cx="10" cy="11" r="1.6" stroke="currentColor" strokeWidth="1.2" />
-    </svg>
-  )
-}
-
-/** 平铺布局：三条等长横线。 */
-export function FlatListIcon(): React.ReactElement {
-  return (
-    <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      <path
-        d="M3 4h10M3 8h10M3 12h10"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-      />
-    </svg>
-  )
-}
-
-/** 父子布局：一条父行，下挂两条缩进的子行。 */
-export function TreeListIcon(): React.ReactElement {
-  return (
-    <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      <path
-        d="M3 3.5h10M5 3.5V12h2M5 8h2M9 8h4M9 12h4"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  )
-}
-
-/** 手动技能入口的星形图标：四角星加一颗小星，表示按场景自选的技能组。 */
-export function SparklesIcon(): React.ReactElement {
-  return (
-    <svg
-      width="12"
-      height="12"
-      viewBox="0 0 16 16"
-      fill="none"
-      aria-hidden="true"
-      style={{ flex: 'none' }}
-    >
-      <path
-        d="M6.5 2.1c.5 2.4 1.6 3.5 4 4-2.4.5-3.5 1.6-4 4-.5-2.4-1.6-3.5-4-4 2.4-.5 3.5-1.6 4-4Z"
-        stroke="currentColor"
-        strokeWidth="1.2"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M12 9.4c.25 1.25.8 1.8 2.05 2.05-1.25.25-1.8.8-2.05 2.05-.25-1.25-.8-1.8-2.05-2.05 1.25-.25 1.8-.8 2.05-2.05Z"
-        fill="currentColor"
-      />
-    </svg>
-  )
-}
-
-/** 菜单触发器的小箭头：展开时旋转朝上。 */
-export function ChevronDownIcon(): React.ReactElement {
-  return (
-    <svg
-      width="10"
-      height="10"
-      viewBox="0 0 16 16"
-      fill="none"
-      aria-hidden="true"
-      style={{ flex: 'none' }}
-    >
-      <path
-        d="m4 6 4 4 4-4"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  )
+/** 与技能名对应的图标；未知技能仍有一个可辨识的默认图标。 */
+export function skillIcon(skill: string): IconName {
+  return SKILL_ICONS[skill] ?? 'sparkle'
 }

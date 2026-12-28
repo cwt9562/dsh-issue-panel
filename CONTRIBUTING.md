@@ -28,7 +28,7 @@ pnpm install   # 装依赖，跑一次构建，并装好 git 钩子
 
 1. **把本 checkout 装进 desktop profile。** 在 Desktop 的插件页把本仓库作为本地插件安装；等价于在
    profile 目录执行 `pnpm add link:<本仓库绝对路径>`。`pnpm dev` 启动时会检查
-   `~/.dsh/profiles/desktop/node_modules/@cnzgray/dsh-mattpocock-workflow` 并提示；profile 不在默认位置时用
+   `~/.dsh/profiles/desktop/node_modules/@cwt9562/dsh-issue-flow` 并提示；profile 不在默认位置时用
    `DSH_PROFILE_DIR=<profile 目录> pnpm dev`。
 2. **把 HMR 配置贴进 desktop profile 的 `cordis.patch.yml`。** `pnpm dev` 会打印现成片段：
    `hmr.root` 指向本 checkout 的 `lib/`（构建产物目录，不是源码目录），`client-hmr.pollIntervalMs`
@@ -71,13 +71,13 @@ pnpm install   # 装依赖，跑一次构建，并装好 git 钩子
 
 ## 目录分层
 
-| 目录           | 放什么                           | 能依赖谁                                                  |
-| -------------- | -------------------------------- | --------------------------------------------------------- |
-| `src/core`     | 纯业务逻辑，不做 IO              | 只能依赖自己；可用 `import type` 引用 `protocol` 的纯类型 |
-| `src/adapters` | 对接外部系统，每个后端一个子目录 | `core`                                                    |
-| `src/host`     | DSH 服务端入口，负责组装         | `core`、`adapters`、`protocol`                            |
-| `src/client`   | 界面（React，由宿主提供）        | `protocol`                                                |
-| `src/protocol` | 服务端与界面之间的消息类型和常量 | 不依赖其他目录                                            |
+| 目录           | 放什么                           | 能依赖谁                                       |
+| -------------- | -------------------------------- | ---------------------------------------------- |
+| `src/core`     | 纯业务逻辑，不做 IO              | 自己与 `protocol` 中的纯常量/纯逻辑（不做 IO） |
+| `src/adapters` | 对接外部系统，每个后端一个子目录 | `core`、`protocol` 的纯契约                    |
+| `src/host`     | DSH 服务端入口，负责组装         | `core`、`adapters`、`protocol`                 |
+| `src/client`   | 界面（React，由宿主提供）        | `protocol`                                     |
+| `src/protocol` | 服务端与界面之间的消息类型和常量 | 不依赖其他目录                                 |
 
 依赖方向由 `pnpm check` 里的 dependency-cruiser 检查，规则见 `.dependency-cruiser.json`。
 
@@ -127,10 +127,10 @@ tarball。
 仓库转公开后按顺序做一次：
 
 1. npm 账号开启 2FA；
-2. 确认 scope `@cnzgray` 属于你（与 npm 用户名同名即已存在；否则先建组织）；
+2. 确认 scope `@cwt9562` 属于你（与 npm 用户名同名即已存在；否则先建组织）；
 3. 本地首次发布，把包名占住：`npm login` 后 `npm publish ./dist/*.tgz`（只用一次，不要把 token 写进仓库；
    带 scope 的包靠 `publishConfig.access = public` 才公开）；
-4. 在 npmjs.com 该包的 Settings → Trusted Publisher 里加 GitHub Actions：组织/用户 `cnzgray`、仓库
+4. 在 npmjs.com 该包的 Settings → Trusted Publisher 里加 GitHub Actions：组织/用户 `cwt9562`、仓库
    `dsh-mattpocock-workflow`、workflow `release.yml`，并允许 `npm publish`；
 5. 之后每个 tag 由 CI 用 OIDC 发布，provenance 自动生成，仓库与 npm 都不存长期 token。
 
@@ -140,20 +140,20 @@ Publishing access 设为「要求 2FA 并禁止 token」。
 
 ### 命名与身份
 
-安装身份（`package.json` 的 `name`，当前是 `@cnzgray/dsh-mattpocock-workflow`）跟着包名走：组合包 patch 的
-`id` / `name`、三个 `PLUGIN_NAME`、`MESSAGES_NAMESPACE` 必须与它一致；发行契约测试会校验安装后的 `name`
-导出、客户端 bundle id 与 patch 行。
+安装身份（`package.json` 的 `name`，当前是 `@cwt9562/dsh-issue-flow`）跟着包名走：组合包 patch 的
+`id` / `name`、`src/protocol/workflow.ts` 的 `PLUGIN_NAME` 必须与它一致；发行契约测试会校验安装后的
+`name` 导出、客户端 bundle id 与 patch 行。客户端页签本身只读 `TAB_ID` / `TAB_KIND`。
 
 用户状态键故意**不跟包名走**，改名时保持原值，避免丢数据或留下孤儿状态：
 
-| 键                    | 位置                                | 保持原值的理由               |
-| --------------------- | ----------------------------------- | ---------------------------- |
-| `TAB_ID` / `TAB_KIND` | `src/client/index.tsx`              | 已保存的右栏页签按 kind 归属 |
-| `KEY_PREFIX`          | `src/client/view-preference.ts`     | 浏览器里已保存的筛选与排序   |
-| `DIRECTORY_NAME`      | `src/adapters/fs/snapshot-store.ts` | 本地快照缓存目录             |
-| `RPC_PATH`            | `src/protocol/tracker.ts`           | 宿主与界面共用的内部路由     |
+| 键                    | 位置                        | 保持原值的理由                                       |
+| --------------------- | --------------------------- | ---------------------------------------------------- |
+| `TAB_ID` / `TAB_KIND` | `src/protocol/workflow.ts`  | 已保存的右栏页签按 kind 归属；旧页签升级后加载新面板 |
+| `LAYOUT_KEY_PREFIX`   | `src/client/preferences.ts` | 浏览器里按工作区保存的树形/分阶段选择                |
 
-真要改这些状态键，等于一次数据迁移：旧缓存目录、旧视图偏好和旧页签都要手动清掉，并在 README 里写明。
+`RPC_PATH` 跟着新包的路由走；它不落盘，客户端和 Host 同版本一起加载。旧的快照库、筛选偏好和
+快照目录在重写中删除：本版不持久化工单数据，也没有旧缓存可迁移。真要改上面两个持久化键，等于一次
+数据迁移：旧视图偏好和旧页签都要手动清掉，并在 README 里写明。
 
 ### 首次发版前的人工前置
 

@@ -12,27 +12,31 @@
     },
     {
       "name": "core-is-pure",
-      "comment": "core 只放纯业务逻辑：正式代码不依赖其他目录，也不依赖任何第三方包或 Node 内置模块（测试文件可以导入测试工具）。",
+      "comment": "core 只放纯业务逻辑：可依赖自身与 protocol 中的纯常量/纯逻辑，不依赖其他目录、第三方包或 Node 内置模块（测试文件可以导入测试工具）。",
       "severity": "error",
       "from": {
         "path": "^src/core/",
         "pathNot": "\\.test\\.tsx?$"
       },
       "to": {
-        "pathNot": ["^src/core/"],
-        "dependencyTypesNot": ["type-only"]
+        "pathNot": ["^src/core/", "^src/protocol/"]
       }
     },
     {
       "name": "adapters-only-core",
-      "comment": "adapters 对接外部系统，只能依赖 core；各个后端之间互不依赖。唯一的例外是后端共用的契约测试套件 src/adapters/contract.test-suite.ts——它不依赖任何具体后端。",
+      "comment": "adapters 对接外部系统，只能依赖 core 与 protocol 的纯契约；各个后端之间互不依赖。唯一的例外是后端共用的契约测试套件 src/adapters/contract.test-suite.ts——它不依赖任何具体后端。",
       "severity": "error",
       "from": {
         "path": "^src/adapters/([^/]+)/"
       },
       "to": {
         "path": "^src/",
-        "pathNot": ["^src/core/", "^src/adapters/$1/", "^src/adapters/contract\\.test-suite\\.ts$"]
+        "pathNot": [
+          "^src/core/",
+          "^src/protocol/",
+          "^src/adapters/$1/",
+          "^src/adapters/contract\\.test-suite\\.ts$"
+        ]
       }
     },
     {

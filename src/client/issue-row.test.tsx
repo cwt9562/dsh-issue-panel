@@ -1,0 +1,187 @@
+import * as React from 'react'
+
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+
+import type { IssueView } from '../protocol/workflow.ts'
+import { formatFullTime } from './format.ts'
+import { IssueRow, type IssueRowProps } from './issue-row.tsx'
+import { githubIssue, makeDerived } from './issue-test-support.ts'
+
+afterEach(() => {
+  cleanup()
+  vi.restoreAllMocks()
+  vi.useRealTimers()
+})
+
+type RowOverrides = Partial<Pick<IssueRowProps, 'hasChildren' | 'expanded' | 'depth' | 'last'>>
+
+function renderRow(overrides: Parameters<typeof githubIssue>[0] = {}, row: RowOverrides = {}) {
+  const item = githubIssue({
+    derived: makeDerived('ready'),
+    updatedAt: '2026-12-28T15:00:00.000Z',
+    ...overrides,
+  })
+  const onOpen = vi.fn()
+  const onToggle = vi.fn()
+  const onStartSession = vi.fn()
+  const view = render(
+    <IssueRow
+      item={item}
+      depth={0}
+      hasChildren={false}
+      expanded={false}
+      canStartSession
+      onOpen={onOpen}
+      onToggle={onToggle}
+      onStartSession={onStartSession}
+      {...row}
+    />,
+  )
+  return { ...view, item, onOpen, onToggle, onStartSession }
+}
+
+describe('IssueRow', () => {
+  it('显示去前导零编号、两行元信息和相对更新时间', () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-12-28T17:00:00.000Z'))
+    const updatedAt = '2026-12-28T15:00:00.000Z'
+    const view = renderRow({
+      key: 'github:1',
+      ref: '#01',
+      number: 1,
+      title: '登录修复',
+      labels: ['bug', 'enhancement', 'task', 'ready-for-agent', 'architecture', 'ui', 'docs'],
+      milestone: 'v1.9',
+      assignees: ['alice', 'bob', 'carol'],
+      updatedAt,
+    })
+
+    expect(screen.getByRole('button', { name: '#1' })).toBeTruthy()
+    expect(screen.queryByText('#01')).toBeNull()
+    expect(screen.getByRole('button', { name: '登录修复' })).toBeTruthy()
+    expect(screen.getByText('ready-for-agent')).toBeTruthy()
+    expect(screen.getByText('bug')).toBeTruthy()
+    expect(screen.getByText('enhancement')).toBeTruthy()
+    expect(screen.getByText('task')).toBeTruthy()
+    expect(screen.getByText('architecture')).toBeTruthy()
+    expect(screen.getByText('ui')).toBeTruthy()
+    expect(screen.getByText('docs')).toBeTruthy()
+    expect(screen.getByTitle('里程碑 v1.9')).toBeTruthy()
+    expect(screen.getByText('@alice +2').getAttribute('title')).toBe('@alice、@bob、@carol')
+    expect(screen.getByText('2 小时前').getAttribute('title')).toBe(formatFullTime(updatedAt))
+    expect(screen.queryByText('待实现')).toBeNull()
+
+    const article = view.container.querySelector('article')
+    expect(article?.children).toHaveLength(1)
+    expect(article?.firstElementChild?.children).toHaveLength(2)
+  })
+
+  it('被阻塞时只显示被阻塞，覆盖原始状态标签且不把它收进其他 tag', () => {
+    renderRow({
+      labels: ['ready-for-agent', 'enhancement'],
+      derived: makeDerived('ready', { blocked: true }),
+    })
+
+    expect(screen.getByText('被阻塞')).toBeTruthy()
+    expect(screen.queryByText('ready-for-agent')).toBeNull()
+    expect(screen.getByText('enhancement')).toBeTruthy()
+  })
+
+  it('没有状态标签就不显示状态；被打回和子票进度不进入列表行', () => {
+    renderRow({
+      labels: ['bug', 'docs'],
+      derived: makeDerived('ready', { rejected: true }),
+      childClosed: 1,
+      childTotal: 3,
+    })
+
+    expect(screen.getByText('bug')).toBeTruthy()
+    expect(screen.getByText('docs')).toBeTruthy()
+    expect(screen.queryByText('ready-for-agent')).toBeNull()
+    expect(screen.queryByText(/被打回/)).toBeNull()
+    expect(screen.queryByText(/子票/)).toBeNull()
+  })
+
+  it('没有指派人时显示未指派', () => {
+    renderRow({ assignees: [] })
+
+    expect(screen.getByText('未指派')).toBeTruthy()
+  })
+
+  it('只有编号和标题打开详情，点标签或行空白不触发', () => {
+    const { onOpen, item } = renderRow({ labels: ['bug', 'docs'] })
+
+    fireEvent.click(screen.getByRole('button', { name: '#42' }))
+    fireEvent.click(screen.getByRole('button', { name: '演示工单' }))
+    fireEvent.click(screen.getByText('docs'))
+    const article = screen.getByRole('article')
+    fireEvent.click(article)
+
+    expect(onOpen).toHaveBeenCalledTimes(2)
+    expect(onOpen).toHaveBeenNthCalledWith(1, item.key)
+    expect(onOpen).toHaveBeenNthCalledWith(2, item.key)
+  })
+
+  it('只有有子票的父票才显示折叠按钮', () => {
+    const leaf = renderRow()
+    expect(screen.queryByRole('button', { name: '展开或折叠子票' })).toBeNull()
+    expect(leaf.container.querySelector('article')?.children).toHaveLength(1)
+    leaf.unmount()
+
+    const { onToggle, item } = renderRow({}, { hasChildren: true, expanded: false })
+    const toggle = screen.getByRole('button', { name: '展开或折叠子票' })
+    expect(toggle.getAttribute('aria-expanded')).toBe('false')
+    fireEvent.click(toggle)
+    expect(onToggle).toHaveBeenCalledWith(item.key)
+  })
+
+  it('其他 tag 放不下时收成 +N，悬停可看全部', async () => {
+    vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockImplementation(function (
+      this: HTMLElement,
+    ): number {
+      const visible = this.querySelectorAll('[data-other-tag]').length
+      if (visible === 0) return 0
+      const more = this.querySelector('[aria-label^="还有"]')
+      return 90 + visible * 20 + (more === null ? 0 : 20)
+    })
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(150)
+    renderRow({
+      labels: ['docs', 'ui', 'architecture', 'accessibility'],
+      assignees: [],
+    })
+
+    await waitFor(() => {
+      expect(screen.getByText('+2')).toBeTruthy()
+    })
+    expect(screen.getByText('docs')).toBeTruthy()
+    expect(screen.getByText('ui')).toBeTruthy()
+    expect(screen.queryByText('architecture')).toBeNull()
+    expect(screen.queryByText('accessibility')).toBeNull()
+    const more = screen.getByText('+2')
+    expect(more.getAttribute('title')).toBe('docs、ui、architecture、accessibility')
+    expect(more.getAttribute('aria-label')).toBe('还有 2 个标签：architecture、accessibility')
+  })
+
+  it('旧快照缺少 milestone 字段时忽略它，不显示 undefined', () => {
+    const legacy = {
+      ...githubIssue({ derived: makeDerived('ready') }),
+      milestone: undefined,
+    } as unknown as IssueView
+    const view = render(
+      <IssueRow
+        item={legacy}
+        depth={0}
+        hasChildren={false}
+        expanded={false}
+        canStartSession
+        onOpen={vi.fn()}
+        onToggle={vi.fn()}
+        onStartSession={vi.fn()}
+      />,
+    )
+
+    expect(view.container.textContent).not.toContain('里程碑')
+    expect(view.container.textContent).not.toContain('undefined')
+  })
+})

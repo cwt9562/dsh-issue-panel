@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "MattWorkflow",
-    "description": "在 DSH 里运行 mattpocock/skills 工作流的 MattWorkflow 任务面板插件。"
+    "title": "Issue Flow",
+    "description": "在 DSH 里按 Issue Flow 推进工单：流程看板、树形视图、快捷技能按钮与流程技能。"
   }
 }

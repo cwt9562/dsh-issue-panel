@@ -10,7 +10,7 @@ DSH plugin written in TypeScript, managed with pnpm, on Node 24. The full standa
 
 ## Directory layering
 
-`core` (pure logic) ← `adapters` (external systems) ← `host` (server-side assembly); `client` (UI) depends only on `protocol` (message types). The dependency direction is checked by dependency-cruiser, and a violation fails `pnpm check`. Each layer's conventions are written in its own directory's README.md.
+`core` (pure logic) ← `adapters` (external systems) ← `host` (server-side assembly); `client` (UI) depends only on `protocol` (message types). The dependency direction is checked by dependency-cruiser, and a violation fails `pnpm check`. The product contract is in `docs/agents/workflow.md`.
 
 ## Hard rules
 
@@ -35,7 +35,7 @@ tags on `main`, never release branches. See the release process in `CONTRIBUTING
 
 ### Issue tracker
 
-Issues and specs live in GitHub Issues (`cnzgray/dsh-mattpocock-workflow`) and are operated with `gh`. See `docs/agents/issue-tracker.md`.
+Issues and specs live in local Markdown under `.scratch/<feature>/issues/` (the current sample set is `.scratch/issue-flow-demo/`). See `docs/agents/issue-tracker.md`. The previous GitHub tracker setup is preserved in `docs/agents/issue-tracker.github.md`.
 
 ### Triage labels
 
@@ -44,3 +44,7 @@ Use the default labels: status labels `needs-triage` / `needs-info` / `ready-for
 ### Domain docs
 
 single-context: the root `GLOSSARY.md` (created as needed) plus `docs/adr/`. See `docs/agents/domain.md`.
+
+### Workflow
+
+Issue Flow stages, gates, derived states, PR acceptance and local records are described in `docs/agents/workflow.md`. The panel derives stages from existing Matt labels plus assignee, PR, review, merge and close signals; do not add workflow-stage labels.

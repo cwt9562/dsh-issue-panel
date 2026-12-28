@@ -30,6 +30,11 @@ function makeTempDir(prefix: string): string {
   return dir
 }
 
+function symlinkDir(target: string, path: string): void {
+  if (process.platform === 'win32') symlinkSync(target, path, 'junction')
+  else symlinkSync(target, path)
+}
+
 afterEach(() => {
   for (const dir of tempDirs.splice(0)) rmSync(dir, { recursive: true, force: true })
 })
@@ -134,7 +139,7 @@ describe('desktop profile 链接检测', () => {
   it('链接指向本 checkout 时报告 linked', () => {
     const profileDir = makeTempDir('dsh-link-')
     mkdirSync(join(profileDir, 'node_modules'))
-    symlinkSync(ROOT, join(profileDir, 'node_modules', 'pkg-name'))
+    symlinkDir(ROOT, join(profileDir, 'node_modules', 'pkg-name'))
 
     const link = inspectDesktopLink({ profileDir, packageName: 'pkg-name', rootDir: ROOT })
     expect(link.kind).toBe('linked')
@@ -145,7 +150,7 @@ describe('desktop profile 链接检测', () => {
     const other = join(profileDir, 'other-checkout')
     mkdirSync(other)
     mkdirSync(join(profileDir, 'node_modules'))
-    symlinkSync(other, join(profileDir, 'node_modules', 'pkg-name'))
+    symlinkDir(other, join(profileDir, 'node_modules', 'pkg-name'))
 
     const link = inspectDesktopLink({ profileDir, packageName: 'pkg-name', rootDir: ROOT })
     expect(link).toEqual({ kind: 'linked-elsewhere', target: realpathSync(other) })

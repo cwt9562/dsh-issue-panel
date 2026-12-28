@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "MattWorkflow",
-    "description": "The MattWorkflow task panel for running the mattpocock/skills workflow in DSH."
+    "title": "Issue Flow",
+    "description": "The Issue Flow panel for DSH: workflow board, tree view, quick skill actions, and issue flow skills."
   }
 }

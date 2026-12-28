@@ -11,7 +11,7 @@
  * 所以下面的安装同时证明了「从 Release 资产与 npm 安装无需构建」。
  */
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, statSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync } from 'node:fs'
 import { rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
@@ -45,7 +45,13 @@ function makeTempDir(prefix: string): string {
 
 function run(command: string, args: readonly string[], cwd: string): string {
   try {
-    return execFileSync(command, args, { cwd, encoding: 'utf8', stdio: 'pipe' })
+    return execFileSync(command, args, {
+      cwd,
+      encoding: 'utf8',
+      stdio: 'pipe',
+      // Windows 的 pnpm/npm 是 .cmd shim，execFileSync 不经过 shell 时找不到它们。
+      shell: process.platform === 'win32' && (command === 'pnpm' || command === 'npm'),
+    })
   } catch (error) {
     throw new Error(`${command} ${args.join(' ')} 失败：${stderrOf(error) || String(error)}`, {
       cause: error,
@@ -117,7 +123,7 @@ describe('发布载荷', () => {
     }
 
     expect(shape.name).toBe(META.name)
-    expect(shape.inject).toEqual(['subprocess', 'timer'])
+    expect(shape.inject).toEqual(['subprocess'])
     expect(shape.apply).toBe('function')
     expect(shape.hasDefault).toBe(false)
   })
@@ -141,11 +147,24 @@ describe('发布载荷', () => {
     )
   })
 
-  it('技能目录随包发布', () => {
-    const skillsDir = join(installedDir, 'skills')
-
-    expect(statSync(skillsDir).isDirectory()).toBe(true)
-    expect(readdirSync(skillsDir).length).toBeGreaterThan(0)
+  it('flow-* 技能随宿主入口一起发布并由运行时注册', () => {
+    const code = readFileSync(join(installedDir, 'lib', 'index.js'), 'utf8')
+    for (const skill of [
+      'flow-to-issue',
+      'flow-triage-grill',
+      'flow-to-spec',
+      'flow-to-tickets',
+      'flow-assign',
+      'flow-impl',
+      'flow-verify',
+      'flow-close',
+      'flow-setup',
+      'flow-guide',
+      'flow-anything',
+    ]) {
+      expect(code).toContain(skill)
+    }
+    expect(existsSync(join(installedDir, 'skills'))).toBe(false)
   })
 
   it('files 覆盖 exports、main 与组合包 patch 指向的运行期文件', () => {
@@ -173,7 +192,7 @@ describe('发布载荷', () => {
     expect(paths).toEqual(
       expect.arrayContaining(['lib/index.js', 'lib/client.js', 'cordis.patch.yml']),
     )
-  })
+  }, 60_000)
 })
 
 /** exports 的字符串目标；条件对象形式本包不用。 */

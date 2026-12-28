@@ -1,0 +1,173 @@
+# Issue Flow workflow
+
+This repository uses **Issue Flow**, delivered by the DSH plugin
+`@cwt9562/dsh-issue-flow`. The plugin supplies the runtime `flow-*` skills and
+shows the derived workflow in its right-sidebar panel. The ticket system, not
+the panel, remains the source of truth.
+
+## Stages
+
+```
+登记 → [分析] → 定票 → [拆票] → [指派] → 实现 → [验收] → 结票
+```
+
+Steps in brackets are optional. Keep one stage moving at a time; stop at a
+human gate instead of running ahead.
+
+| Stage | Primary skill        | Done when                                                        |
+| ----- | -------------------- | ---------------------------------------------------------------- |
+| 登记  | `/flow-to-issue`     | the original situation and request are captured as a ticket      |
+| 分析  | `/flow-triage-grill` | facts are checked, the problem and options are understood        |
+| 定票  | `/flow-to-spec`      | the user confirms the spec and its acceptance criteria           |
+| 拆票  | `/flow-to-tickets`   | independently deliverable child tickets and blocking edges exist |
+| 指派  | `/flow-assign`       | an owner and the right ready-for-* label are set                 |
+| 实现  | `/flow-impl`         | code, checks, e2e evidence and a delivery exist                  |
+| 验收  | `/flow-verify`       | the fixed revision is accepted or rejected against the criteria  |
+| 结票  | `/flow-close`        | the accepted revision is merged and the ticket is closed         |
+
+## Labels and derived stage
+
+Do **not** add workflow-stage labels. Use the existing Matt labels described in
+[triage-labels.md](triage-labels.md): `needs-triage`, `needs-info`,
+`ready-for-agent`, `ready-for-human`, `wontfix`, `bug` and `enhancement`.
+
+The panel derives the stage from strong signals first:
+
+- a closed ticket is **已关闭**; `wontfix` is **已放弃**;
+- a parent with child tickets is a **总票**. While any child is open it stays
+  there with a progress count and a Chat primary; once every child is closed it
+  becomes **待结票**;
+- an unresolved `Blocked by` is only a badge. It never changes the stage; it
+  disables the implementation option and changes a blocked primary to Chat;
+- on GitHub and Gitea, an open PR is **实现中** while it is a draft, **待验收** once it is
+  ready, and **待结票** when its current head is accepted; a requested change is
+  **实现中** again. A merged PR with its issue still open is also **待结票**;
+- without an open PR, an assignee means **实现中**; otherwise
+  `needs-info` / `ready-for-*` / `needs-triage` choose the earlier stage. A
+  ticket without any status label is **待分析** (analysis and spec share this
+  state because there is no separate "specified" label);
+- local Markdown is single-user: it has no assignee and never shows
+  **实现中**. Its `Status:` chooses the early stages; a newer handoff record
+  moves it to **待验收**, and a later acceptance chooses **待结票** or
+  **待实现** (rejected).
+
+`needs-*` and `ready-for-*` labels describe readiness, not ownership. Keep
+`ready-for-*` when work starts; the assignee/PR signal shows that it started.
+
+## PR acceptance
+
+Acceptance is bound to a revision. A PR is accepted only when at least one
+non-author review currently approves its **current head** and no current
+review requests changes. A later commit makes older approvals stale. A
+dismissed review removes that reviewer's earlier approval. Changes requested
+send the ticket back to implementation.
+
+The implementation step owns commits and pushes the PR (or local handoff) as
+its delivery. Code review is an optional check inside `/flow-verify`, not the
+automatic end of `/flow-impl`. Closing uses the accepted revision: merge it if
+needed, then close the ticket with a closing note. Do not merge an unaccepted
+head or silently replace the accepted changes.
+
+Acceptance is required when someone else implemented the ticket. When the
+same person implemented it, verification may be skipped only when the user
+explicitly chooses that; closing still needs confirmation.
+
+## Gates and skills
+
+These are human gates; stop and ask instead of continuing past them:
+
+- `/flow-to-spec` restates the request and gets the user's confirmation before
+  publishing the spec and acceptance criteria;
+- a rejected acceptance goes back to `/flow-impl`; new scope goes back to
+  `/flow-to-spec` or `/flow-triage-grill`;
+- `/flow-close` confirms before merging or closing. Review reminders and merge
+  choices follow the repository settings and the user's choice.
+
+Use `/flow-guide` for read-only navigation ("what next?") and `/flow-anything`
+as the chat dispatcher. `flow-anything` advances one stage and stops at the
+next human gate. Explicitly named skills always win, though unmet gates should
+be pointed out.
+
+`/flow-setup` incrementally adds Issue Flow to an existing Matt setup. It runs
+only when invoked; opening a folder does not run it. It borrows the
+"explore → confirm → draft → write" approach, it does not call Matt's setup as
+a substitute. Existing `docs/agents/{issue-tracker,triage-labels,domain}.md`,
+their custom options and the `## Agent skills` block are authoritative: setup
+preserves them and only adds the missing `workflow.md` and `### Workflow`
+pointer. The direct adapters are GitHub, Gitea and Local Markdown. If the existing
+tracker declaration is GitLab or another unsupported tracker, setup stops without
+writing and reports that there is no adapter for that backend yet. Matt's skills
+remain available for the stage helpers they
+already do well, including `grilling`, `diagnosing-bugs`, `research`,
+`prototype`, `wayfinder`, `tdd`, `code-review`, `pr`, `handoff`, `wait-what` and
+`retro`. End-to-end verification is a shared checklist in implementation and
+acceptance, not a separate skill. Do not create a skill just for stretching a
+target.
+
+`/flow-to-issue` only registers the original facts. It creates the ticket in
+`needs-triage` (tracker label or local `Status: needs-triage`) and does not
+analyse, design, split, assign or set `ready-for-*`.
+
+## Local Markdown
+
+The local backend uses `.scratch/<feature>/issues/NN-slug.md` and
+`.scratch/<feature>/spec.md`. Use `Status:`, `Parent:` and `Blocked by:` as
+described in [local-issues.md](../local-issues.md). Do not invent a branch or a
+commit requirement for local work: evidence lives at repository-relative paths
+(prefer `.scratch/<feature>/evidence/`).
+
+Append handoff and acceptance records as readable Markdown sections. Chinese
+titles and field names are the default; English are accepted too.
+
+```md
+## 交付
+
+- 时间：2026-12-28T11:00:00+08:00
+- 改动：src/a.ts, src/b.ts
+- 证据：.scratch/demo/evidence/01.png
+- 谁：阿明
+- 备注：可选
+
+## 验收
+
+- 时间：2026-12-28T11:30:00+08:00
+- 结论：通过
+- 谁：小美
+- 备注：可选
+```
+
+Fields: `时间`/`Time`/`At`, `改动`/`Changed`, `证据`/`Evidence`,
+`结论`/`Verdict`, optional `谁`/`By`, optional `备注`/`Note`. The headings may
+also be `## Handoff` and `## Acceptance`. Sort records by time; an acceptance
+is valid only after an earlier handoff. A newer handoff invalidates an earlier
+acceptance. Accepted is `通过`/`accepted`; rejected is `打回`/`rejected`.
+
+## Panel and actions
+
+The panel's top tabs are Issue, PR, Wiki and 环境检查. PR and Wiki are
+intentionally disabled placeholders in this version. The Issue tab is only the
+workflow board: tree layout by default, a stage-group layout, search, stage
+filter, "需要我处理", a closed-ticket toggle and a 登记 button. The quick button
+on each ticket opens a **new session** with a prefilled prompt: its front is the
+primary skill; its arrow opens a menu with Chat first and then the skills that
+match the stage. It never sends the prompt automatically. A blocked ticket
+disables starting work.
+
+Issue detail shows the derived reasons, next step, body, relationships, PR
+state, local records and controlled write buttons. GitHub writes use `gh`; Gitea
+writes use REST with `GITEA_TOKEN` or the `tea` login for the remote host. Both
+cover assignment, review request, approve/request-changes, merge and close, and
+always confirm first. Local writes append an acceptance record or set `Status:
+resolved`. These write the real signals the tracker already uses; the plugin
+does not keep private workflow state.
+
+The environment check only covers core blockers: the ticket backend, these
+setup documents and the `flow-*` skills. Re-run `/flow-setup` if it reports
+missing workflow documents.
+
+## Evidence
+
+State what changed, where the evidence is, and what could not be verified.
+Acceptance checks the same criteria on the fixed revision and may rerun a key
+path. Do not claim "done" from a build alone; include real user-path evidence
+or mark it explicitly as unverified.
