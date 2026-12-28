@@ -14,20 +14,30 @@ Open **Issue Flow** from the `+` menu in the right sidebar. The panel top tabs a
 
 The Issue tab is a workflow board:
 
-- **Tree layout by default**, with parent and child tickets, child completion progress and
-  collapse/expand. You can switch to a stage-grouped layout; the choice is remembered per
-  workspace.
-- Each row starts with its ticket reference (for example `#123`) and shows its labels and
-  milestone when present, alongside the stage and ticket metadata.
-- A stage strip, search box, **需要我处理** filter and a **显示已关闭** toggle.
+- **A single tree-shaped list**, with parent and child tickets and collapse/expand. Only
+  parents show a collapse arrow; filtering keeps ancestors as context.
+- A compact workspace header with backend, data time, total count, **登记** and refresh.
+- Search matches title or number only. Single-select assignee and milestone dropdowns
+  include **未指派** and **无里程碑**.
+- A separate status block with four action buckets: **未关闭** (default), **待收尾**
+  (awaiting acceptance + closing), **已阻塞** (active with unresolved blockers) and
+  **已关闭** (closed + abandoned). Each bucket shows a count computed after the other
+  filters; the result count shows matched tickets only. **清除** resets every filter and
+  the bucket.
+- Each ticket uses at most two lines. Line one: `#1` (no zero padding) and the title, then
+  the raw status label and the split quick button. Line two: assignee, type, milestone,
+  other tags and relative update time. A blocked ticket shows **被阻塞** instead of its
+  raw status label; rejected and child progress stay in detail. Only the reference and
+  title open detail. Other tags collapse into `+N` when they do not fit.
 - A **登记** button that opens a new session with `/flow-to-issue` prefilled.
 - **One quick button per ticket.** Its front is the primary skill for the current stage;
   clicking it opens a new session with that skill prefilled. The arrow opens a menu with
   **Chat first**, then the flow and helper skills that match this stage. The prompt only
   contains the skill gesture, ticket reference and title. Nothing is sent automatically.
-  Starting work is disabled while an unresolved blocker exists.
+  The main button, arrow and menu items carry icons. Starting work is disabled while an
+  unresolved blocker exists.
 
-Click a ticket to see the derived stage and its reasons, the next step, the ticket body,
+Click a ticket's reference or title to see the derived stage and its reasons, the next step, the ticket body,
 parent/children, associated pull requests (head, checks, review verdict), local delivery
 and acceptance records, and controlled actions. GitHub actions cover claim/assign, request
 review, approve, request changes, merge and close; local actions append an acceptance

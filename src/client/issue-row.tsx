@@ -41,15 +41,6 @@ export interface IssueRowProps {
   readonly onStartSession: (prompt: string) => void
 }
 
-const STATUS_LABELS: ReadonlySet<string> = new Set([
-  'needs-triage',
-  'needs-info',
-  'ready-for-agent',
-  'ready-for-human',
-  'wontfix',
-])
-const TYPE_LABELS: ReadonlySet<string> = new Set(['bug', 'enhancement', 'task'])
-
 const STATUS_TONES: Readonly<Record<string, string>> = {
   'needs-triage': '#64748b',
   'needs-info': '#b45309',
@@ -72,11 +63,13 @@ interface SplitLabels {
 }
 
 function splitLabels(labels: readonly string[]): SplitLabels {
-  const status = labels.find((label) => STATUS_LABELS.has(label)) ?? null
+  const status = labels.find((label) => Object.hasOwn(STATUS_TONES, label)) ?? null
   return {
     status,
-    types: labels.filter((label) => TYPE_LABELS.has(label)),
-    others: labels.filter((label) => !STATUS_LABELS.has(label) && !TYPE_LABELS.has(label)),
+    types: labels.filter((label) => Object.hasOwn(TYPE_TONES, label)),
+    others: labels.filter(
+      (label) => !Object.hasOwn(STATUS_TONES, label) && !Object.hasOwn(TYPE_TONES, label),
+    ),
   }
 }
 

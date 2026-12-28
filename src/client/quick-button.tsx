@@ -52,6 +52,16 @@ function useMenuDismissal(
   }, [close, open, rootRef])
 }
 
+function quickButtonStyle(
+  base: React.CSSProperties,
+  hover: React.CSSProperties,
+  hovered: boolean,
+  enabled: boolean,
+): React.CSSProperties {
+  if (!enabled) return { ...base, opacity: 0.55, cursor: 'not-allowed' }
+  return hovered ? { ...base, ...hover } : base
+}
+
 export function QuickButton(props: QuickButtonProps): React.ReactElement {
   const { item, canStartSession, onStartSession } = props
   const [open, setOpen] = React.useState(false)
@@ -69,7 +79,6 @@ export function QuickButton(props: QuickButtonProps): React.ReactElement {
   const caretStyle: React.CSSProperties = chatPrimary ? QUICK_CARET_CHAT_STYLE : QUICK_CARET_STYLE
   const mainHover = chatPrimary ? QUICK_MAIN_CHAT_HOVER_STYLE : QUICK_MAIN_HOVER_STYLE
   const caretHover = chatPrimary ? QUICK_CARET_CHAT_HOVER_STYLE : QUICK_CARET_HOVER_STYLE
-  const disabledStyle: React.CSSProperties = { opacity: 0.55, cursor: 'not-allowed' }
 
   const start = (skill: string): void => {
     if (!canStartSession) return
@@ -82,11 +91,7 @@ export function QuickButton(props: QuickButtonProps): React.ReactElement {
       <button
         type="button"
         disabled={!canStartSession}
-        style={
-          canStartSession
-            ? { ...mainStyle, ...(hovered === 'main' ? mainHover : {}) }
-            : { ...mainStyle, ...disabledStyle }
-        }
+        style={quickButtonStyle(mainStyle, mainHover, hovered === 'main', canStartSession)}
         title={canStartSession ? M.quick.openWith(primaryLabel) : M.quick.noSession}
         onMouseEnter={() => {
           setHovered('main')
@@ -104,11 +109,7 @@ export function QuickButton(props: QuickButtonProps): React.ReactElement {
       <button
         type="button"
         disabled={!canStartSession}
-        style={
-          canStartSession
-            ? { ...caretStyle, ...(hovered === 'caret' ? caretHover : {}) }
-            : { ...caretStyle, ...disabledStyle }
-        }
+        style={quickButtonStyle(caretStyle, caretHover, hovered === 'caret', canStartSession)}
         title={canStartSession ? M.quick.more : M.quick.noSession}
         aria-label={M.quick.more}
         aria-haspopup="menu"

@@ -10,7 +10,7 @@ export const NONE_VALUE = '__none__'
 const TERMINAL: ReadonlySet<Stage> = new Set(['closed', 'abandoned'])
 const CLOSING: ReadonlySet<Stage> = new Set(['awaiting-acceptance', 'closing'])
 
-export function isActiveItem(item: IssueView): boolean {
+function isActiveItem(item: IssueView): boolean {
   return !TERMINAL.has(item.derived.stage)
 }
 

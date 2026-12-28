@@ -68,14 +68,3 @@ function isCyclic(
   }
   return false
 }
-
-/** 递归收集当前树行里可见的父票 key；供“展开全部”之类的使用。 */
-export function allNodeKeys(roots: readonly IssueNode[]): string[] {
-  const result: string[] = []
-  const walk = (node: IssueNode): void => {
-    result.push(node.item.key)
-    for (const child of node.children) walk(child)
-  }
-  for (const root of roots) walk(root)
-  return result
-}

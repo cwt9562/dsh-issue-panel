@@ -21,7 +21,6 @@ export const M = {
     prSoon: 'PR 页以后再做',
     wikiSoon: 'Wiki 页以后再做',
     updatedAt: (time: string): string => `数据时间 ${time}`,
-    localBackend: '本地 Markdown',
     backends: {
       github: 'GitHub',
       gitea: 'Gitea',
@@ -66,8 +65,6 @@ export const M = {
     hiddenTags: (names: readonly string[]): string =>
       `还有 ${String(names.length)} 个标签：${names.join('、')}`,
     blocker: (count: number): string => `阻塞 ${String(count)}`,
-    childProgress: (closed: number, total: number): string =>
-      `子票 ${String(closed)}/${String(total)}`,
     milestone: (name: string): string => `里程碑 ${name}`,
     nextHint: (label: string): string => `下一步：${label}`,
     toggleTree: '展开或折叠子票',
@@ -185,7 +182,6 @@ export const M = {
   prompt: {
     chat: (ref: string, title: string): string => `聊聊 ${ref}「${title}」`,
     skill: (skill: string, ref: string, title: string): string => `/${skill} ${ref}「${title}」`,
-    register: '/flow-to-issue',
   },
   rpc: {
     httpFailed: (status: number): string => `请求失败（HTTP ${String(status)}）`,

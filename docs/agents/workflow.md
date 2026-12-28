@@ -146,12 +146,18 @@ acceptance. Accepted is `通过`/`accepted`; rejected is `打回`/`rejected`.
 
 The panel's top tabs are Issue, PR, Wiki and 环境检查. PR and Wiki are
 intentionally disabled placeholders in this version. The Issue tab is only the
-workflow board: tree layout by default, a stage-group layout, search, stage
-filter, "需要我处理", a closed-ticket toggle and a 登记 button. The quick button
-on each ticket opens a **new session** with a prefilled prompt: its front is the
-primary skill; its arrow opens a menu with Chat first and then the skills that
-match the stage. It never sends the prompt automatically. A blocked ticket
-disables starting work.
+workflow board: a single tree-shaped list with a compact workspace header,
+search by title or number, single-select assignee and milestone filters, and
+four action buckets (未关闭 by default, 待收尾, 已阻塞, 已关闭) with counts. Each
+ticket uses at most two lines: reference and title, raw status label and quick
+button; assignee, type, milestone, other tags and relative update time. A
+blocked ticket shows 被阻塞 instead of its raw status label. Only the reference
+and title open detail; rejected and child progress stay in detail. Filtering
+keeps ancestors as context. The quick button on each ticket opens a **new
+session** with a prefilled prompt: its front is the primary skill; its arrow
+opens a menu with Chat first and then the skills that match the stage. The main
+button, arrow and menu items carry icons. It never sends the prompt
+automatically. A blocked ticket disables starting work.
 
 Issue detail shows the derived reasons, next step, body, relationships, PR
 state, local records and controlled write buttons. GitHub writes use `gh`; Gitea

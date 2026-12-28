@@ -14,8 +14,6 @@ export function sessionPrompt(skill: string, item: IssueView): string {
   return M.prompt.skill(skill, ref, item.title)
 }
 
-export const REGISTER_PROMPT = M.prompt.register
-
 export function registerPrompt(): string {
   return `/${FLOW.toIssue}`
 }
