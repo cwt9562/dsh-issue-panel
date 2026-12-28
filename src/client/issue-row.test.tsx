@@ -11,6 +11,7 @@ import { githubIssue, makeDerived } from './issue-test-support.ts'
 afterEach(() => {
   cleanup()
   vi.restoreAllMocks()
+  vi.unstubAllGlobals()
   vi.useRealTimers()
 })
 
@@ -39,6 +40,40 @@ function renderRow(overrides: Parameters<typeof githubIssue>[0] = {}, row: RowOv
     />,
   )
   return { ...view, item, onOpen, onToggle, onStartSession }
+}
+
+function mockOverflowWidths(): void {
+  vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockImplementation(function (
+    this: HTMLElement,
+  ): number {
+    const visible = this.querySelectorAll('[data-other-tag]').length
+    if (visible === 0) return 0
+    const more = this.querySelector('[aria-label^="还有"]')
+    return 90 + visible * 20 + (more === null ? 0 : 20)
+  })
+  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(150)
+}
+
+class ImmediateResizeObserver {
+  static observeCount = 0
+  private readonly callback: ResizeObserverCallback
+
+  constructor(callback: ResizeObserverCallback) {
+    this.callback = callback
+  }
+
+  observe(): void {
+    ImmediateResizeObserver.observeCount += 1
+    this.callback([], this)
+  }
+
+  unobserve(): void {
+    // This fake only models the initial callback.
+  }
+
+  disconnect(): void {
+    // No retained resources.
+  }
 }
 
 describe('IssueRow', () => {
@@ -86,6 +121,16 @@ describe('IssueRow', () => {
     expect(screen.getByText('被阻塞')).toBeTruthy()
     expect(screen.queryByText('ready-for-agent')).toBeNull()
     expect(screen.getByText('enhancement')).toBeTruthy()
+  })
+
+  it('状态和类型标签不区分大小写，但显示原始文字', () => {
+    renderRow({ labels: ['Ready-for-agent', 'Bug', 'Enhancement', 'Task', 'Docs'] })
+
+    expect(screen.getByText('Ready-for-agent').hasAttribute('data-other-tag')).toBe(false)
+    expect(screen.getByText('Bug').hasAttribute('data-other-tag')).toBe(false)
+    expect(screen.getByText('Enhancement').hasAttribute('data-other-tag')).toBe(false)
+    expect(screen.getByText('Task').hasAttribute('data-other-tag')).toBe(false)
+    expect(screen.getByText('Docs').getAttribute('data-other-tag')).toBe('Docs')
   })
 
   it('没有状态标签就不显示状态；被打回和子票进度不进入列表行', () => {
@@ -137,15 +182,7 @@ describe('IssueRow', () => {
   })
 
   it('其他 tag 放不下时收成 +N，悬停可看全部', async () => {
-    vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockImplementation(function (
-      this: HTMLElement,
-    ): number {
-      const visible = this.querySelectorAll('[data-other-tag]').length
-      if (visible === 0) return 0
-      const more = this.querySelector('[aria-label^="还有"]')
-      return 90 + visible * 20 + (more === null ? 0 : 20)
-    })
-    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(150)
+    mockOverflowWidths()
     renderRow({
       labels: ['docs', 'ui', 'architecture', 'accessibility'],
       assignees: [],
@@ -161,6 +198,23 @@ describe('IssueRow', () => {
     const more = screen.getByText('+2')
     expect(more.getAttribute('title')).toBe('docs、ui、architecture、accessibility')
     expect(more.getAttribute('aria-label')).toBe('还有 2 个标签：architecture、accessibility')
+  })
+
+  it('浏览器式 ResizeObserver 初始回调不会让 +N 在 0 和 N 之间抖动', async () => {
+    ImmediateResizeObserver.observeCount = 0
+    vi.stubGlobal('ResizeObserver', ImmediateResizeObserver)
+    mockOverflowWidths()
+    renderRow({
+      labels: ['docs', 'ui', 'architecture', 'accessibility'],
+      assignees: [],
+    })
+
+    await waitFor(() => {
+      expect(screen.getByText('+2')).toBeTruthy()
+    })
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    expect(ImmediateResizeObserver.observeCount).toBe(1)
+    expect(screen.getByText('+2')).toBeTruthy()
   })
 
   it('旧快照缺少 milestone 字段时忽略它，不显示 undefined', () => {

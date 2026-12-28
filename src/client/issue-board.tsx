@@ -1,7 +1,7 @@
 /** Issue 列表页：紧凑工作区 hero、搜索筛选、四个行动桶与单列树形两行行。 */
 import * as React from 'react'
 
-import type { WorkflowSnapshot } from '../protocol/workflow.ts'
+import type { IssueView, WorkflowSnapshot } from '../protocol/workflow.ts'
 import { formatTime } from './format.ts'
 import { Icon, type IconName } from './icons.tsx'
 import {
@@ -176,6 +176,10 @@ function useBoardModel(snapshot: WorkflowSnapshot): BoardModel {
     assignee !== ANY_VALUE ||
     milestone !== ANY_VALUE ||
     bucket !== 'open'
+  React.useEffect(() => {
+    if (!showClear) return
+    setCollapsed((current) => expandMatchedAncestors(current, matched, treeItems))
+  }, [matched, showClear, treeItems])
 
   return {
     search,
@@ -461,4 +465,20 @@ function workspaceName(root: string): string {
   const parts = trimmed.split(/[\\/]/)
   const name = parts[parts.length - 1]
   return name !== undefined && name.length > 0 ? name : root
+}
+
+/** 筛选时祖先只作上下文；命中票被折叠在祖先下面时自动展开那一层。 */
+function expandMatchedAncestors(
+  current: ReadonlySet<string>,
+  matched: readonly IssueView[],
+  treeItems: readonly IssueView[],
+): ReadonlySet<string> {
+  const matchedKeys = new Set(matched.map((item) => item.key))
+  let next: Set<string> | null = null
+  for (const item of treeItems) {
+    if (matchedKeys.has(item.key) || !current.has(item.key)) continue
+    next ??= new Set(current)
+    next.delete(item.key)
+  }
+  return next ?? current
 }

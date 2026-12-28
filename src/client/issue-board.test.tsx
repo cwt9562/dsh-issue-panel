@@ -1,6 +1,6 @@
 import * as React from 'react'
 
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { IssueView, WorkflowSnapshot } from '../protocol/workflow.ts'
@@ -262,6 +262,22 @@ describe('IssueBoard', () => {
     fireEvent.click(screen.getByRole('button', { name: '展开或折叠子票' }))
     expect(screen.getByRole('button', { name: '子票修复' })).toBeTruthy()
     expect(screen.getByRole('button', { name: '等待验收的子票' })).toBeTruthy()
+  })
+
+  it('折叠后搜索命中的子票仍会展开祖先，让命中行可见', async () => {
+    renderBoard(snapshot(sampleItems()))
+    fireEvent.click(screen.getByRole('button', { name: '展开或折叠子票' }))
+    expect(screen.queryByRole('button', { name: '等待验收的子票' })).toBeNull()
+
+    fireEvent.change(screen.getByPlaceholderText('搜索标题或编号'), { target: { value: '#3' } })
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: '等待验收的子票' })).toBeTruthy()
+    })
+    expect(screen.getByRole('button', { name: '总票' })).toBeTruthy()
+    expect(screen.getByRole('status', { name: '显示 1 / 7' })).toBeTruthy()
+    expect(
+      screen.getByRole('button', { name: '展开或折叠子票' }).getAttribute('aria-expanded'),
+    ).toBe('true')
   })
 
   it('登记按主流程提示词开新会话；刷新交给宿主', () => {

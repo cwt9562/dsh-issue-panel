@@ -63,50 +63,53 @@ interface SplitLabels {
 }
 
 function splitLabels(labels: readonly string[]): SplitLabels {
-  const status = labels.find((label) => Object.hasOwn(STATUS_TONES, label)) ?? null
+  const status = labels.find((label) => Object.hasOwn(STATUS_TONES, label.toLowerCase())) ?? null
   return {
     status,
-    types: labels.filter((label) => Object.hasOwn(TYPE_TONES, label)),
+    types: labels.filter((label) => Object.hasOwn(TYPE_TONES, label.toLowerCase())),
     others: labels.filter(
-      (label) => !Object.hasOwn(STATUS_TONES, label) && !Object.hasOwn(TYPE_TONES, label),
+      (label) =>
+        !Object.hasOwn(STATUS_TONES, label.toLowerCase()) &&
+        !Object.hasOwn(TYPE_TONES, label.toLowerCase()),
     ),
   }
 }
 
-function useTagOverflow(
-  otherTags: readonly string[],
-  layoutKey: string,
-): { containerRef: React.RefObject<HTMLSpanElement | null>; hiddenCount: number } {
+function useTagOverflow(otherTags: readonly string[]): {
+  containerRef: React.RefObject<HTMLSpanElement | null>
+  hiddenCount: number
+} {
   const [hiddenCount, setHiddenCount] = React.useState(0)
+  const [widthVersion, setWidthVersion] = React.useState(0)
   const containerRef = React.useRef<HTMLSpanElement | null>(null)
 
-  // 标签文案变化时先让全部标签重新参与测量；宽度变化由 ResizeObserver 重算。
-  React.useLayoutEffect(() => {
-    setHiddenCount(0)
-  }, [layoutKey])
+  // 逐步收起到最后一个能放下的数量；标签变化时由行父组件重新挂载本 hook。
   React.useLayoutEffect(() => {
     const container = containerRef.current
-    if (container === null) return undefined
+    if (container === null) return
     const hidden = Math.min(hiddenCount, otherTags.length)
     if (hidden < otherTags.length && container.scrollWidth > container.clientWidth) {
       setHiddenCount(hidden + 1)
-      return undefined
     }
+  }, [hiddenCount, otherTags.length, widthVersion])
+
+  React.useEffect(() => {
+    const container = containerRef.current
     if (typeof ResizeObserver === 'undefined') return undefined
+    if (container === null) return undefined
+    let previousWidth = container.clientWidth
     const observer = new ResizeObserver(() => {
-      const current = containerRef.current
-      if (current === null) return
-      const overflowing = current.scrollWidth > current.clientWidth
-      setHiddenCount((previous) => {
-        if (previous > 0) return 0
-        return overflowing ? 1 : 0
-      })
+      const width = container.clientWidth
+      if (width === previousWidth) return
+      previousWidth = width
+      setHiddenCount(0)
+      setWidthVersion((version) => version + 1)
     })
     observer.observe(container)
     return () => {
       observer.disconnect()
     }
-  }, [hiddenCount, otherTags.length, layoutKey])
+  }, [])
 
   return { containerRef, hiddenCount }
 }
@@ -185,7 +188,9 @@ function IssueHeadline(props: {
       </button>
       <div style={ISSUE_HEADLINE_RIGHT_STYLE}>
         {status !== null && statusLabel !== null ? (
-          <span style={issueStatusTagStyle(STATUS_TONES[status] ?? '#64748b')}>{statusLabel}</span>
+          <span style={issueStatusTagStyle(STATUS_TONES[status.toLowerCase()] ?? '#64748b')}>
+            {statusLabel}
+          </span>
         ) : null}
         <QuickButton
           item={item}
@@ -204,13 +209,7 @@ function IssueMetaLine(props: {
 }): React.ReactElement {
   const { item, labels, milestone } = props
   const otherTags = labels.others
-  const layoutKey = [
-    item.assignees.join('\u0000'),
-    labels.types.join('\u0000'),
-    milestone ?? '',
-    otherTags.join('\u0000'),
-  ].join('\u0001')
-  const { containerRef, hiddenCount } = useTagOverflow(otherTags, layoutKey)
+  const { containerRef, hiddenCount } = useTagOverflow(otherTags)
   const hidden = Math.min(hiddenCount, otherTags.length)
   const visibleOtherTags = otherTags.slice(0, otherTags.length - hidden)
   const hiddenOtherTags = otherTags.slice(otherTags.length - hidden)
@@ -221,7 +220,7 @@ function IssueMetaLine(props: {
         {labels.types.map((type, index) => (
           <span
             key={`type:${type}:${String(index)}`}
-            style={issueTypeTagStyle(TYPE_TONES[type] ?? '#64748b')}
+            style={issueTypeTagStyle(TYPE_TONES[type.toLowerCase()] ?? '#64748b')}
           >
             {type}
           </span>
@@ -279,6 +278,12 @@ export function IssueRow(props: IssueRowProps): React.ReactElement {
   const blocked = isBlockedItem(item)
   const status = blocked ? 'blocked' : labels.status
   const statusLabel = blocked ? M.issue.blocked : labels.status
+  const metaKey = [
+    item.assignees.join('\u0000'),
+    labels.types.join('\u0000'),
+    milestone ?? '',
+    labels.others.join('\u0000'),
+  ].join('\u0001')
   const rowStyle: React.CSSProperties = {
     ...ISSUE_ROW_STYLE,
     paddingLeft: 14 + depth * 18,
@@ -316,7 +321,7 @@ export function IssueRow(props: IssueRowProps): React.ReactElement {
           onOpen={onOpen}
           onStartSession={onStartSession}
         />
-        <IssueMetaLine item={item} labels={labels} milestone={milestone} />
+        <IssueMetaLine key={metaKey} item={item} labels={labels} milestone={milestone} />
       </div>
     </article>
   )
