@@ -33,7 +33,7 @@ export const TOP_TABS_STYLE: CSSProperties = {
   display: 'grid',
   gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
   gap: 2,
-  margin: '6px 8px 0',
+  margin: '6px 0 0',
   padding: 2,
   borderRadius: 10,
   background: 'rgba(128, 128, 128, 0.10)',
@@ -77,7 +77,7 @@ export const CONTENT_STYLE: CSSProperties = {
   flex: 1,
   minHeight: 0,
   overflow: 'auto',
-  padding: '2px 8px 12px',
+  padding: '2px 0 12px',
 }
 
 export const HEADER_ROW_STYLE: CSSProperties = {
