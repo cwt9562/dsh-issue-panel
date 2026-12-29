@@ -447,7 +447,7 @@ function BoardRows(props: {
             depth={row.depth}
             hasChildren={row.childCount > 0}
             expanded={row.expanded}
-            first={index === 0}
+            striped={index % 2 === 1}
             last={index === rows.length - 1}
             canStartSession={canStartSession}
             onOpen={onOpen}

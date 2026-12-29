@@ -16,8 +16,6 @@ export const ISSUE_HERO_STYLE: CSSProperties = {
   flexDirection: 'column',
   gap: 5,
   padding: '8px 10px',
-  border: `1px solid ${COLORS.border}`,
-  borderRadius: 11,
   background: 'var(--dsw-alias-bg-layer-1, #fbfdff)',
 }
 
@@ -272,13 +270,11 @@ export const STATUS_ROW_STYLE: CSSProperties = {
 }
 
 export const LIST_CARD_STYLE: CSSProperties = {
-  marginTop: 6,
+  // 抵消内容区的 8px 内边距，只有列表贴齐面板左右边缘。
+  margin: '6px -8px 0',
   // 快捷菜单会从行尾向下展开，不能裁在卡片边缘里。
   overflow: 'visible',
-  border: `1px solid ${COLORS.border}`,
-  borderRadius: 12,
   background: SURFACE,
-  boxShadow: '0 6px 18px -18px rgba(15, 23, 42, 0.45)',
 }
 
 export const ISSUE_ROW_STYLE: CSSProperties = {
@@ -292,7 +288,8 @@ export const ISSUE_ROW_STYLE: CSSProperties = {
   transition: 'background 0.15s',
 }
 
-export const ISSUE_ROW_HOVER_BACKGROUND = 'rgba(37, 99, 235, 0.045)'
+export const ISSUE_ROW_HOVER_BACKGROUND = 'rgba(37, 99, 235, 0.065)'
+export const ISSUE_ROW_ZEBRA_BACKGROUND = 'rgba(128, 128, 128, 0.075)'
 
 export const TREE_TOGGLE_STYLE: CSSProperties = {
   display: 'grid',

@@ -347,6 +347,18 @@ describe('IssueBoard', () => {
     ])
   })
 
+  it('列表可见行按白 / 灰交替显示斑马纹', () => {
+    renderBoard(snapshot(sampleItems()))
+
+    const rows = screen.getAllByRole('article')
+    expect(rows).toHaveLength(5)
+    const backgrounds = rows.map((row) => row.style.background)
+    expect(backgrounds[1]).not.toBe(backgrounds[0])
+    expect(backgrounds[1]).toBe(backgrounds[3])
+    expect(backgrounds[2]).toBe(backgrounds[0])
+    expect(backgrounds[4]).toBe(backgrounds[0])
+  })
+
   it('折叠后搜索命中的子票仍会展开祖先，让命中行可见', async () => {
     renderBoard(snapshot(sampleItems()))
     fireEvent.click(screen.getByRole('button', { name: '展开或折叠子票' }))

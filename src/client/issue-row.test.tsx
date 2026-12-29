@@ -15,7 +15,9 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-type RowOverrides = Partial<Pick<IssueRowProps, 'hasChildren' | 'expanded' | 'depth' | 'last'>>
+type RowOverrides = Partial<
+  Pick<IssueRowProps, 'hasChildren' | 'expanded' | 'depth' | 'striped' | 'last'>
+>
 
 function renderRow(overrides: Parameters<typeof githubIssue>[0] = {}, row: RowOverrides = {}) {
   const item = githubIssue({
@@ -237,5 +239,20 @@ describe('IssueRow', () => {
 
     expect(view.container.textContent).not.toContain('里程碑')
     expect(view.container.textContent).not.toContain('undefined')
+  })
+
+  it('斑马纹行带底色，hover 时临时覆盖为悬停底色', () => {
+    const { container } = renderRow({}, { striped: true })
+    const article = container.querySelector('article')
+    const zebra = article?.style.background
+    expect(zebra).not.toBe('transparent')
+
+    if (article !== null) {
+      fireEvent.mouseEnter(article)
+      expect(article.style.background).not.toBe(zebra)
+      expect(article.style.background).not.toBe('transparent')
+      fireEvent.mouseLeave(article)
+      expect(article.style.background).toBe(zebra)
+    }
   })
 })

@@ -15,6 +15,7 @@ import {
   ISSUE_REF_STYLE,
   ISSUE_ROW_HOVER_BACKGROUND,
   ISSUE_ROW_STYLE,
+  ISSUE_ROW_ZEBRA_BACKGROUND,
   ISSUE_TITLE_STYLE,
   MILESTONE_TAG_STYLE,
   MORE_TAG_STYLE,
@@ -33,7 +34,7 @@ export interface IssueRowProps {
   readonly depth: number
   readonly hasChildren: boolean
   readonly expanded: boolean
-  readonly first?: boolean
+  readonly striped?: boolean
   readonly last?: boolean
   readonly canStartSession: boolean
   readonly onOpen: (key: string) => void
@@ -264,7 +265,7 @@ export function IssueRow(props: IssueRowProps): React.ReactElement {
     depth,
     hasChildren,
     expanded,
-    first = false,
+    striped = false,
     last = false,
     canStartSession,
     onOpen,
@@ -288,11 +289,11 @@ export function IssueRow(props: IssueRowProps): React.ReactElement {
     ...ISSUE_ROW_STYLE,
     paddingLeft: 10 + depth * 14,
     borderBottom: last ? 'none' : ISSUE_ROW_STYLE.borderBottom,
-    borderTopLeftRadius: first ? 11 : 0,
-    borderTopRightRadius: first ? 11 : 0,
-    borderBottomLeftRadius: last ? 11 : 0,
-    borderBottomRightRadius: last ? 11 : 0,
-    background: hovered ? ISSUE_ROW_HOVER_BACKGROUND : 'transparent',
+    background: hovered
+      ? ISSUE_ROW_HOVER_BACKGROUND
+      : striped
+        ? ISSUE_ROW_ZEBRA_BACKGROUND
+        : 'transparent',
   }
   return (
     <article

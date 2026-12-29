@@ -77,7 +77,7 @@ export const CONTENT_STYLE: CSSProperties = {
   flex: 1,
   minHeight: 0,
   overflow: 'auto',
-  padding: '2px 0 12px',
+  padding: '2px 8px 12px',
 }
 
 export const HEADER_ROW_STYLE: CSSProperties = {
