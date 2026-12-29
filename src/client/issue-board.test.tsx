@@ -218,23 +218,28 @@ describe('IssueBoard', () => {
     expect(screen.queryByRole('button', { name: '总票' })).toBeNull()
   })
 
-  it('指派人与里程碑都是单选下拉，含全部、未指派和无里程碑，条件取交集', () => {
+  it('指派人与里程碑都是单选下拉，默认项、未指派和无里程碑齐全，条件取交集', () => {
     renderBoard(snapshot(sampleItems()))
     const assignee = screen.getByLabelText<HTMLSelectElement>('按指派人筛选')
     const milestone = screen.getByLabelText<HTMLSelectElement>('按里程碑筛选')
     expect(assignee.multiple).toBe(false)
     expect(milestone.multiple).toBe(false)
     expect([...assignee.options].map((option) => option.textContent)).toEqual([
-      '全部指派人',
+      '指派人',
       '未指派',
       '@alice',
       '@bob',
     ])
     expect([...milestone.options].map((option) => option.textContent)).toEqual([
-      '全部里程碑',
+      '里程碑',
       '无里程碑',
       'v2.0',
     ])
+    expect(assignee.closest('label')?.querySelectorAll('svg[data-icon]')).toHaveLength(1)
+    expect(
+      assignee.closest('label')?.querySelector('svg[data-icon]')?.getAttribute('data-icon'),
+    ).toBe('chevronDown')
+    expect(milestone.closest('label')?.querySelectorAll('svg[data-icon]')).toHaveLength(1)
 
     fireEvent.change(assignee, { target: { value: 'alice' } })
     expect(screen.getByRole('status', { name: '显示 2 / 7' })).toBeTruthy()

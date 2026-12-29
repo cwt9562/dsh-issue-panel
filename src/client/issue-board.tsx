@@ -3,7 +3,7 @@ import * as React from 'react'
 
 import type { IssueView, WorkflowSnapshot } from '../protocol/workflow.ts'
 import { formatTime } from './format.ts'
-import { Icon, type IconName } from './icons.tsx'
+import { Icon } from './icons.tsx'
 import {
   ANY_VALUE,
   BUCKET_IDS,
@@ -264,7 +264,7 @@ function BoardHeader(props: {
 function BoardFilters(props: { readonly model: BoardModel }): React.ReactElement {
   const { model } = props
   const assigneeOptions: readonly SelectOption[] = [
-    { value: ANY_VALUE, label: M.issue.allAssignees },
+    { value: ANY_VALUE, label: M.issue.anyAssignee },
     { value: NONE_VALUE, label: M.issue.unassigned },
     ...model.assigneeOptions.map((login) => ({
       value: login,
@@ -272,7 +272,7 @@ function BoardFilters(props: { readonly model: BoardModel }): React.ReactElement
     })),
   ]
   const milestoneOptions: readonly SelectOption[] = [
-    { value: ANY_VALUE, label: M.issue.allMilestones },
+    { value: ANY_VALUE, label: M.issue.anyMilestone },
     { value: NONE_VALUE, label: M.issue.noMilestone },
     ...model.milestoneOptions.map((name) => ({ value: name, label: name })),
   ]
@@ -288,14 +288,12 @@ function BoardFilters(props: { readonly model: BoardModel }): React.ReactElement
         />
         <div style={FILTER_PAIR_STYLE}>
           <FilterSelect
-            icon="user"
             label={M.issue.filterAssignee}
             value={model.assignee}
             options={assigneeOptions}
             onChange={model.setAssignee}
           />
           <FilterSelect
-            icon="flag"
             label={M.issue.filterMilestone}
             value={model.milestone}
             options={milestoneOptions}
@@ -392,7 +390,6 @@ function SearchField(props: {
 }
 
 function FilterSelect(props: {
-  readonly icon: IconName
   readonly label: string
   readonly value: string
   readonly options: readonly SelectOption[]
@@ -408,9 +405,9 @@ function FilterSelect(props: {
         ...(focused ? FIELD_FOCUS_STYLE : {}),
       }}
     >
-      <Icon name={props.icon} size={12} />
       <select
         aria-label={props.label}
+        title={props.options.find((option) => option.value === props.value)?.label}
         style={{
           ...FILTER_SELECT_STYLE,
           ...(active ? FILTER_SELECT_ACTIVE_STYLE : {}),

@@ -167,8 +167,8 @@ export const FILTER_PAIR_STYLE: CSSProperties = {
 }
 
 export const SEARCH_FIELD_STYLE: CSSProperties = {
-  flex: '1 1 140px',
-  minWidth: 140,
+  flex: '1 1 110px',
+  minWidth: 110,
   boxSizing: 'border-box',
   display: 'flex',
   alignItems: 'center',
@@ -226,7 +226,8 @@ export const FILTER_FIELD_ACTIVE_STYLE: CSSProperties = {
 
 export const FILTER_SELECT_STYLE: CSSProperties = {
   appearance: 'none',
-  maxWidth: 94,
+  maxWidth: 60,
+  overflow: 'hidden',
   padding: '0 12px 0 0',
   border: 0,
   outline: 'none',
@@ -236,6 +237,7 @@ export const FILTER_SELECT_STYLE: CSSProperties = {
   fontFamily: 'inherit',
   cursor: 'pointer',
   flex: '0 0 auto',
+  textOverflow: 'ellipsis',
 }
 
 export const FILTER_SELECT_ACTIVE_STYLE: CSSProperties = {
