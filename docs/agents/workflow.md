@@ -151,15 +151,21 @@ search by title or number, single-select assignee and milestone filters, and
 a single connected group of five status filters (全部, 未关闭 by default, 待收尾,
 已阻塞, 已关闭) with counts computed after the other filters. In the wide
 layout (container wider than 400px) each ticket uses at most two lines:
-reference and title, raw status label and quick button; assignee, type,
+reference and title, Chinese status label and quick button; assignee, type,
 milestone, other tags and relative update time. Other tags collapse into `+N`
 when they do not fit, and each depth adds 14px. At container widths up to
-400px (including the 300px minimum sidebar) the row switches to three parts:
-the reference and title get their own line and wrap; status, type, milestone
-and every other tag wrap on the second line without `+N`; assignee sits left
-with relative update time and the quick button right. All narrow rows reserve
-the same 16px arrow gutter so root leaves and parents align, and each depth
-adds 8px. A blocked ticket shows 被阻塞 instead of its raw status label. Only
+400px (including the 300px minimum sidebar) the row uses three single-line
+parts: reference and title (the title ellipsizes and reveals the full text on
+hover); assignee left with the Chinese status label and quick button right;
+type, milestone and other tags left with relative update time right. Other
+tags collapse into `+N`; the time remains on the third row when there are no
+tags. A root leaf reserves no empty arrow gutter; parents use the 16px slot
+for their arrow, and each child depth adds 8px. A blocked ticket shows 被阻塞
+instead of its status label. Status labels are shown in Chinese while the
+tracker label stays the source of truth (and is available as the hover title):
+`needs-triage` 待分析, `needs-info` 等补充信息, `ready-for-agent` 待代理实现,
+`ready-for-human` 待人工实现, `wontfix` 不修复. Types and other tags keep their
+original text. Only
 the reference and title open detail; rejected and child progress stay in
 detail. Filtering keeps ancestors as context. The quick button on each ticket
 opens a **new session** with a prefilled prompt: its front is the primary

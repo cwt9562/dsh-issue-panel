@@ -1,11 +1,10 @@
-/** 窄栏专用的三行行样式：标题独占一行，标签换行展示，缩进交给固定箭头槽。 */
+/** 窄栏专用的三行行样式：三段都保持单行，标题与标签溢出各自处理。 */
 import type { CSSProperties } from 'react'
 
 import {
   ISSUE_CONTENT_STYLE,
   ISSUE_HEADLINE_STYLE,
   ISSUE_ROW_STYLE,
-  ISSUE_TITLE_STYLE,
   TREE_TOGGLE_STYLE,
 } from './issue-list-styles.ts'
 
@@ -40,35 +39,38 @@ export const ISSUE_HEADLINE_NARROW_STYLE: CSSProperties = {
   alignItems: 'flex-start',
 }
 
-export const ISSUE_TITLE_NARROW_STYLE: CSSProperties = {
-  ...ISSUE_TITLE_STYLE,
-  whiteSpace: 'normal',
-  overflow: 'visible',
-  textOverflow: 'clip',
-  overflowWrap: 'anywhere',
-}
-
 export const ISSUE_TAG_LINE_STYLE: CSSProperties = {
   display: 'flex',
   alignItems: 'center',
-  flexWrap: 'wrap',
-  gap: '3px 4px',
-  marginTop: 4,
+  flex: '1 1 auto',
+  flexWrap: 'nowrap',
+  gap: 4,
   minWidth: 0,
+  overflow: 'hidden',
+  whiteSpace: 'nowrap',
 }
 
-export const ISSUE_FOOTER_STYLE: CSSProperties = {
+export const ISSUE_STATUS_ROW_STYLE: CSSProperties = {
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'space-between',
   gap: 6,
-  marginTop: 5,
+  marginTop: 4,
   minWidth: 0,
 }
 
-export const ISSUE_FOOTER_ACTIONS_STYLE: CSSProperties = {
+export const ISSUE_STATUS_ACTIONS_STYLE: CSSProperties = {
   display: 'flex',
   alignItems: 'center',
-  gap: 6,
+  gap: 5,
   flex: '0 0 auto',
+}
+
+export const ISSUE_META_ROW_STYLE: CSSProperties = {
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: 6,
+  marginTop: 4,
+  minWidth: 0,
 }

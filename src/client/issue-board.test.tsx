@@ -402,18 +402,18 @@ describe('IssueBoard', () => {
     vi.stubGlobal('ResizeObserver', ControlledResizeObserver)
     renderBoard(snapshot(sampleItems()))
     const title = (): HTMLElement => screen.getByRole('button', { name: '子票修复' })
-    expect(title().style.whiteSpace).toBe('nowrap')
+    expect(title().closest('article')?.children).toHaveLength(1)
 
     act(() => {
       for (const observer of ControlledResizeObserver.instances) observer.emit(300)
     })
-    expect(title().style.whiteSpace).toBe('normal')
+    expect(title().closest('article')?.children).toHaveLength(2)
     expect(screen.getAllByRole('article')).toHaveLength(5)
 
     act(() => {
       for (const observer of ControlledResizeObserver.instances) observer.emit(520)
     })
-    expect(title().style.whiteSpace).toBe('nowrap')
+    expect(title().closest('article')?.children).toHaveLength(1)
   })
 
   it('折叠后搜索命中的子票仍会展开祖先，让命中行可见', async () => {

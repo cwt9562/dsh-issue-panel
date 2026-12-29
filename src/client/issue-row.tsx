@@ -7,15 +7,22 @@ import { Icon } from './icons.tsx'
 import { displayRef, isBlockedItem } from './issue-filters.ts'
 import {
   ISSUE_CONTENT_NARROW_STYLE,
-  ISSUE_FOOTER_ACTIONS_STYLE,
-  ISSUE_FOOTER_STYLE,
   ISSUE_HEADLINE_NARROW_STYLE,
+  ISSUE_META_ROW_STYLE,
   ISSUE_ROW_NARROW_STYLE,
+  ISSUE_STATUS_ACTIONS_STYLE,
+  ISSUE_STATUS_ROW_STYLE,
   ISSUE_TAG_LINE_STYLE,
-  ISSUE_TITLE_NARROW_STYLE,
   ISSUE_TREE_SLOT_STYLE,
   TREE_TOGGLE_NARROW_STYLE,
 } from './issue-row-narrow-styles.ts'
+import {
+  STATUS_TONES,
+  TYPE_TONES,
+  displayStatusLabel,
+  splitLabels,
+  type SplitLabels,
+} from './issue-row-labels.ts'
 import {
   ASSIGNEE_STYLE,
   ISSUE_CONTENT_STYLE,
@@ -52,40 +59,6 @@ export interface IssueRowProps {
   readonly onOpen: (key: string) => void
   readonly onToggle: (key: string) => void
   readonly onStartSession: (prompt: string) => void
-}
-
-const STATUS_TONES: Readonly<Record<string, string>> = {
-  'needs-triage': '#64748b',
-  'needs-info': '#b45309',
-  'ready-for-agent': '#2563eb',
-  'ready-for-human': '#0f766e',
-  wontfix: '#6b7280',
-  blocked: '#c2410c',
-}
-
-const TYPE_TONES: Readonly<Record<string, string>> = {
-  bug: '#be123c',
-  enhancement: '#15803d',
-  task: '#4f46e5',
-}
-
-interface SplitLabels {
-  readonly status: string | null
-  readonly types: readonly string[]
-  readonly others: readonly string[]
-}
-
-function splitLabels(labels: readonly string[]): SplitLabels {
-  const status = labels.find((label) => Object.hasOwn(STATUS_TONES, label.toLowerCase())) ?? null
-  return {
-    status,
-    types: labels.filter((label) => Object.hasOwn(TYPE_TONES, label.toLowerCase())),
-    others: labels.filter(
-      (label) =>
-        !Object.hasOwn(STATUS_TONES, label.toLowerCase()) &&
-        !Object.hasOwn(TYPE_TONES, label.toLowerCase()),
-    ),
-  }
 }
 
 function useTagOverflow(otherTags: readonly string[]): {
@@ -193,7 +166,7 @@ function IssueHeadline(props: {
       </button>
       <button
         type="button"
-        style={narrow ? ISSUE_TITLE_NARROW_STYLE : ISSUE_TITLE_STYLE}
+        style={ISSUE_TITLE_STYLE}
         title={item.title}
         onClick={() => {
           onOpen(item.key)
@@ -204,7 +177,10 @@ function IssueHeadline(props: {
       {narrow ? null : (
         <div style={ISSUE_HEADLINE_RIGHT_STYLE}>
           {status !== null && statusLabel !== null ? (
-            <span style={issueStatusTagStyle(STATUS_TONES[status.toLowerCase()] ?? '#64748b')}>
+            <span
+              style={issueStatusTagStyle(STATUS_TONES[status.toLowerCase()] ?? '#64748b')}
+              title={status}
+            >
               {statusLabel}
             </span>
           ) : null}
@@ -275,70 +251,26 @@ function IssueMetaLine(props: {
   )
 }
 
-function IssueTagLine(props: {
-  readonly labels: SplitLabels
-  readonly milestone: string | null
+function IssueStatusRow(props: {
+  readonly item: IssueView
   readonly status: string | null
   readonly statusLabel: string | null
-}): React.ReactElement | null {
-  const { labels, milestone, status, statusLabel } = props
-  const showStatus = status !== null && statusLabel !== null
-  if (
-    !showStatus &&
-    labels.types.length === 0 &&
-    milestone === null &&
-    labels.others.length === 0
-  ) {
-    return null
-  }
-  return (
-    <div style={ISSUE_TAG_LINE_STYLE}>
-      {showStatus ? (
-        <span style={issueStatusTagStyle(STATUS_TONES[status.toLowerCase()] ?? '#64748b')}>
-          {statusLabel}
-        </span>
-      ) : null}
-      {labels.types.map((type, index) => (
-        <span
-          key={`type:${type}:${String(index)}`}
-          style={issueTypeTagStyle(TYPE_TONES[type.toLowerCase()] ?? '#64748b')}
-        >
-          {type}
-        </span>
-      ))}
-      {milestone !== null ? (
-        <span style={MILESTONE_TAG_STYLE} title={M.issue.milestone(milestone)}>
-          <Icon name="flag" size={10} strokeWidth={2.2} />
-          {milestone}
-        </span>
-      ) : null}
-      {labels.others.map((tag, index) => (
-        <span
-          key={`other:${tag}:${String(index)}`}
-          style={PLAIN_TAG_STYLE}
-          title={tag}
-          data-other-tag={tag}
-        >
-          {tag}
-        </span>
-      ))}
-    </div>
-  )
-}
-
-function IssueFooter(props: {
-  readonly item: IssueView
   readonly canStartSession: boolean
   readonly onStartSession: (prompt: string) => void
 }): React.ReactElement {
-  const { item, canStartSession, onStartSession } = props
+  const { item, status, statusLabel, canStartSession, onStartSession } = props
   return (
-    <div style={ISSUE_FOOTER_STYLE}>
+    <div style={ISSUE_STATUS_ROW_STYLE}>
       <AssigneeBadge logins={item.assignees} />
-      <span style={ISSUE_FOOTER_ACTIONS_STYLE}>
-        <span style={UPDATED_STYLE} title={formatFullTime(item.updatedAt)}>
-          {formatRelativeTime(item.updatedAt)}
-        </span>
+      <span style={ISSUE_STATUS_ACTIONS_STYLE}>
+        {status !== null && statusLabel !== null ? (
+          <span
+            style={issueStatusTagStyle(STATUS_TONES[status.toLowerCase()] ?? '#64748b')}
+            title={status}
+          >
+            {statusLabel}
+          </span>
+        ) : null}
         <QuickButton
           item={item}
           canStartSession={canStartSession}
@@ -349,17 +281,98 @@ function IssueFooter(props: {
   )
 }
 
+function IssueMetaRow(props: {
+  readonly item: IssueView
+  readonly labels: SplitLabels
+  readonly milestone: string | null
+}): React.ReactElement {
+  const { item, labels, milestone } = props
+  const otherTags = labels.others
+  const { containerRef, hiddenCount } = useTagOverflow(otherTags)
+  const hidden = Math.min(hiddenCount, otherTags.length)
+  const visibleOtherTags = otherTags.slice(0, otherTags.length - hidden)
+  const hiddenOtherTags = otherTags.slice(otherTags.length - hidden)
+  return (
+    <div style={ISSUE_META_ROW_STYLE}>
+      <span ref={containerRef} style={ISSUE_TAG_LINE_STYLE}>
+        {labels.types.map((type, index) => (
+          <span
+            key={`type:${type}:${String(index)}`}
+            style={issueTypeTagStyle(TYPE_TONES[type.toLowerCase()] ?? '#64748b')}
+          >
+            {type}
+          </span>
+        ))}
+        {milestone !== null ? (
+          <span style={MILESTONE_TAG_STYLE} title={M.issue.milestone(milestone)}>
+            <Icon name="flag" size={10} strokeWidth={2.2} />
+            {milestone}
+          </span>
+        ) : null}
+        {visibleOtherTags.map((tag, index) => (
+          <span
+            key={`other:${tag}:${String(index)}`}
+            style={PLAIN_TAG_STYLE}
+            title={tag}
+            data-other-tag={tag}
+          >
+            {tag}
+          </span>
+        ))}
+        {hidden > 0 ? (
+          <span
+            style={MORE_TAG_STYLE}
+            title={otherTags.join('、')}
+            aria-label={M.issue.hiddenTags(hiddenOtherTags)}
+          >
+            +{hidden}
+          </span>
+        ) : null}
+      </span>
+      <span style={UPDATED_STYLE} title={formatFullTime(item.updatedAt)}>
+        {formatRelativeTime(item.updatedAt)}
+      </span>
+    </div>
+  )
+}
+
+function IssueLeading(props: {
+  readonly narrow: boolean
+  readonly depth: number
+  readonly hasChildren: boolean
+  readonly expanded: boolean
+  readonly itemKey: string
+  readonly onToggle: (key: string) => void
+}): React.ReactElement | null {
+  const toggle = props.hasChildren ? (
+    <TreeToggle
+      narrow={props.narrow}
+      expanded={props.expanded}
+      onToggle={() => {
+        props.onToggle(props.itemKey)
+      }}
+    />
+  ) : null
+  if (!props.narrow) return toggle
+  if (!props.hasChildren && props.depth === 0) return null
+  return <span style={ISSUE_TREE_SLOT_STYLE}>{toggle}</span>
+}
+
 function issueRowStyle(input: {
   readonly narrow: boolean
   readonly depth: number
+  readonly hasChildren: boolean
   readonly last: boolean
   readonly hovered: boolean
   readonly striped: boolean
 }): React.CSSProperties {
-  const { narrow, depth, last, hovered, striped } = input
+  const { narrow, depth, hasChildren, last, hovered, striped } = input
+  const paddingLeft = narrow ? (hasChildren || depth > 0 ? 8 + depth * 8 : 10) : 10 + depth * 14
   return {
     ...(narrow ? ISSUE_ROW_NARROW_STYLE : ISSUE_ROW_STYLE),
-    paddingLeft: narrow ? 8 + depth * 8 : 10 + depth * 14,
+    padding: narrow
+      ? `7px 10px 7px ${String(paddingLeft)}px`
+      : `6px 10px 5px ${String(paddingLeft)}px`,
     borderBottom: last ? 'none' : ISSUE_ROW_STYLE.borderBottom,
     background: hovered
       ? ISSUE_ROW_HOVER_BACKGROUND
@@ -389,23 +402,14 @@ export function IssueRow(props: IssueRowProps): React.ReactElement {
     typeof item.milestone === 'string' && item.milestone.length > 0 ? item.milestone : null
   const blocked = isBlockedItem(item)
   const status = blocked ? 'blocked' : labels.status
-  const statusLabel = blocked ? M.issue.blocked : labels.status
+  const statusLabel = blocked ? M.issue.blocked : displayStatusLabel(labels.status)
   const metaKey = [
     item.assignees.join('\u0000'),
     labels.types.join('\u0000'),
     milestone ?? '',
     labels.others.join('\u0000'),
   ].join('\u0001')
-  const rowStyle = issueRowStyle({ narrow, depth, last, hovered, striped })
-  const toggle = hasChildren ? (
-    <TreeToggle
-      narrow={narrow}
-      expanded={expanded}
-      onToggle={() => {
-        onToggle(item.key)
-      }}
-    />
-  ) : null
+  const rowStyle = issueRowStyle({ narrow, depth, hasChildren, last, hovered, striped })
   return (
     <article
       style={rowStyle}
@@ -416,7 +420,14 @@ export function IssueRow(props: IssueRowProps): React.ReactElement {
         setHovered(false)
       }}
     >
-      {narrow ? <span style={ISSUE_TREE_SLOT_STYLE}>{toggle}</span> : toggle}
+      <IssueLeading
+        narrow={narrow}
+        depth={depth}
+        hasChildren={hasChildren}
+        expanded={expanded}
+        itemKey={item.key}
+        onToggle={onToggle}
+      />
       <div style={narrow ? ISSUE_CONTENT_NARROW_STYLE : ISSUE_CONTENT_STYLE}>
         <IssueHeadline
           item={item}
@@ -429,17 +440,14 @@ export function IssueRow(props: IssueRowProps): React.ReactElement {
         />
         {narrow ? (
           <>
-            <IssueTagLine
-              labels={labels}
-              milestone={milestone}
+            <IssueStatusRow
+              item={item}
               status={status}
               statusLabel={statusLabel}
-            />
-            <IssueFooter
-              item={item}
               canStartSession={canStartSession}
               onStartSession={onStartSession}
             />
+            <IssueMetaRow key={metaKey} item={item} labels={labels} milestone={milestone} />
           </>
         ) : (
           <IssueMetaLine key={metaKey} item={item} labels={labels} milestone={milestone} />

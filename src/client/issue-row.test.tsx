@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { IssueView } from '../protocol/workflow.ts'
-import { formatFullTime } from './format.ts'
+import { formatFullTime, formatRelativeTime } from './format.ts'
 import { IssueRow, type IssueRowProps } from './issue-row.tsx'
 import { githubIssue, makeDerived } from './issue-test-support.ts'
 
@@ -97,7 +97,8 @@ describe('IssueRow', () => {
     expect(screen.getByRole('button', { name: '#1' })).toBeTruthy()
     expect(screen.queryByText('#01')).toBeNull()
     expect(screen.getByRole('button', { name: '登录修复' })).toBeTruthy()
-    expect(screen.getByText('ready-for-agent')).toBeTruthy()
+    expect(screen.getByText('待代理实现').getAttribute('title')).toBe('ready-for-agent')
+    expect(screen.queryByText('ready-for-agent')).toBeNull()
     expect(screen.getByText('bug')).toBeTruthy()
     expect(screen.getByText('enhancement')).toBeTruthy()
     expect(screen.getByText('task')).toBeTruthy()
@@ -122,17 +123,34 @@ describe('IssueRow', () => {
 
     expect(screen.getByText('被阻塞')).toBeTruthy()
     expect(screen.queryByText('ready-for-agent')).toBeNull()
+    expect(screen.queryByText('待代理实现')).toBeNull()
     expect(screen.getByText('enhancement')).toBeTruthy()
   })
 
-  it('状态和类型标签不区分大小写，但显示原始文字', () => {
+  it('状态标签不区分大小写并显示中文名，类型与其他标签保留原文', () => {
     renderRow({ labels: ['Ready-for-agent', 'Bug', 'Enhancement', 'Task', 'Docs'] })
 
-    expect(screen.getByText('Ready-for-agent').hasAttribute('data-other-tag')).toBe(false)
+    const status = screen.getByText('待代理实现')
+    expect(status.getAttribute('title')).toBe('Ready-for-agent')
+    expect(status.hasAttribute('data-other-tag')).toBe(false)
+    expect(screen.queryByText('Ready-for-agent')).toBeNull()
     expect(screen.getByText('Bug').hasAttribute('data-other-tag')).toBe(false)
     expect(screen.getByText('Enhancement').hasAttribute('data-other-tag')).toBe(false)
     expect(screen.getByText('Task').hasAttribute('data-other-tag')).toBe(false)
     expect(screen.getByText('Docs').getAttribute('data-other-tag')).toBe('Docs')
+  })
+
+  it.each([
+    ['needs-triage', '待分析'],
+    ['needs-info', '等补充信息'],
+    ['ready-for-agent', '待代理实现'],
+    ['ready-for-human', '待人工实现'],
+    ['wontfix', '不修复'],
+  ] as const)('状态标签 %s 显示为中文名 %s', (raw, label) => {
+    renderRow({ labels: [raw] })
+
+    expect(screen.getByText(label).getAttribute('title')).toBe(raw)
+    expect(screen.queryByText(raw)).toBeNull()
   })
 
   it('没有状态标签就不显示状态；被打回和子票进度不进入列表行', () => {
@@ -256,7 +274,8 @@ describe('IssueRow', () => {
     }
   })
 
-  it('窄栏标题独占第一行，标签第二行，更新时间与快捷按钮第三行且标签不折叠', () => {
+  it('窄栏三段依次是标题；指派与状态/按钮；标签与时间，标签单行且溢出收 +N', async () => {
+    mockOverflowWidths()
     const { container, item } = renderRow(
       {
         title: '窄栏里完整显示这个较长的工单标题',
@@ -279,54 +298,76 @@ describe('IssueRow', () => {
     const headline = title.parentElement
     const content = headline?.parentElement
     expect(content?.children).toHaveLength(3)
-    expect(headline?.textContent).not.toContain('ready-for-agent')
-    expect(title.style.whiteSpace).toBe('normal')
-    expect(title.style.overflowWrap).toBe('anywhere')
-    expect(title.style.textOverflow).toBe('clip')
+    expect(headline?.textContent).not.toContain('待代理实现')
+    expect(title.style.whiteSpace).toBe('nowrap')
+    expect(title.style.overflow).toBe('hidden')
+    expect(title.style.textOverflow).toBe('ellipsis')
     expect(screen.getByTitle(/^用 .+ 开新会话$/).closest('article')).toBe(
       container.querySelector('article'),
     )
 
-    const tagLine = content?.children[1] as HTMLElement
-    for (const label of [
-      'ready-for-agent',
-      'bug',
-      'enhancement',
-      'task',
-      'architecture',
-      'accessibility',
-      'ui',
-      'docs',
-    ]) {
+    const statusRow = content?.children[1] as HTMLElement
+    expect(statusRow.textContent).toContain('@alice +2')
+    const status = screen.getByText('待代理实现')
+    expect(status.getAttribute('title')).toBe('ready-for-agent')
+    expect(statusRow.contains(status)).toBe(true)
+    expect(statusRow.contains(screen.getByTitle(/^用 .+ 开新会话$/))).toBe(true)
+    expect(statusRow.contains(screen.getByTitle(formatFullTime(item.updatedAt)))).toBe(false)
+
+    const metaRow = content?.children[2] as HTMLElement
+    const tagLine = metaRow.firstElementChild as HTMLElement
+    await waitFor(() => {
+      expect(screen.getByText('+2')).toBeTruthy()
+    })
+    for (const label of ['bug', 'enhancement', 'task', 'architecture', 'accessibility']) {
       expect(tagLine.textContent).toContain(label)
     }
-    expect(tagLine.style.flexWrap).toBe('wrap')
-    expect(tagLine.contains(screen.getByTitle('里程碑 v1.9'))).toBe(true)
-    expect(screen.queryByText(/^\+\d+$/)).toBeNull()
-
-    const footer = content?.children[2] as HTMLElement
-    expect(footer.textContent).toContain('@alice +2')
-    expect(footer.contains(screen.getByTitle(formatFullTime(item.updatedAt)))).toBe(true)
-    expect(footer.contains(screen.getByTitle(/^用 .+ 开新会话$/))).toBe(true)
+    expect(tagLine.style.flexWrap).toBe('nowrap')
+    expect(tagLine.style.overflow).toBe('hidden')
+    expect(metaRow.textContent).not.toContain('待代理实现')
+    expect(metaRow.contains(screen.getByTitle('里程碑 v1.9'))).toBe(true)
+    expect(metaRow.contains(screen.getByTitle(formatFullTime(item.updatedAt)))).toBe(true)
+    expect(screen.queryByText('ui')).toBeNull()
+    expect(screen.queryByText('docs')).toBeNull()
+    const more = screen.getByText('+2')
+    expect(more.getAttribute('title')).toBe('architecture、accessibility、ui、docs')
+    expect(more.getAttribute('aria-label')).toBe('还有 2 个标签：ui、docs')
   })
 
-  it('窄栏用固定箭头槽和每级 8px 缩进，宽栏保留原缩进', () => {
+  it('窄栏没有标签时仍把更新时间放在第三行右侧', () => {
+    const { container, item } = renderRow({ labels: [] }, { narrow: true })
+    const content = within(container).getByRole('article').lastElementChild
+    expect(content).not.toBeNull()
+    if (content === null) return
+    const statusRow = content.children[1] as HTMLElement
+    const metaRow = content.children[2] as HTMLElement
+
+    expect(content.children).toHaveLength(3)
+    expect(statusRow.textContent).toContain('未指派')
+    expect(statusRow.textContent).not.toContain(formatRelativeTime(item.updatedAt))
+    expect(metaRow.contains(screen.getByTitle(formatFullTime(item.updatedAt)))).toBe(true)
+  })
+
+  it('窄栏根级叶票不预留箭头槽；父票和子票共用槽，且每级只缩进 8px', () => {
     const leaf = renderRow({}, { narrow: true })
     const leafArticle = within(leaf.container).getByRole('article')
-    const leafSlot = leafArticle.firstElementChild as HTMLElement
-    expect(leafArticle.style.paddingLeft).toBe('8px')
-    expect(leafSlot.style.width).toBe('16px')
-    expect(leafSlot.querySelector('button')).toBeNull()
+    expect(leafArticle.style.paddingLeft).toBe('10px')
+    expect(leafArticle.children).toHaveLength(1)
+    expect(leafArticle.firstElementChild?.tagName).toBe('DIV')
 
     const parent = renderRow({}, { narrow: true, hasChildren: true, expanded: true })
     const parentArticle = within(parent.container).getByRole('article')
     const parentSlot = parentArticle.firstElementChild as HTMLElement
     expect(parentArticle.style.paddingLeft).toBe('8px')
-    expect(parentSlot.style.width).toBe(leafSlot.style.width)
+    expect(parentSlot.style.width).toBe('16px')
     expect(within(parentSlot).getByRole('button', { name: '展开或折叠子票' })).toBeTruthy()
 
     const child = renderRow({}, { narrow: true, depth: 1 })
-    expect(within(child.container).getByRole('article').style.paddingLeft).toBe('16px')
+    const childArticle = within(child.container).getByRole('article')
+    expect(childArticle.style.paddingLeft).toBe('16px')
+    expect((childArticle.firstElementChild as HTMLElement).style.width).toBe('16px')
+    const grandchild = renderRow({}, { narrow: true, depth: 2 })
+    expect(within(grandchild.container).getByRole('article').style.paddingLeft).toBe('24px')
     const wideChild = renderRow({}, { depth: 1 })
     expect(within(wideChild.container).getByRole('article').style.paddingLeft).toBe('24px')
   })
