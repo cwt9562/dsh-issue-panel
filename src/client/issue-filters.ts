@@ -1,9 +1,9 @@
-/** 工单列表的纯筛选规则：搜索、指派人 / 里程碑、四个状态桶和树形祖先上下文。 */
+/** 工单列表的纯筛选规则：搜索、指派人 / 里程碑、状态筛选和树形祖先上下文。 */
 import type { IssueView, Stage } from '../protocol/workflow.ts'
 
-export type BucketId = 'open' | 'closing' | 'blocked' | 'closed'
+export type BucketId = 'all' | 'open' | 'closing' | 'blocked' | 'closed'
 
-export const BUCKET_IDS: readonly BucketId[] = ['open', 'closing', 'blocked', 'closed']
+export const BUCKET_IDS: readonly BucketId[] = ['all', 'open', 'closing', 'blocked', 'closed']
 export const ANY_VALUE = ''
 export const NONE_VALUE = '__none__'
 
@@ -19,6 +19,7 @@ export function isBlockedItem(item: IssueView): boolean {
 }
 
 export function inBucket(item: IssueView, bucket: BucketId): boolean {
+  if (bucket === 'all') return true
   if (bucket === 'open') return isActiveItem(item)
   if (bucket === 'closing') return CLOSING.has(item.derived.stage)
   if (bucket === 'blocked') return isBlockedItem(item)
@@ -67,7 +68,7 @@ function matchesMilestone(item: IssueView, value: string): boolean {
 }
 
 export function countBuckets(items: readonly IssueView[]): Record<BucketId, number> {
-  const counts: Record<BucketId, number> = { open: 0, closing: 0, blocked: 0, closed: 0 }
+  const counts: Record<BucketId, number> = { all: 0, open: 0, closing: 0, blocked: 0, closed: 0 }
   for (const item of items) {
     for (const bucket of BUCKET_IDS) {
       if (inBucket(item, bucket)) counts[bucket] += 1

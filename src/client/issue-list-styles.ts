@@ -271,19 +271,6 @@ export const STATUS_ROW_STYLE: CSSProperties = {
   gap: 6,
 }
 
-export const RESULT_COUNT_STYLE: CSSProperties = {
-  marginLeft: 'auto',
-  color: COLORS.secondary,
-  fontSize: 11,
-  whiteSpace: 'nowrap',
-  fontVariantNumeric: 'tabular-nums',
-}
-
-export const RESULT_COUNT_NUMBER_STYLE: CSSProperties = {
-  color: COLORS.text,
-  fontWeight: 600,
-}
-
 export const LIST_CARD_STYLE: CSSProperties = {
   marginTop: 6,
   // 快捷菜单会从行尾向下展开，不能裁在卡片边缘里。

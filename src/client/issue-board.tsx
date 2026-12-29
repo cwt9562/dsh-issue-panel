@@ -1,4 +1,4 @@
-/** Issue 列表页：紧凑工作区 hero、搜索筛选、四个行动桶与单列树形两行行。 */
+/** Issue 列表页：紧凑工作区 hero、搜索筛选、五个状态筛选与单列树形两行行。 */
 import * as React from 'react'
 
 import type { IssueView, WorkflowSnapshot } from '../protocol/workflow.ts'
@@ -41,8 +41,6 @@ import {
   REFRESH_BUTTON_STYLE,
   REGISTER_BUTTON_DISABLED_STYLE,
   REGISTER_BUTTON_STYLE,
-  RESULT_COUNT_NUMBER_STYLE,
-  RESULT_COUNT_STYLE,
   SEARCH_FIELD_STYLE,
   SEARCH_INPUT_STYLE,
   STATUS_ROW_STYLE,
@@ -77,8 +75,6 @@ interface BoardModel {
   readonly bucket: BucketId
   readonly counts: Readonly<Record<BucketId, number>>
   readonly showClear: boolean
-  readonly matchedCount: number
-  readonly totalCount: number
   readonly rows: readonly TreeRow[]
   readonly assigneeOptions: readonly string[]
   readonly milestoneOptions: readonly string[]
@@ -192,8 +188,6 @@ function useBoardModel(snapshot: WorkflowSnapshot): BoardModel {
     bucket,
     counts,
     showClear,
-    matchedCount: matched.length,
-    totalCount: snapshot.items.length,
     rows,
     assigneeOptions,
     milestoneOptions,
@@ -308,14 +302,6 @@ function BoardFilters(props: { readonly model: BoardModel }): React.ReactElement
       </div>
       <div style={STATUS_ROW_STYLE}>
         <StatusFilterGroup model={model} />
-        <div
-          style={RESULT_COUNT_STYLE}
-          role="status"
-          aria-label={M.common.resultCount(model.matchedCount, model.totalCount)}
-        >
-          {M.common.resultPrefix}{' '}
-          <span style={RESULT_COUNT_NUMBER_STYLE}>{model.matchedCount}</span> / {model.totalCount}
-        </div>
       </div>
     </div>
   )

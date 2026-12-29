@@ -113,6 +113,24 @@ function renderBoard(
   return { onOpen, onStart, onRefresh }
 }
 
+const SAMPLE_TITLES = [
+  '总票',
+  '子票修复',
+  '等待验收的子票',
+  '卡住的票',
+  '已关闭的票',
+  '已放弃的票',
+  '待结票的票',
+] as const
+
+function visibleTicketTitles(): string[] {
+  const known = new Set<string>(SAMPLE_TITLES)
+  return screen
+    .queryAllByRole('button')
+    .map((button) => button.textContent.trim())
+    .filter((title) => known.has(title))
+}
+
 describe('IssueBoard', () => {
   it('默认未关闭桶，顶部是紧凑工作区 hero，不再有旧的布局与开关', () => {
     renderBoard(snapshot(sampleItems()))
@@ -126,7 +144,12 @@ describe('IssueBoard', () => {
     // 数据时间与两个操作按钮共享底部操作行。
     expect(updated.parentElement?.parentElement).toBe(register.parentElement?.parentElement)
     expect(refresh.parentElement).toBe(register.parentElement)
+    expect(screen.queryByRole('status')).toBeNull()
+    expect(screen.queryByText(/^显示 \d+ \/ \d+$/)).toBeNull()
 
+    expect(screen.getByRole('button', { name: '全部 7' }).getAttribute('aria-pressed')).toBe(
+      'false',
+    )
     expect(screen.getByRole('button', { name: '未关闭 5' }).getAttribute('aria-pressed')).toBe(
       'true',
     )
@@ -135,11 +158,14 @@ describe('IssueBoard', () => {
     )
     expect(screen.getByRole('button', { name: '已阻塞 1' })).toBeTruthy()
     expect(screen.getByRole('button', { name: '已关闭 2' })).toBeTruthy()
-    expect(screen.getByRole('status', { name: '显示 5 / 7' })).toBeTruthy()
 
-    for (const title of ['总票', '子票修复', '等待验收的子票', '卡住的票', '待结票的票']) {
-      expect(screen.getByRole('button', { name: title })).toBeTruthy()
-    }
+    expect(visibleTicketTitles()).toEqual([
+      '总票',
+      '子票修复',
+      '等待验收的子票',
+      '卡住的票',
+      '待结票的票',
+    ])
     expect(screen.queryByRole('button', { name: '已关闭的票' })).toBeNull()
     expect(screen.queryByRole('button', { name: '已放弃的票' })).toBeNull()
     expect(screen.queryByRole('button', { name: '按阶段' })).toBeNull()
@@ -147,14 +173,11 @@ describe('IssueBoard', () => {
     expect(screen.getAllByRole('button', { name: '展开或折叠子票' })).toHaveLength(1)
   })
 
-  it('状态桶独立计数；待收尾保留祖先但结果只数命中的票', () => {
+  it('状态筛选项独立计数；待收尾保留祖先但只显示命中的票', () => {
     renderBoard(snapshot(sampleItems()))
 
     fireEvent.click(screen.getByRole('button', { name: '待收尾 2' }))
-    expect(screen.getByRole('status', { name: '显示 2 / 7' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: '总票' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: '等待验收的子票' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: '待结票的票' })).toBeTruthy()
+    expect(visibleTicketTitles()).toEqual(['总票', '等待验收的子票', '待结票的票'])
     expect(screen.queryByRole('button', { name: '子票修复' })).toBeNull()
     expect(screen.getByRole('button', { name: '未关闭 5' })).toBeTruthy()
     expect(screen.getByRole('button', { name: '已阻塞 1' })).toBeTruthy()
@@ -162,14 +185,11 @@ describe('IssueBoard', () => {
     expect(screen.getByRole('button', { name: '清除' })).toBeTruthy()
 
     fireEvent.click(screen.getByRole('button', { name: '已阻塞 1' }))
-    expect(screen.getByRole('status', { name: '显示 1 / 7' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: '卡住的票' })).toBeTruthy()
+    expect(visibleTicketTitles()).toEqual(['卡住的票'])
     expect(screen.queryByRole('button', { name: '总票' })).toBeNull()
 
     fireEvent.click(screen.getByRole('button', { name: '已关闭 2' }))
-    expect(screen.getByRole('status', { name: '显示 2 / 7' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: '已关闭的票' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: '已放弃的票' })).toBeTruthy()
+    expect(visibleTicketTitles()).toEqual(['已关闭的票', '已放弃的票'])
     expect(screen.queryByRole('button', { name: '卡住的票' })).toBeNull()
     expect(screen.getByRole('button', { name: '未关闭 5' })).toBeTruthy()
 
@@ -177,11 +197,17 @@ describe('IssueBoard', () => {
     expect(screen.getByRole('button', { name: '未关闭 5' }).getAttribute('aria-pressed')).toBe(
       'true',
     )
-    expect(screen.getByRole('status', { name: '显示 5 / 7' })).toBeTruthy()
+    expect(visibleTicketTitles()).toEqual([
+      '总票',
+      '子票修复',
+      '等待验收的子票',
+      '卡住的票',
+      '待结票的票',
+    ])
     expect(screen.queryByRole('button', { name: '清除' })).toBeNull()
   })
 
-  it('四个状态桶共用一个连体按钮组', () => {
+  it('五个状态筛选共用一个连体按钮组，全部显示所有状态的票', () => {
     renderBoard(snapshot(sampleItems()))
     const group = screen.getByRole('group', { name: '状态筛选' })
 
@@ -189,7 +215,23 @@ describe('IssueBoard', () => {
       within(group)
         .getAllByRole('button')
         .map((button) => button.getAttribute('aria-label')),
-    ).toEqual(['未关闭 5', '待收尾 2', '已阻塞 1', '已关闭 2'])
+    ).toEqual(['全部 7', '未关闭 5', '待收尾 2', '已阻塞 1', '已关闭 2'])
+
+    const all = within(group).getByRole('button', { name: '全部 7' })
+    expect(all.getAttribute('aria-pressed')).toBe('false')
+    fireEvent.click(all)
+    expect(all.getAttribute('aria-pressed')).toBe('true')
+    expect(visibleTicketTitles()).toEqual([...SAMPLE_TITLES])
+    expect(screen.getByRole('button', { name: '未关闭 5' }).getAttribute('aria-pressed')).toBe(
+      'false',
+    )
+    expect(screen.getByRole('button', { name: '清除' })).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('button', { name: '清除' }))
+    expect(visibleTicketTitles()).not.toContain('已关闭的票')
+    expect(screen.getByRole('button', { name: '未关闭 5' }).getAttribute('aria-pressed')).toBe(
+      'true',
+    )
   })
 
   it('搜索只匹配标题或编号；命中子票保留祖先，空结果可清除筛选', () => {
@@ -197,24 +239,31 @@ describe('IssueBoard', () => {
     const search = screen.getByPlaceholderText('搜索标题或编号')
 
     fireEvent.change(search, { target: { value: '修复' } })
-    expect(screen.getByRole('status', { name: '显示 1 / 7' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: '总票' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: '子票修复' })).toBeTruthy()
+    expect(visibleTicketTitles()).toEqual(['总票', '子票修复'])
+    expect(screen.getByRole('button', { name: '全部 1' })).toBeTruthy()
     expect(screen.getByRole('button', { name: '未关闭 1' })).toBeTruthy()
     expect(screen.getByRole('button', { name: '待收尾 0' })).toBeTruthy()
 
     fireEvent.change(search, { target: { value: 'bug' } })
-    expect(screen.getByRole('status', { name: '显示 0 / 7' })).toBeTruthy()
+    expect(visibleTicketTitles()).toEqual([])
+    expect(screen.getByRole('button', { name: '全部 0' })).toBeTruthy()
     expect(screen.getByRole('button', { name: '未关闭 0' })).toBeTruthy()
     expect(screen.getByText('没有符合条件的工单。')).toBeTruthy()
     expect(screen.getByText('可以换个搜索词，或清除筛选条件。')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: '清除筛选' }))
-    expect(screen.getByRole('status', { name: '显示 5 / 7' })).toBeTruthy()
+    expect(visibleTicketTitles()).toEqual([
+      '总票',
+      '子票修复',
+      '等待验收的子票',
+      '卡住的票',
+      '待结票的票',
+    ])
+    expect(screen.getByRole('button', { name: '全部 7' })).toBeTruthy()
     expect(screen.getByPlaceholderText<HTMLInputElement>('搜索标题或编号').value).toBe('')
 
     fireEvent.change(search, { target: { value: '#7' } })
-    expect(screen.getByRole('status', { name: '显示 1 / 7' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: '待结票的票' })).toBeTruthy()
+    expect(visibleTicketTitles()).toEqual(['待结票的票'])
+    expect(screen.getByRole('button', { name: '全部 1' })).toBeTruthy()
     expect(screen.queryByRole('button', { name: '总票' })).toBeNull()
   })
 
@@ -245,7 +294,7 @@ describe('IssueBoard', () => {
 
     fireEvent.change(assignee, { target: { value: 'alice' } })
     expect(assignee.title).toBe('@alice')
-    expect(screen.getByRole('status', { name: '显示 2 / 7' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: '全部 2' })).toBeTruthy()
     expect(screen.getByRole('button', { name: '未关闭 2' })).toBeTruthy()
     expect(screen.getByRole('button', { name: '待收尾 1' })).toBeTruthy()
     expect(screen.getByRole('button', { name: '已阻塞 0' })).toBeTruthy()
@@ -255,19 +304,27 @@ describe('IssueBoard', () => {
 
     fireEvent.change(milestone, { target: { value: 'v2.0' } })
     expect(milestone.title).toBe('v2.0')
-    expect(screen.getByRole('status', { name: '显示 1 / 7' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: '子票修复' })).toBeTruthy()
+    expect(visibleTicketTitles()).toEqual(['总票', '子票修复'])
+    expect(screen.getByRole('button', { name: '全部 1' })).toBeTruthy()
     expect(assignee.value).toBe('alice')
 
     fireEvent.click(screen.getByRole('button', { name: '清除' }))
-    expect(screen.getByRole('status', { name: '显示 5 / 7' })).toBeTruthy()
+    expect(visibleTicketTitles()).toEqual([
+      '总票',
+      '子票修复',
+      '等待验收的子票',
+      '卡住的票',
+      '待结票的票',
+    ])
+    expect(screen.getByRole('button', { name: '全部 7' })).toBeTruthy()
     expect(screen.getByLabelText<HTMLSelectElement>('按指派人筛选').value).toBe('')
     expect(screen.getByLabelText<HTMLSelectElement>('按里程碑筛选').value).toBe('')
 
     fireEvent.change(screen.getByLabelText<HTMLSelectElement>('按指派人筛选'), {
       target: { value: '__none__' },
     })
-    expect(screen.getByRole('status', { name: '显示 2 / 7' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: '全部 4' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: '未关闭 2' })).toBeTruthy()
     expect(screen.getByRole('button', { name: '总票' })).toBeTruthy()
     expect(screen.getByRole('button', { name: '等待验收的子票' })).toBeTruthy()
     expect(screen.getByRole('button', { name: '已关闭 2' })).toBeTruthy()
@@ -277,14 +334,17 @@ describe('IssueBoard', () => {
     renderBoard(snapshot(sampleItems()))
     const toggle = screen.getByRole('button', { name: '展开或折叠子票' })
     fireEvent.click(toggle)
-    expect(screen.queryByRole('button', { name: '子票修复' })).toBeNull()
-    expect(screen.queryByRole('button', { name: '等待验收的子票' })).toBeNull()
-    expect(screen.getByRole('button', { name: '总票' })).toBeTruthy()
-    expect(screen.getByRole('status', { name: '显示 5 / 7' })).toBeTruthy()
+    expect(visibleTicketTitles()).toEqual(['总票', '卡住的票', '待结票的票'])
+    expect(screen.getByRole('button', { name: '未关闭 5' })).toBeTruthy()
 
     fireEvent.click(screen.getByRole('button', { name: '展开或折叠子票' }))
-    expect(screen.getByRole('button', { name: '子票修复' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: '等待验收的子票' })).toBeTruthy()
+    expect(visibleTicketTitles()).toEqual([
+      '总票',
+      '子票修复',
+      '等待验收的子票',
+      '卡住的票',
+      '待结票的票',
+    ])
   })
 
   it('折叠后搜索命中的子票仍会展开祖先，让命中行可见', async () => {
@@ -294,10 +354,9 @@ describe('IssueBoard', () => {
 
     fireEvent.change(screen.getByPlaceholderText('搜索标题或编号'), { target: { value: '#3' } })
     await waitFor(() => {
-      expect(screen.getByRole('button', { name: '等待验收的子票' })).toBeTruthy()
+      expect(visibleTicketTitles()).toEqual(['总票', '等待验收的子票'])
     })
-    expect(screen.getByRole('button', { name: '总票' })).toBeTruthy()
-    expect(screen.getByRole('status', { name: '显示 1 / 7' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: '全部 1' })).toBeTruthy()
     expect(
       screen.getByRole('button', { name: '展开或折叠子票' }).getAttribute('aria-expanded'),
     ).toBe('true')

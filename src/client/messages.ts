@@ -28,9 +28,6 @@ export const M = {
     },
     warningTitle: '提示',
     errorTitle: '出错了',
-    resultCount: (shown: number, total: number): string =>
-      `显示 ${String(shown)} / ${String(total)}`,
-    resultPrefix: '显示',
     unknownError: '未知错误',
   },
   issue: {
@@ -47,6 +44,7 @@ export const M = {
     filterMilestone: '按里程碑筛选',
     statusGroup: '状态筛选',
     buckets: {
+      all: '全部',
       open: '未关闭',
       closing: '待收尾',
       blocked: '已阻塞',

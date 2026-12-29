@@ -20,11 +20,11 @@ The Issue tab is a workflow board:
   button with both icon and text.
 - Search matches title or number only. Single-select assignee and milestone dropdowns
   include **未指派** and **无里程碑**.
-- A single connected status button group with four action buckets: **未关闭** (default), **待收尾**
-  (awaiting acceptance + closing), **已阻塞** (active with unresolved blockers) and
-  **已关闭** (closed + abandoned). Each bucket shows a count computed after the other
-  filters; the result count shows matched tickets only. **清除** resets every filter and
-  the bucket.
+- A single connected status group with five options: **全部**, **未关闭** (default),
+  **待收尾** (awaiting acceptance + closing), **已阻塞** (active with unresolved blockers)
+  and **已关闭** (closed + abandoned). Each option shows a count computed after the other
+  filters; **全部** counts every ticket left by those filters. **清除** resets every
+  filter and the status option.
 - Each ticket uses at most two lines. Line one: `#1` (no zero padding) and the title, then
   the raw status label and the split quick button. Line two: assignee, type, milestone,
   other tags and relative update time. A blocked ticket shows **被阻塞** instead of its
