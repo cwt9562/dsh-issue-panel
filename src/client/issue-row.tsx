@@ -129,7 +129,7 @@ function TreeToggle(props: {
     >
       <Icon
         name="chevronDown"
-        size={13}
+        size={12}
         style={{
           transform: props.expanded ? 'none' : 'rotate(-90deg)',
           transition: 'transform 0.12s',
@@ -286,12 +286,12 @@ export function IssueRow(props: IssueRowProps): React.ReactElement {
   ].join('\u0001')
   const rowStyle: React.CSSProperties = {
     ...ISSUE_ROW_STYLE,
-    paddingLeft: 14 + depth * 18,
+    paddingLeft: 10 + depth * 14,
     borderBottom: last ? 'none' : ISSUE_ROW_STYLE.borderBottom,
-    borderTopLeftRadius: first ? 15 : 0,
-    borderTopRightRadius: first ? 15 : 0,
-    borderBottomLeftRadius: last ? 15 : 0,
-    borderBottomRightRadius: last ? 15 : 0,
+    borderTopLeftRadius: first ? 11 : 0,
+    borderTopRightRadius: first ? 11 : 0,
+    borderBottomLeftRadius: last ? 11 : 0,
+    borderBottomRightRadius: last ? 11 : 0,
     background: hovered ? ISSUE_ROW_HOVER_BACKGROUND : 'transparent',
   }
   return (

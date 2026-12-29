@@ -44,14 +44,17 @@ import {
   RESULT_COUNT_STYLE,
   SEARCH_FIELD_STYLE,
   SEARCH_INPUT_STYLE,
-  STATUS_BUCKET_ACTIVE_COUNT_STYLE,
-  STATUS_BUCKET_ACTIVE_STYLE,
-  STATUS_BUCKET_COUNT_STYLE,
-  STATUS_BUCKET_STYLE,
   STATUS_ROW_STYLE,
   WORKSPACE_NAME_STYLE,
 } from './issue-list-styles.ts'
 import { IssueRow } from './issue-row.tsx'
+import {
+  STATUS_GROUP_ACTIVE_COUNT_STYLE,
+  STATUS_GROUP_BUTTON_ACTIVE_STYLE,
+  STATUS_GROUP_BUTTON_STYLE,
+  STATUS_GROUP_COUNT_STYLE,
+  STATUS_GROUP_STYLE,
+} from './issue-status-styles.ts'
 import { M } from './messages.ts'
 import { registerPrompt } from './prompts.ts'
 import { WARNING_BANNER_STYLE } from './styles.ts'
@@ -240,7 +243,7 @@ function BoardHeader(props: {
             onStartSession(registerPrompt())
           }}
         >
-          <Icon name="plus" size={13} strokeWidth={2} />
+          <Icon name="plus" size={12} strokeWidth={2} />
           {M.common.register}
         </button>
         <button
@@ -251,7 +254,8 @@ function BoardHeader(props: {
           title={refreshing ? M.common.refreshing : M.common.refresh}
           onClick={onRefresh}
         >
-          <Icon name="refresh" size={14} />
+          <Icon name="refresh" size={13} strokeWidth={2} />
+          {refreshing ? M.common.refreshing : M.common.refresh}
         </button>
       </div>
     </section>
@@ -304,27 +308,7 @@ function BoardFilters(props: { readonly model: BoardModel }): React.ReactElement
         ) : null}
       </div>
       <div style={STATUS_ROW_STYLE}>
-        {BUCKET_IDS.map((bucket) => {
-          const active = model.bucket === bucket
-          const label = M.issue.buckets[bucket]
-          return (
-            <button
-              key={bucket}
-              type="button"
-              style={active ? STATUS_BUCKET_ACTIVE_STYLE : STATUS_BUCKET_STYLE}
-              aria-pressed={active}
-              aria-label={`${label} ${String(model.counts[bucket])}`}
-              onClick={() => {
-                model.setBucket(bucket)
-              }}
-            >
-              {label}{' '}
-              <span style={active ? STATUS_BUCKET_ACTIVE_COUNT_STYLE : STATUS_BUCKET_COUNT_STYLE}>
-                {model.counts[bucket]}
-              </span>
-            </button>
-          )
-        })}
+        <StatusFilterGroup model={model} />
         <div
           style={RESULT_COUNT_STYLE}
           role="status"
@@ -334,6 +318,38 @@ function BoardFilters(props: { readonly model: BoardModel }): React.ReactElement
           <span style={RESULT_COUNT_NUMBER_STYLE}>{model.matchedCount}</span> / {model.totalCount}
         </div>
       </div>
+    </div>
+  )
+}
+
+function StatusFilterGroup(props: { readonly model: BoardModel }): React.ReactElement {
+  const { model } = props
+  return (
+    <div style={STATUS_GROUP_STYLE} role="group" aria-label={M.issue.statusGroup}>
+      {BUCKET_IDS.map((bucket, index) => {
+        const active = model.bucket === bucket
+        const label = M.issue.buckets[bucket]
+        return (
+          <button
+            key={bucket}
+            type="button"
+            style={{
+              ...(active ? STATUS_GROUP_BUTTON_ACTIVE_STYLE : STATUS_GROUP_BUTTON_STYLE),
+              ...(index === 0 ? { borderLeftWidth: 0 } : {}),
+            }}
+            aria-pressed={active}
+            aria-label={`${label} ${String(model.counts[bucket])}`}
+            onClick={() => {
+              model.setBucket(bucket)
+            }}
+          >
+            {label}{' '}
+            <span style={active ? STATUS_GROUP_ACTIVE_COUNT_STYLE : STATUS_GROUP_COUNT_STYLE}>
+              {model.counts[bucket]}
+            </span>
+          </button>
+        )
+      })}
     </div>
   )
 }
@@ -352,7 +368,7 @@ function SearchField(props: {
   const [focused, setFocused] = React.useState(false)
   return (
     <label style={{ ...SEARCH_FIELD_STYLE, ...(focused ? FIELD_FOCUS_STYLE : {}) }}>
-      <Icon name="search" size={14} />
+      <Icon name="search" size={13} />
       <input
         type="search"
         style={SEARCH_INPUT_STYLE}
@@ -391,7 +407,7 @@ function FilterSelect(props: {
         ...(focused ? FIELD_FOCUS_STYLE : {}),
       }}
     >
-      <Icon name={props.icon} size={13} />
+      <Icon name={props.icon} size={12} />
       <select
         aria-label={props.label}
         style={{
@@ -415,7 +431,7 @@ function FilterSelect(props: {
           </option>
         ))}
       </select>
-      <Icon name="chevronDown" size={11} style={FILTER_CHEVRON_STYLE} />
+      <Icon name="chevronDown" size={10} style={FILTER_CHEVRON_STYLE} />
     </label>
   )
 }

@@ -45,6 +45,7 @@ export const M = {
     noMilestone: '无里程碑',
     filterAssignee: '按指派人筛选',
     filterMilestone: '按里程碑筛选',
+    statusGroup: '状态筛选',
     buckets: {
       open: '未关闭',
       closing: '待收尾',

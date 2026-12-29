@@ -148,7 +148,8 @@ The panel's top tabs are Issue, PR, Wiki and 环境检查. PR and Wiki are
 intentionally disabled placeholders in this version. The Issue tab is only the
 workflow board: a single tree-shaped list with a compact workspace header,
 search by title or number, single-select assignee and milestone filters, and
-four action buckets (未关闭 by default, 待收尾, 已阻塞, 已关闭) with counts. Each
+a single connected group of four action buckets (未关闭 by default, 待收尾,
+已阻塞, 已关闭) with counts. Each
 ticket uses at most two lines: reference and title, raw status label and quick
 button; assignee, type, milestone, other tags and relative update time. A
 blocked ticket shows 被阻塞 instead of its raw status label. Only the reference

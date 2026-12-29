@@ -1,6 +1,6 @@
 import * as React from 'react'
 
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { IssueView, WorkflowSnapshot } from '../protocol/workflow.ts'
@@ -178,6 +178,17 @@ describe('IssueBoard', () => {
     expect(screen.queryByRole('button', { name: '清除' })).toBeNull()
   })
 
+  it('四个状态桶共用一个连体按钮组', () => {
+    renderBoard(snapshot(sampleItems()))
+    const group = screen.getByRole('group', { name: '状态筛选' })
+
+    expect(
+      within(group)
+        .getAllByRole('button')
+        .map((button) => button.getAttribute('aria-label')),
+    ).toEqual(['未关闭 5', '待收尾 2', '已阻塞 1', '已关闭 2'])
+  })
+
   it('搜索只匹配标题或编号；命中子票保留祖先，空结果可清除筛选', () => {
     renderBoard(snapshot(sampleItems()))
     const search = screen.getByPlaceholderText('搜索标题或编号')
@@ -284,7 +295,10 @@ describe('IssueBoard', () => {
     const { onStart, onRefresh } = renderBoard(snapshot(sampleItems()))
     fireEvent.click(screen.getByRole('button', { name: '登记' }))
     expect(onStart).toHaveBeenCalledWith('/flow-to-issue')
-    fireEvent.click(screen.getByRole('button', { name: '刷新' }))
+    const refresh = screen.getByRole('button', { name: '刷新' })
+    expect(refresh.textContent.trim()).toBe('刷新')
+    expect(refresh.querySelector('svg')?.getAttribute('data-icon')).toBe('refresh')
+    fireEvent.click(refresh)
     expect(onRefresh).toHaveBeenCalledTimes(1)
   })
 
@@ -293,5 +307,6 @@ describe('IssueBoard', () => {
     expect(screen.getByRole<HTMLButtonElement>('button', { name: '登记' }).disabled).toBe(true)
     const refresh = screen.getByRole<HTMLButtonElement>('button', { name: '刷新中…' })
     expect(refresh.disabled).toBe(true)
+    expect(refresh.textContent.trim()).toBe('刷新中…')
   })
 })

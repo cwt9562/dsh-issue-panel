@@ -103,7 +103,7 @@ export function QuickButton(props: QuickButtonProps): React.ReactElement {
           start(primary)
         }}
       >
-        <Icon name={skillIcon(primary)} size={12} strokeWidth={2} />
+        <Icon name={skillIcon(primary)} size={11} strokeWidth={2} />
         {primaryLabel}
       </button>
       <button
@@ -124,7 +124,7 @@ export function QuickButton(props: QuickButtonProps): React.ReactElement {
           setOpen((value) => !value)
         }}
       >
-        <Icon name="chevronDown" size={12} />
+        <Icon name="chevronDown" size={11} />
       </button>
       {open ? <QuickMenu item={item} onPick={start} /> : null}
     </div>
