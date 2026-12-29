@@ -61,7 +61,6 @@ export const M = {
     clearFilters: '清除筛选',
     empty: '没有符合条件的工单。',
     emptyHint: '可以换个搜索词，或清除筛选条件。',
-    totalCount: (total: number): string => `共 ${String(total)} 张票`,
     openRef: (ref: string): string => `打开 ${ref}`,
     hiddenTags: (names: readonly string[]): string =>
       `还有 ${String(names.length)} 个标签：${names.join('、')}`,

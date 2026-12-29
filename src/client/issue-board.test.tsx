@@ -119,10 +119,13 @@ describe('IssueBoard', () => {
 
     expect(screen.getByRole('heading', { level: 1, name: 'issue-flow-demo' })).toBeTruthy()
     expect(screen.getByText('GitHub')).toBeTruthy()
-    expect(screen.getByText(/数据时间/)).toBeTruthy()
-    expect(screen.getByText('共 7 张票')).toBeTruthy()
-    expect(screen.getByRole('button', { name: '登记' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: '刷新' })).toBeTruthy()
+    const updated = screen.getByText(/数据时间/)
+    const register = screen.getByRole('button', { name: '登记' })
+    const refresh = screen.getByRole('button', { name: '刷新' })
+    expect(screen.queryByText(/共 \d+ 张票/)).toBeNull()
+    // 数据时间与两个操作按钮共享底部操作行。
+    expect(updated.parentElement?.parentElement).toBe(register.parentElement?.parentElement)
+    expect(refresh.parentElement).toBe(register.parentElement)
 
     expect(screen.getByRole('button', { name: '未关闭 5' }).getAttribute('aria-pressed')).toBe(
       'true',

@@ -13,10 +13,8 @@ const FOCUS_RING = '0 0 0 2px rgba(59, 130, 246, 0.12)'
 
 export const ISSUE_HERO_STYLE: CSSProperties = {
   display: 'flex',
-  flexWrap: 'wrap',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  gap: 8,
+  flexDirection: 'column',
+  gap: 5,
   padding: '8px 10px',
   border: `1px solid ${COLORS.border}`,
   borderRadius: 11,
@@ -70,20 +68,19 @@ export const BACKEND_DOT_STYLE: CSSProperties = {
 
 export const HERO_META_STYLE: CSSProperties = {
   display: 'flex',
-  flexWrap: 'wrap',
   alignItems: 'center',
-  gap: '2px 6px',
-  marginTop: 2,
   color: COLORS.secondary,
   fontSize: 11,
+  whiteSpace: 'nowrap',
 }
 
-export const HERO_META_DOT_STYLE: CSSProperties = {
-  width: 3,
-  height: 3,
-  borderRadius: '50%',
-  background: COLORS.tertiary,
-  opacity: 0.7,
+export const HERO_FOOTER_STYLE: CSSProperties = {
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  flexWrap: 'nowrap',
+  gap: 8,
+  minWidth: 0,
 }
 
 export const HERO_ACTIONS_STYLE: CSSProperties = {

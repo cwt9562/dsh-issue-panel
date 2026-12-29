@@ -31,7 +31,7 @@ import {
   FILTER_SELECT_ACTIVE_STYLE,
   FILTER_SELECT_STYLE,
   HERO_ACTIONS_STYLE,
-  HERO_META_DOT_STYLE,
+  HERO_FOOTER_STYLE,
   HERO_META_STYLE,
   HERO_TITLE_ROW_STYLE,
   ISSUE_HERO_STYLE,
@@ -218,46 +218,44 @@ function BoardHeader(props: {
   const workspace = workspaceName(snapshot.workspaceRoot)
   return (
     <section style={ISSUE_HERO_STYLE} aria-label={M.issue.workspaceOverview}>
-      <div style={{ flex: '1 1 auto', minWidth: 0 }}>
-        <div style={HERO_TITLE_ROW_STYLE}>
-          <h1 style={WORKSPACE_NAME_STYLE} title={snapshot.workspaceRoot}>
-            {workspace}
-          </h1>
-          <span style={BACKEND_CHIP_STYLE}>
-            <span style={BACKEND_DOT_STYLE} aria-hidden="true" />
-            {backendLabel}
-          </span>
-        </div>
+      <div style={HERO_TITLE_ROW_STYLE}>
+        <h1 style={WORKSPACE_NAME_STYLE} title={snapshot.workspaceRoot}>
+          {workspace}
+        </h1>
+        <span style={BACKEND_CHIP_STYLE}>
+          <span style={BACKEND_DOT_STYLE} aria-hidden="true" />
+          {backendLabel}
+        </span>
+      </div>
+      <div style={HERO_FOOTER_STYLE}>
         <div style={HERO_META_STYLE}>
           <span>{M.common.updatedAt(formatTime(snapshot.fetchedAt))}</span>
-          <span style={HERO_META_DOT_STYLE} aria-hidden="true" />
-          <span>{M.issue.totalCount(snapshot.items.length)}</span>
         </div>
-      </div>
-      <div style={HERO_ACTIONS_STYLE}>
-        <button
-          type="button"
-          disabled={!canStartSession}
-          style={canStartSession ? REGISTER_BUTTON_STYLE : REGISTER_BUTTON_DISABLED_STYLE}
-          title={canStartSession ? M.issue.registerHint : M.quick.noSession}
-          onClick={() => {
-            onStartSession(registerPrompt())
-          }}
-        >
-          <Icon name="plus" size={12} strokeWidth={2} />
-          {M.common.register}
-        </button>
-        <button
-          type="button"
-          disabled={refreshing}
-          style={refreshing ? REFRESH_BUTTON_DISABLED_STYLE : REFRESH_BUTTON_STYLE}
-          aria-label={refreshing ? M.common.refreshing : M.common.refresh}
-          title={refreshing ? M.common.refreshing : M.common.refresh}
-          onClick={onRefresh}
-        >
-          <Icon name="refresh" size={13} strokeWidth={2} />
-          {refreshing ? M.common.refreshing : M.common.refresh}
-        </button>
+        <div style={HERO_ACTIONS_STYLE}>
+          <button
+            type="button"
+            disabled={!canStartSession}
+            style={canStartSession ? REGISTER_BUTTON_STYLE : REGISTER_BUTTON_DISABLED_STYLE}
+            title={canStartSession ? M.issue.registerHint : M.quick.noSession}
+            onClick={() => {
+              onStartSession(registerPrompt())
+            }}
+          >
+            <Icon name="plus" size={12} strokeWidth={2} />
+            {M.common.register}
+          </button>
+          <button
+            type="button"
+            disabled={refreshing}
+            style={refreshing ? REFRESH_BUTTON_DISABLED_STYLE : REFRESH_BUTTON_STYLE}
+            aria-label={refreshing ? M.common.refreshing : M.common.refresh}
+            title={refreshing ? M.common.refreshing : M.common.refresh}
+            onClick={onRefresh}
+          >
+            <Icon name="refresh" size={13} strokeWidth={2} />
+            {refreshing ? M.common.refreshing : M.common.refresh}
+          </button>
+        </div>
       </div>
     </section>
   )
