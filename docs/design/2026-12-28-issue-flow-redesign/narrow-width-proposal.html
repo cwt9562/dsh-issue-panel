@@ -1,0 +1,842 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Issue Flow 列表 · 300px 窄栏方案草案</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 20px;
+        background: #e9eef5;
+        color: #1f2328;
+        font-family:
+          'Segoe UI Variable', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+        font-size: 13px;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+      }
+      button {
+        color: inherit;
+      }
+      .icon {
+        width: 12px;
+        height: 12px;
+        flex: 0 0 auto;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .prototype {
+        width: 300px;
+        margin: 0 auto;
+        overflow: hidden;
+        background: #fff;
+        border: 1px solid rgba(148, 163, 184, 0.45);
+        border-radius: 14px;
+        box-shadow:
+          0 24px 60px rgba(15, 23, 42, 0.15),
+          0 2px 8px rgba(15, 23, 42, 0.04);
+      }
+      .topbar {
+        padding: 6px 8px 0;
+      }
+      .tabs {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 2px;
+        padding: 2px;
+        border-radius: 10px;
+        background: rgba(128, 128, 128, 0.1);
+      }
+      .tab {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        min-width: 0;
+        padding: 5px 4px;
+        border: 0;
+        border-radius: 7px;
+        background: transparent;
+        color: #57606a;
+        font-size: 11.5px;
+        font-weight: 500;
+        line-height: 1.5;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+      .tab.active {
+        background: #fff;
+        color: #1f2328;
+        font-weight: 600;
+        box-shadow:
+          0 1px 2px rgba(15, 23, 42, 0.08),
+          0 0 0 1px rgba(148, 163, 184, 0.22);
+      }
+      .tab:disabled {
+        opacity: 0.36;
+        cursor: default;
+      }
+      .content {
+        padding: 2px 8px 12px;
+      }
+      .hero {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        padding: 8px;
+        border: 1px solid rgba(128, 128, 128, 0.25);
+        border-radius: 11px;
+        background: #fbfdff;
+      }
+      .hero-title-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 5px;
+        min-width: 0;
+      }
+      .workspace-name {
+        min-width: 0;
+        margin: 0;
+        color: #1f2328;
+        font-size: 15px;
+        font-weight: 700;
+        line-height: 1.25;
+        letter-spacing: -0.02em;
+        overflow-wrap: anywhere;
+      }
+      .backend-chip {
+        display: inline-flex;
+        flex: 0 0 auto;
+        align-items: center;
+        gap: 3px;
+        padding: 1px 6px;
+        border: 1px solid rgba(128, 128, 128, 0.25);
+        border-radius: 999px;
+        background: #fff;
+        color: #57606a;
+        font-size: 10.5px;
+        font-weight: 500;
+        white-space: nowrap;
+      }
+      .backend-dot {
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: #0f766e;
+      }
+      .hero-bottom {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+      }
+      .hero-meta {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        color: #57606a;
+        font-size: 11px;
+        white-space: nowrap;
+      }
+      .hero-meta .dot {
+        width: 3px;
+        height: 3px;
+        border-radius: 50%;
+        background: #94a3b8;
+      }
+      .hero-meta strong {
+        color: #1f2328;
+        font-weight: 600;
+      }
+      .hero-actions {
+        display: flex;
+        flex: 0 0 auto;
+        align-items: center;
+        gap: 5px;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        min-height: 26px;
+        padding: 4px 8px;
+        border: 1px solid rgba(128, 128, 128, 0.25);
+        border-radius: 7px;
+        background: #fff;
+        color: #57606a;
+        font-size: 11.5px;
+        line-height: 1.2;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+      .btn-primary {
+        border-color: transparent;
+        background: linear-gradient(180deg, #3b82f6, #2563eb);
+        color: #fff;
+        font-weight: 600;
+        box-shadow: 0 4px 10px -4px rgba(37, 99, 235, 0.55);
+      }
+      .toolbar {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-top: 6px;
+      }
+      .filter-row {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+      .search {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        height: 30px;
+        padding: 0 8px;
+        border: 1px solid rgba(128, 128, 128, 0.25);
+        border-radius: 8px;
+        background: #fff;
+        color: #57606a;
+      }
+      .search input {
+        flex: 1;
+        min-width: 0;
+        padding: 0;
+        border: 0;
+        outline: 0;
+        background: transparent;
+        color: #1f2328;
+        font-size: 12px;
+      }
+      .search input::placeholder {
+        color: #57606a;
+        opacity: 1;
+      }
+      .filter-pair {
+        display: flex;
+        gap: 5px;
+      }
+      .dropdown {
+        position: relative;
+        display: flex;
+        flex: 1 1 0;
+        align-items: center;
+        gap: 4px;
+        min-width: 0;
+        height: 30px;
+        padding: 0 6px 0 8px;
+        border: 1px solid rgba(128, 128, 128, 0.25);
+        border-radius: 8px;
+        background: #fff;
+        color: #57606a;
+      }
+      .dropdown select {
+        flex: 1;
+        min-width: 0;
+        padding: 0 12px 0 0;
+        appearance: none;
+        border: 0;
+        outline: 0;
+        background: transparent;
+        color: inherit;
+        font-size: 11.5px;
+        cursor: pointer;
+      }
+      .dropdown .chevron {
+        position: absolute;
+        right: 5px;
+        width: 10px;
+        height: 10px;
+        pointer-events: none;
+      }
+      .status-group {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        overflow: hidden;
+        border: 1px solid rgba(128, 128, 128, 0.25);
+        border-radius: 8px;
+        background: #fff;
+      }
+      .status-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        min-width: 0;
+        min-height: 28px;
+        padding: 2px 4px;
+        border: 0;
+        border-left: 1px solid rgba(128, 128, 128, 0.25);
+        background: transparent;
+        color: #57606a;
+        font-size: 11.5px;
+        font-weight: 500;
+        line-height: 1.4;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+      .status-btn:first-child {
+        border-left: 0;
+      }
+      .status-btn.active {
+        background: #172033;
+        color: #fff;
+        font-weight: 600;
+      }
+      .status-btn .count {
+        color: #57606a;
+        font-size: 10.5px;
+        font-variant-numeric: tabular-nums;
+      }
+      .status-btn.active .count {
+        color: rgba(255, 255, 255, 0.64);
+      }
+      .list-card {
+        margin-top: 6px;
+        border: 1px solid rgba(128, 128, 128, 0.25);
+        border-radius: 12px;
+        background: #fff;
+        box-shadow: 0 6px 18px -18px rgba(15, 23, 42, 0.45);
+      }
+      .issue-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 6px;
+        padding: 8px 10px 7px;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+        transition: background 0.15s;
+      }
+      .issue-row:last-child {
+        border-bottom: 0;
+      }
+      .issue-row:hover {
+        background: rgba(37, 99, 235, 0.045);
+      }
+      .tree-toggle {
+        display: grid;
+        flex: 0 0 auto;
+        place-items: center;
+        width: 18px;
+        height: 18px;
+        margin: -1px 0 0 -2px;
+        padding: 0;
+        border: 0;
+        border-radius: 5px;
+        background: transparent;
+        color: #57606a;
+        cursor: pointer;
+      }
+      .issue-content {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 0;
+      }
+      .issue-headline {
+        display: flex;
+        align-items: flex-start;
+        gap: 5px;
+        min-width: 0;
+      }
+      .issue-ref {
+        flex: 0 0 auto;
+        margin-top: 1px;
+        padding: 1px 5px;
+        border-radius: 5px;
+        background: #eff6ff;
+        color: #2563eb;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 11px;
+        font-weight: 600;
+        line-height: 1.45;
+        letter-spacing: -0.02em;
+        white-space: nowrap;
+      }
+      .issue-title {
+        flex: 1;
+        min-width: 0;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: #1f2328;
+        font-family: inherit;
+        font-size: 13.5px;
+        font-weight: 600;
+        line-height: 1.38;
+        text-align: left;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        cursor: pointer;
+      }
+      .issue-tags {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 3px 4px;
+        min-width: 0;
+      }
+      .status-tag,
+      .type-tag,
+      .milestone-tag,
+      .plain-tag {
+        display: inline-flex;
+        flex: 0 0 auto;
+        align-items: center;
+        white-space: nowrap;
+      }
+      .status-tag {
+        padding: 1px 6px;
+        border: 1px solid color-mix(in srgb, var(--tone) 28%, transparent);
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--tone) 11%, transparent);
+        color: #1f2328;
+        font-size: 11px;
+        font-weight: 600;
+        line-height: 1.5;
+      }
+      .type-tag {
+        padding: 0 5px;
+        border: 1px solid color-mix(in srgb, var(--tone) 28%, transparent);
+        border-radius: 6px;
+        background: color-mix(in srgb, var(--tone) 10%, transparent);
+        color: #1f2328;
+        font-size: 10.5px;
+        font-weight: 600;
+        line-height: 1.55;
+      }
+      .milestone-tag {
+        gap: 2px;
+        padding: 0 5px;
+        border: 1px solid #d8c8fb;
+        border-radius: 999px;
+        background: #f5f0ff;
+        color: #6d28d9;
+        font-size: 10.5px;
+        font-weight: 500;
+        line-height: 1.55;
+      }
+      .milestone-tag .icon {
+        width: 10px;
+        height: 10px;
+        stroke-width: 2.2;
+      }
+      .plain-tag {
+        padding: 0 4px;
+        border: 1px solid rgba(128, 128, 128, 0.25);
+        border-radius: 5px;
+        background: #fff;
+        color: #57606a;
+        font-size: 10.5px;
+        line-height: 1.55;
+      }
+      .issue-footer {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 4px 6px;
+        min-width: 0;
+      }
+      .footer-left {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px;
+        min-width: 0;
+        color: #57606a;
+        font-size: 11px;
+      }
+      .assignee {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        white-space: nowrap;
+      }
+      .assignee.unassigned {
+        color: #6e7781;
+      }
+      .assignee .icon {
+        width: 11px;
+        height: 11px;
+      }
+      .footer-right {
+        display: flex;
+        flex: 0 0 auto;
+        align-items: center;
+        gap: 6px;
+        margin-left: auto;
+      }
+      .updated {
+        color: #6e7781;
+        font-size: 11px;
+        white-space: nowrap;
+      }
+      .quick {
+        position: relative;
+        display: flex;
+        flex: 0 0 auto;
+      }
+      .quick-main {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        padding: 3px 7px;
+        border: 1px solid #bfdbfe;
+        border-right: 0;
+        border-radius: 7px 0 0 7px;
+        background: #eff6ff;
+        color: #1d4ed8;
+        font-size: 11.5px;
+        font-weight: 600;
+        line-height: 1.4;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+      .quick-caret {
+        display: grid;
+        place-items: center;
+        width: 21px;
+        padding: 0;
+        border: 1px solid #bfdbfe;
+        border-radius: 0 7px 7px 0;
+        background: #eff6ff;
+        color: #1d4ed8;
+        cursor: pointer;
+      }
+      .quick-caret .icon {
+        width: 10px;
+        height: 10px;
+      }
+      .quick.chat .quick-main,
+      .quick.chat .quick-caret {
+        border-color: #cbd5e1;
+        background: #f8fafc;
+        color: #475569;
+      }
+      .quick.disabled {
+        opacity: 0.5;
+      }
+      .quick.disabled button {
+        cursor: not-allowed;
+      }
+      .note {
+        width: 300px;
+        margin: 10px auto 0;
+        color: #64748b;
+        font-size: 11px;
+        line-height: 1.5;
+        text-align: center;
+      }
+      .note b {
+        color: #334155;
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol id="i-issue" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <circle cx="12" cy="12" r="2.5" fill="currentColor" stroke="none" />
+      </symbol>
+      <symbol id="i-pr" viewBox="0 0 24 24">
+        <circle cx="6" cy="5" r="2.2" />
+        <circle cx="6" cy="19" r="2.2" />
+        <path d="M6 7.2v9.6" />
+        <circle cx="18" cy="19" r="2.2" />
+        <path d="M18 16.8v-4.3a4 4 0 0 0-4-4h-2" />
+        <path d="m14 6.5-2 2 2 2" />
+      </symbol>
+      <symbol id="i-wiki" viewBox="0 0 24 24">
+        <path
+          d="M4 5.5c2.7-.6 5.4-.3 8 1 2.6-1.3 5.3-1.6 8-1v13c-2.7-.6-5.4-.3-8 1-2.6-1.3-5.3-1.6-8-1z"
+        />
+        <path d="M12 6.5v13" />
+      </symbol>
+      <symbol id="i-env" viewBox="0 0 24 24">
+        <path d="M12 3 4.5 6v6c0 4.5 3.2 7.5 7.5 9 4.3-1.5 7.5-4.5 7.5-9V6L12 3Z" />
+        <path d="m8.5 12 2.2 2.2 4.8-4.7" />
+      </symbol>
+      <symbol id="i-search" viewBox="0 0 24 24">
+        <circle cx="10.5" cy="10.5" r="6.2" />
+        <path d="m15.2 15.2 4.3 4.3" />
+      </symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24">
+        <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
+        <path d="M21 3v5h-5" />
+      </symbol>
+      <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
+      <symbol id="i-user" viewBox="0 0 24 24">
+        <circle cx="12" cy="8" r="3.5" />
+        <path d="M5 20c.7-3.5 3.4-5.5 7-5.5s6.3 2 7 5.5" />
+      </symbol>
+      <symbol id="i-flag" viewBox="0 0 24 24">
+        <path d="M5 21V4" />
+        <path d="M5 5h11l-2 3.5 2 3.5H5" />
+      </symbol>
+      <symbol id="i-sparkle" viewBox="0 0 24 24">
+        <path d="m12 3 1.6 5.4L19 10l-5.4 1.6L12 17l-1.6-5.4L5 10l5.4-1.6L12 3Z" />
+        <path d="m19 15 .7 2.3L22 18l-2.3.7L19 21l-.7-2.3L16 18l2.3-.7L19 15Z" />
+      </symbol>
+      <symbol id="i-code" viewBox="0 0 24 24">
+        <path d="m8 8-4 4 4 4" />
+        <path d="m16 8 4 4-4 4" />
+        <path d="m13.5 5-3 14" />
+      </symbol>
+      <symbol id="i-message" viewBox="0 0 24 24">
+        <path
+          d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-4 4v-4H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z"
+        />
+        <path d="M8 10h8M8 13h5" />
+      </symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24">
+        <path d="M12 3 4.5 6v6c0 4.5 3.2 7.5 7.5 9 4.3-1.5 7.5-4.5 7.5-9V6L12 3Z" />
+        <path d="m8.5 12 2.2 2.2 4.8-4.7" />
+      </symbol>
+    </svg>
+
+    <div class="prototype">
+      <header class="topbar">
+        <nav class="tabs" role="tablist" aria-label="Issue Flow views">
+          <button class="tab active" role="tab" aria-selected="true">
+            <svg class="icon"><use href="#i-issue"></use></svg>Issue
+          </button>
+          <button class="tab" disabled title="PR 页以后再做">
+            <svg class="icon"><use href="#i-pr"></use></svg>PR
+          </button>
+          <button class="tab" disabled title="Wiki 页以后再做">
+            <svg class="icon"><use href="#i-wiki"></use></svg>Wiki
+          </button>
+          <button class="tab" disabled title="本草案只讨论列表页">
+            <svg class="icon"><use href="#i-env"></use></svg>环境检查
+          </button>
+        </nav>
+      </header>
+      <main class="content">
+        <section class="hero" aria-label="工作区概况">
+          <div class="hero-title-row">
+            <h1 class="workspace-name">dsh-mattpocock-workflow</h1>
+            <span class="backend-chip"><span class="backend-dot"></span>本地 Markdown</span>
+          </div>
+          <div class="hero-bottom">
+            <span class="hero-meta">
+              <span>12/29 09:46</span><span class="dot"></span
+              ><span>显示 <strong>12 / 16</strong></span>
+            </span>
+            <div class="hero-actions">
+              <button class="btn btn-primary">
+                <svg class="icon"><use href="#i-plus"></use></svg>登记
+              </button>
+              <button class="btn">
+                <svg class="icon"><use href="#i-refresh"></use></svg>刷新
+              </button>
+            </div>
+          </div>
+        </section>
+        <section class="toolbar" aria-label="搜索与筛选">
+          <div class="filter-row">
+            <label class="search">
+              <svg class="icon"><use href="#i-search"></use></svg>
+              <input type="search" placeholder="搜索标题或编号" autocomplete="off" />
+            </label>
+            <div class="filter-pair">
+              <label class="dropdown">
+                <svg class="icon"><use href="#i-user"></use></svg>
+                <select aria-label="按指派人筛选">
+                  <option>全部指派人</option>
+                </select>
+                <svg class="icon chevron"><use href="#i-chevron-down"></use></svg>
+              </label>
+              <label class="dropdown">
+                <svg class="icon"><use href="#i-flag"></use></svg>
+                <select aria-label="按里程碑筛选">
+                  <option>全部里程碑</option>
+                </select>
+                <svg class="icon chevron"><use href="#i-chevron-down"></use></svg>
+              </label>
+            </div>
+          </div>
+          <div class="status-group" role="group" aria-label="状态筛选">
+            <button class="status-btn active">未关闭 <span class="count">12</span></button>
+            <button class="status-btn">待收尾 <span class="count">4</span></button>
+            <button class="status-btn">已阻塞 <span class="count">1</span></button>
+            <button class="status-btn">已关闭 <span class="count">4</span></button>
+          </div>
+        </section>
+        <div class="list-card" id="list-card"></div>
+      </main>
+    </div>
+    <p class="note"><b>300px 窄栏方案草案</b> · 模拟数据 · 列表行按内容换行</p>
+
+    <script>
+      const issues = [
+        {
+          id: '01',
+          title: '优化插件设置页的首次打开体验',
+          status: 'needs-triage',
+          types: ['enhancement'],
+          others: [],
+          milestone: 'v1.8',
+          primary: '分析',
+          updated: '2 小时前',
+        },
+        {
+          id: '02',
+          title: '增量同步偶发失败，需要补充复现环境',
+          status: 'needs-info',
+          types: ['bug'],
+          others: [],
+          milestone: 'v1.8',
+          primary: '分析',
+          updated: '5 小时前',
+        },
+        {
+          id: '03',
+          title: '统一标签与里程碑的数据模型',
+          status: 'ready-for-agent',
+          types: ['enhancement'],
+          others: ['architecture'],
+          milestone: 'v1.9',
+          primary: '实现',
+          assignees: ['chenwentao'],
+          updated: '1 天前',
+        },
+        {
+          id: '05',
+          title: '增加标签筛选',
+          status: 'blocked',
+          types: ['enhancement'],
+          others: ['ui'],
+          milestone: 'v1.9',
+          primary: 'Chat',
+          assignees: ['chenwentao', 'alice', 'bob', 'carol'],
+          blocked: true,
+          updated: '昨天',
+        },
+        {
+          id: '08',
+          title: '键盘可在 Issue 树中上下移动',
+          status: 'ready-for-agent',
+          types: ['enhancement'],
+          others: ['accessibility', 'docs', 'release', 'help-wanted'],
+          milestone: 'v1.9',
+          primary: '结票',
+          assignees: ['wario'],
+          updated: '30 分钟前',
+        },
+        {
+          id: '11',
+          title: 'Issue Flow 本地演示总票',
+          status: 'closing',
+          types: ['task'],
+          others: ['umbrella'],
+          milestone: 'v2.0',
+          primary: 'Chat',
+          updated: '1 小时前',
+          toggle: true,
+        },
+        {
+          id: '12',
+          title: '标签 chip 支持长标签换行',
+          status: 'ready-for-agent',
+          types: ['enhancement'],
+          others: ['ui', 'long-label-for-wrapping-check'],
+          milestone: 'v2.0',
+          primary: '实现',
+          assignees: ['chenwentao'],
+          updated: '1 天前',
+          depth: 1,
+        },
+        {
+          id: '13',
+          title: '导出本地验收记录为 Markdown 摘要',
+          status: 'ready-for-agent',
+          types: ['enhancement'],
+          others: ['docs'],
+          milestone: 'v2.0',
+          primary: '验收',
+          updated: '2 天前',
+          depth: 1,
+        },
+      ]
+      const statusLabels = {
+        'needs-triage': 'needs-triage',
+        'needs-info': 'needs-info',
+        'ready-for-agent': 'ready-for-agent',
+        'ready-for-human': 'ready-for-human',
+        closing: '待收尾',
+        blocked: '被阻塞',
+      }
+      const statusTones = {
+        'needs-triage': '#64748b',
+        'needs-info': '#b45309',
+        'ready-for-agent': '#2563eb',
+        'ready-for-human': '#0f766e',
+        closing: '#0f766e',
+        blocked: '#c2410c',
+      }
+      const typeTones = { bug: '#be123c', enhancement: '#15803d', task: '#4f46e5' }
+      const skillIcons = {
+        分析: 'sparkle',
+        实现: 'code',
+        验收: 'shield',
+        结票: 'flag',
+        Chat: 'message',
+      }
+      const icon = (name) =>
+        `<svg class="icon" aria-hidden="true"><use href="#i-${name}"></use></svg>`
+      const assignee = (names) => {
+        if (!names || !names.length)
+          return `<span class="assignee unassigned">${icon('user')}未指派</span>`
+        const extra = names.length > 1 ? ` +${names.length - 1}` : ''
+        return `<span class="assignee">${icon('user')}@${names[0]}${extra}</span>`
+      }
+      const row = (item) => {
+        const statusTone = statusTones[item.status] || '#64748b'
+        const status = `<span class="status-tag" style="--tone:${statusTone}">${statusLabels[item.status] || item.status}</span>`
+        const types = item.types
+          .map(
+            (type) =>
+              `<span class="type-tag" style="--tone:${typeTones[type] || '#64748b'}">${type}</span>`,
+          )
+          .join('')
+        const milestone = item.milestone
+          ? `<span class="milestone-tag">${icon('flag')}${item.milestone}</span>`
+          : ''
+        const tags = item.others.map((tag) => `<span class="plain-tag">${tag}</span>`).join('')
+        const isChat = item.primary === 'Chat'
+        const disabled = item.blocked ? ' disabled' : ''
+        const toggle = item.toggle
+          ? `<button class="tree-toggle" aria-label="展开或折叠子票">${icon('chevron-down')}</button>`
+          : ''
+        const pad = 10 + (item.depth || 0) * 14
+        return `<article class="issue-row" style="padding-left:${pad}px">${toggle}<div class="issue-content">
+          <div class="issue-headline"><button class="issue-ref">#${Number(item.id)}</button><button class="issue-title" title="${item.title}">${item.title}</button></div>
+          <div class="issue-tags">${status}${types}${milestone}${tags}</div>
+          <div class="issue-footer">
+            <span class="footer-left">${assignee(item.assignees)}</span>
+            <span class="footer-right"><span class="updated">${item.updated}</span><span class="quick ${isChat ? 'chat' : ''} ${item.blocked ? 'disabled' : ''}"><button class="quick-main"${disabled}>${icon(skillIcons[item.primary] || 'sparkle')}${item.primary}</button><button class="quick-caret" aria-label="选择技能" title="选择技能"${disabled}>${icon('chevron-down')}</button></span></span>
+          </div>
+        </div></article>`
+      }
+      document.getElementById('list-card').innerHTML = issues.map(row).join('')
+    </script>
+  </body>
+</html>
