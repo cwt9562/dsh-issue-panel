@@ -132,7 +132,7 @@ function TopTabs(props: {
               onSelect(entry.id)
             }}
           >
-            <Icon name={entry.icon} size={13} />
+            <Icon name={entry.icon} size={12} />
             {entry.label}
           </button>
         )

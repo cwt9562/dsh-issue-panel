@@ -22,16 +22,16 @@ export const STATUS_GROUP_STYLE: CSSProperties = {
 export const STATUS_GROUP_BUTTON_STYLE: CSSProperties = {
   display: 'inline-flex',
   alignItems: 'center',
-  gap: 4,
+  gap: 3,
   minHeight: 25,
-  padding: '2px 8px',
+  padding: '2px 5px',
   border: 0,
   borderLeftWidth: 1,
   borderLeftStyle: 'solid',
   borderLeftColor: COLORS.border,
   background: 'transparent',
   color: COLORS.secondary,
-  fontSize: 11.5,
+  fontSize: 11,
   fontWeight: 500,
   lineHeight: 1.4,
   cursor: 'pointer',
@@ -50,7 +50,7 @@ export const STATUS_GROUP_BUTTON_ACTIVE_STYLE: CSSProperties = {
 
 export const STATUS_GROUP_COUNT_STYLE: CSSProperties = {
   color: COLORS.secondary,
-  fontSize: 10.5,
+  fontSize: 10,
   fontVariantNumeric: 'tabular-nums',
 }
 

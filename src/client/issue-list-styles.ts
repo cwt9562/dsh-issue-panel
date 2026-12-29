@@ -156,6 +156,15 @@ export const FILTER_ROW_STYLE: CSSProperties = {
   gap: 5,
 }
 
+/** 两个下拉作为一个整体换行，避免在 300px 右栏里只剩里程碑独占一行。 */
+export const FILTER_PAIR_STYLE: CSSProperties = {
+  display: 'flex',
+  alignItems: 'stretch',
+  flex: '0 0 auto',
+  flexWrap: 'nowrap',
+  gap: 5,
+}
+
 export const SEARCH_FIELD_STYLE: CSSProperties = {
   flex: '1 1 140px',
   minWidth: 140,

@@ -26,6 +26,7 @@ import {
   FILTER_CHEVRON_STYLE,
   FILTER_FIELD_ACTIVE_STYLE,
   FILTER_FIELD_STYLE,
+  FILTER_PAIR_STYLE,
   FILTER_ROW_STYLE,
   FILTER_SELECT_ACTIVE_STYLE,
   FILTER_SELECT_STYLE,
@@ -287,20 +288,22 @@ function BoardFilters(props: { readonly model: BoardModel }): React.ReactElement
           placeholder={M.issue.searchPlaceholder}
           label={M.issue.searchLabel}
         />
-        <FilterSelect
-          icon="user"
-          label={M.issue.filterAssignee}
-          value={model.assignee}
-          options={assigneeOptions}
-          onChange={model.setAssignee}
-        />
-        <FilterSelect
-          icon="flag"
-          label={M.issue.filterMilestone}
-          value={model.milestone}
-          options={milestoneOptions}
-          onChange={model.setMilestone}
-        />
+        <div style={FILTER_PAIR_STYLE}>
+          <FilterSelect
+            icon="user"
+            label={M.issue.filterAssignee}
+            value={model.assignee}
+            options={assigneeOptions}
+            onChange={model.setAssignee}
+          />
+          <FilterSelect
+            icon="flag"
+            label={M.issue.filterMilestone}
+            value={model.milestone}
+            options={milestoneOptions}
+            onChange={model.setMilestone}
+          />
+        </div>
         {model.showClear ? (
           <button type="button" style={CLEAR_FILTERS_BUTTON_STYLE} onClick={model.clearFilters}>
             {M.issue.clear}
