@@ -240,8 +240,11 @@ describe('IssueBoard', () => {
       assignee.closest('label')?.querySelector('svg[data-icon]')?.getAttribute('data-icon'),
     ).toBe('chevronDown')
     expect(milestone.closest('label')?.querySelectorAll('svg[data-icon]')).toHaveLength(1)
+    expect(assignee.title).toBe('指派人')
+    expect(milestone.title).toBe('里程碑')
 
     fireEvent.change(assignee, { target: { value: 'alice' } })
+    expect(assignee.title).toBe('@alice')
     expect(screen.getByRole('status', { name: '显示 2 / 7' })).toBeTruthy()
     expect(screen.getByRole('button', { name: '未关闭 2' })).toBeTruthy()
     expect(screen.getByRole('button', { name: '待收尾 1' })).toBeTruthy()
@@ -251,6 +254,7 @@ describe('IssueBoard', () => {
     expect(screen.getByRole('button', { name: '待结票的票' })).toBeTruthy()
 
     fireEvent.change(milestone, { target: { value: 'v2.0' } })
+    expect(milestone.title).toBe('v2.0')
     expect(screen.getByRole('status', { name: '显示 1 / 7' })).toBeTruthy()
     expect(screen.getByRole('button', { name: '子票修复' })).toBeTruthy()
     expect(assignee.value).toBe('alice')

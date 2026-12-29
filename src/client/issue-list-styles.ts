@@ -227,6 +227,7 @@ export const FILTER_FIELD_ACTIVE_STYLE: CSSProperties = {
 export const FILTER_SELECT_STYLE: CSSProperties = {
   appearance: 'none',
   maxWidth: 60,
+  fieldSizing: 'content',
   overflow: 'hidden',
   padding: '0 12px 0 0',
   border: 0,
