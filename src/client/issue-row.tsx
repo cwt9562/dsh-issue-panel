@@ -1,10 +1,21 @@
-/** 一张工单在树形列表里的两行行：标题行与元信息行。 */
+/** 一张工单在树形列表里的行：宽栏两行，窄栏为标题、标签、操作三段式。 */
 import * as React from 'react'
 
 import type { IssueView } from '../protocol/workflow.ts'
 import { formatFullTime, formatRelativeTime } from './format.ts'
 import { Icon } from './icons.tsx'
 import { displayRef, isBlockedItem } from './issue-filters.ts'
+import {
+  ISSUE_CONTENT_NARROW_STYLE,
+  ISSUE_FOOTER_ACTIONS_STYLE,
+  ISSUE_FOOTER_STYLE,
+  ISSUE_HEADLINE_NARROW_STYLE,
+  ISSUE_ROW_NARROW_STYLE,
+  ISSUE_TAG_LINE_STYLE,
+  ISSUE_TITLE_NARROW_STYLE,
+  ISSUE_TREE_SLOT_STYLE,
+  TREE_TOGGLE_NARROW_STYLE,
+} from './issue-row-narrow-styles.ts'
 import {
   ASSIGNEE_STYLE,
   ISSUE_CONTENT_STYLE,
@@ -36,6 +47,7 @@ export interface IssueRowProps {
   readonly expanded: boolean
   readonly striped?: boolean
   readonly last?: boolean
+  readonly narrow?: boolean
   readonly canStartSession: boolean
   readonly onOpen: (key: string) => void
   readonly onToggle: (key: string) => void
@@ -118,11 +130,12 @@ function useTagOverflow(otherTags: readonly string[]): {
 function TreeToggle(props: {
   readonly expanded: boolean
   readonly onToggle: () => void
+  readonly narrow: boolean
 }): React.ReactElement {
   return (
     <button
       type="button"
-      style={TREE_TOGGLE_STYLE}
+      style={props.narrow ? TREE_TOGGLE_NARROW_STYLE : TREE_TOGGLE_STYLE}
       aria-label={M.issue.toggleTree}
       aria-expanded={props.expanded}
       title={M.issue.toggleTree}
@@ -159,14 +172,15 @@ function IssueHeadline(props: {
   readonly item: IssueView
   readonly status: string | null
   readonly statusLabel: string | null
+  readonly narrow: boolean
   readonly canStartSession: boolean
   readonly onOpen: (key: string) => void
   readonly onStartSession: (prompt: string) => void
 }): React.ReactElement {
-  const { item, status, statusLabel, canStartSession, onOpen, onStartSession } = props
+  const { item, status, statusLabel, narrow, canStartSession, onOpen, onStartSession } = props
   const ref = displayRef(item)
   return (
-    <div style={ISSUE_HEADLINE_STYLE}>
+    <div style={narrow ? ISSUE_HEADLINE_NARROW_STYLE : ISSUE_HEADLINE_STYLE}>
       <button
         type="button"
         style={ISSUE_REF_STYLE}
@@ -179,7 +193,7 @@ function IssueHeadline(props: {
       </button>
       <button
         type="button"
-        style={ISSUE_TITLE_STYLE}
+        style={narrow ? ISSUE_TITLE_NARROW_STYLE : ISSUE_TITLE_STYLE}
         title={item.title}
         onClick={() => {
           onOpen(item.key)
@@ -187,18 +201,20 @@ function IssueHeadline(props: {
       >
         {item.title}
       </button>
-      <div style={ISSUE_HEADLINE_RIGHT_STYLE}>
-        {status !== null && statusLabel !== null ? (
-          <span style={issueStatusTagStyle(STATUS_TONES[status.toLowerCase()] ?? '#64748b')}>
-            {statusLabel}
-          </span>
-        ) : null}
-        <QuickButton
-          item={item}
-          canStartSession={canStartSession}
-          onStartSession={onStartSession}
-        />
-      </div>
+      {narrow ? null : (
+        <div style={ISSUE_HEADLINE_RIGHT_STYLE}>
+          {status !== null && statusLabel !== null ? (
+            <span style={issueStatusTagStyle(STATUS_TONES[status.toLowerCase()] ?? '#64748b')}>
+              {statusLabel}
+            </span>
+          ) : null}
+          <QuickButton
+            item={item}
+            canStartSession={canStartSession}
+            onStartSession={onStartSession}
+          />
+        </div>
+      )}
     </div>
   )
 }
@@ -259,6 +275,100 @@ function IssueMetaLine(props: {
   )
 }
 
+function IssueTagLine(props: {
+  readonly labels: SplitLabels
+  readonly milestone: string | null
+  readonly status: string | null
+  readonly statusLabel: string | null
+}): React.ReactElement | null {
+  const { labels, milestone, status, statusLabel } = props
+  const showStatus = status !== null && statusLabel !== null
+  if (
+    !showStatus &&
+    labels.types.length === 0 &&
+    milestone === null &&
+    labels.others.length === 0
+  ) {
+    return null
+  }
+  return (
+    <div style={ISSUE_TAG_LINE_STYLE}>
+      {showStatus ? (
+        <span style={issueStatusTagStyle(STATUS_TONES[status.toLowerCase()] ?? '#64748b')}>
+          {statusLabel}
+        </span>
+      ) : null}
+      {labels.types.map((type, index) => (
+        <span
+          key={`type:${type}:${String(index)}`}
+          style={issueTypeTagStyle(TYPE_TONES[type.toLowerCase()] ?? '#64748b')}
+        >
+          {type}
+        </span>
+      ))}
+      {milestone !== null ? (
+        <span style={MILESTONE_TAG_STYLE} title={M.issue.milestone(milestone)}>
+          <Icon name="flag" size={10} strokeWidth={2.2} />
+          {milestone}
+        </span>
+      ) : null}
+      {labels.others.map((tag, index) => (
+        <span
+          key={`other:${tag}:${String(index)}`}
+          style={PLAIN_TAG_STYLE}
+          title={tag}
+          data-other-tag={tag}
+        >
+          {tag}
+        </span>
+      ))}
+    </div>
+  )
+}
+
+function IssueFooter(props: {
+  readonly item: IssueView
+  readonly canStartSession: boolean
+  readonly onStartSession: (prompt: string) => void
+}): React.ReactElement {
+  const { item, canStartSession, onStartSession } = props
+  return (
+    <div style={ISSUE_FOOTER_STYLE}>
+      <AssigneeBadge logins={item.assignees} />
+      <span style={ISSUE_FOOTER_ACTIONS_STYLE}>
+        <span style={UPDATED_STYLE} title={formatFullTime(item.updatedAt)}>
+          {formatRelativeTime(item.updatedAt)}
+        </span>
+        <QuickButton
+          item={item}
+          canStartSession={canStartSession}
+          onStartSession={onStartSession}
+        />
+      </span>
+    </div>
+  )
+}
+
+function issueRowStyle(input: {
+  readonly narrow: boolean
+  readonly depth: number
+  readonly last: boolean
+  readonly hovered: boolean
+  readonly striped: boolean
+}): React.CSSProperties {
+  const { narrow, depth, last, hovered, striped } = input
+  return {
+    ...(narrow ? ISSUE_ROW_NARROW_STYLE : ISSUE_ROW_STYLE),
+    paddingLeft: narrow ? 8 + depth * 8 : 10 + depth * 14,
+    borderBottom: last ? 'none' : ISSUE_ROW_STYLE.borderBottom,
+    background: hovered
+      ? ISSUE_ROW_HOVER_BACKGROUND
+      : striped
+        ? ISSUE_ROW_ZEBRA_BACKGROUND
+        : 'transparent',
+  }
+}
+
 export function IssueRow(props: IssueRowProps): React.ReactElement {
   const {
     item,
@@ -267,6 +377,7 @@ export function IssueRow(props: IssueRowProps): React.ReactElement {
     expanded,
     striped = false,
     last = false,
+    narrow = false,
     canStartSession,
     onOpen,
     onToggle,
@@ -285,16 +396,16 @@ export function IssueRow(props: IssueRowProps): React.ReactElement {
     milestone ?? '',
     labels.others.join('\u0000'),
   ].join('\u0001')
-  const rowStyle: React.CSSProperties = {
-    ...ISSUE_ROW_STYLE,
-    paddingLeft: 10 + depth * 14,
-    borderBottom: last ? 'none' : ISSUE_ROW_STYLE.borderBottom,
-    background: hovered
-      ? ISSUE_ROW_HOVER_BACKGROUND
-      : striped
-        ? ISSUE_ROW_ZEBRA_BACKGROUND
-        : 'transparent',
-  }
+  const rowStyle = issueRowStyle({ narrow, depth, last, hovered, striped })
+  const toggle = hasChildren ? (
+    <TreeToggle
+      narrow={narrow}
+      expanded={expanded}
+      onToggle={() => {
+        onToggle(item.key)
+      }}
+    />
+  ) : null
   return (
     <article
       style={rowStyle}
@@ -305,24 +416,34 @@ export function IssueRow(props: IssueRowProps): React.ReactElement {
         setHovered(false)
       }}
     >
-      {hasChildren ? (
-        <TreeToggle
-          expanded={expanded}
-          onToggle={() => {
-            onToggle(item.key)
-          }}
-        />
-      ) : null}
-      <div style={ISSUE_CONTENT_STYLE}>
+      {narrow ? <span style={ISSUE_TREE_SLOT_STYLE}>{toggle}</span> : toggle}
+      <div style={narrow ? ISSUE_CONTENT_NARROW_STYLE : ISSUE_CONTENT_STYLE}>
         <IssueHeadline
           item={item}
           status={status}
           statusLabel={statusLabel}
+          narrow={narrow}
           canStartSession={canStartSession}
           onOpen={onOpen}
           onStartSession={onStartSession}
         />
-        <IssueMetaLine key={metaKey} item={item} labels={labels} milestone={milestone} />
+        {narrow ? (
+          <>
+            <IssueTagLine
+              labels={labels}
+              milestone={milestone}
+              status={status}
+              statusLabel={statusLabel}
+            />
+            <IssueFooter
+              item={item}
+              canStartSession={canStartSession}
+              onStartSession={onStartSession}
+            />
+          </>
+        ) : (
+          <IssueMetaLine key={metaKey} item={item} labels={labels} milestone={milestone} />
+        )}
       </div>
     </article>
   )

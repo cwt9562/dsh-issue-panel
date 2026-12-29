@@ -1,13 +1,51 @@
 import * as React from 'react'
 
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { IssueView, WorkflowSnapshot } from '../protocol/workflow.ts'
 import { IssueBoard } from './issue-board.tsx'
 import { githubIssue, makeDerived } from './issue-test-support.ts'
 
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+})
+
+class ControlledResizeObserver {
+  static instances: ControlledResizeObserver[] = []
+  private readonly callback: ResizeObserverCallback
+  private readonly targets = new Set<Element>()
+
+  constructor(callback: ResizeObserverCallback) {
+    this.callback = callback
+    ControlledResizeObserver.instances.push(this)
+  }
+
+  observe(target: Element): void {
+    this.targets.add(target)
+  }
+
+  unobserve(target: Element): void {
+    this.targets.delete(target)
+  }
+
+  disconnect(): void {
+    this.targets.clear()
+  }
+
+  emit(width: number): void {
+    const entries = [...this.targets].map(
+      (target) =>
+        ({
+          target,
+          contentRect: { width },
+        }) as unknown as ResizeObserverEntry,
+    )
+    this.callback(entries, this)
+  }
+}
 
 function snapshot(
   items: readonly IssueView[],
@@ -357,6 +395,25 @@ describe('IssueBoard', () => {
     expect(backgrounds[1]).toBe(backgrounds[3])
     expect(backgrounds[2]).toBe(backgrounds[0])
     expect(backgrounds[4]).toBe(backgrounds[0])
+  })
+
+  it('按看板容器宽度切换窄栏三行，拖宽后恢复宽栏两行', () => {
+    ControlledResizeObserver.instances = []
+    vi.stubGlobal('ResizeObserver', ControlledResizeObserver)
+    renderBoard(snapshot(sampleItems()))
+    const title = (): HTMLElement => screen.getByRole('button', { name: '子票修复' })
+    expect(title().style.whiteSpace).toBe('nowrap')
+
+    act(() => {
+      for (const observer of ControlledResizeObserver.instances) observer.emit(300)
+    })
+    expect(title().style.whiteSpace).toBe('normal')
+    expect(screen.getAllByRole('article')).toHaveLength(5)
+
+    act(() => {
+      for (const observer of ControlledResizeObserver.instances) observer.emit(520)
+    })
+    expect(title().style.whiteSpace).toBe('nowrap')
   })
 
   it('折叠后搜索命中的子票仍会展开祖先，让命中行可见', async () => {

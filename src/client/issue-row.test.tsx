@@ -1,6 +1,6 @@
 import * as React from 'react'
 
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { IssueView } from '../protocol/workflow.ts'
@@ -16,7 +16,7 @@ afterEach(() => {
 })
 
 type RowOverrides = Partial<
-  Pick<IssueRowProps, 'hasChildren' | 'expanded' | 'depth' | 'striped' | 'last'>
+  Pick<IssueRowProps, 'hasChildren' | 'expanded' | 'depth' | 'striped' | 'last' | 'narrow'>
 >
 
 function renderRow(overrides: Parameters<typeof githubIssue>[0] = {}, row: RowOverrides = {}) {
@@ -254,5 +254,80 @@ describe('IssueRow', () => {
       fireEvent.mouseLeave(article)
       expect(article.style.background).toBe(zebra)
     }
+  })
+
+  it('窄栏标题独占第一行，标签第二行，更新时间与快捷按钮第三行且标签不折叠', () => {
+    const { container, item } = renderRow(
+      {
+        title: '窄栏里完整显示这个较长的工单标题',
+        labels: [
+          'bug',
+          'enhancement',
+          'task',
+          'ready-for-agent',
+          'architecture',
+          'accessibility',
+          'ui',
+          'docs',
+        ],
+        milestone: 'v1.9',
+        assignees: ['alice', 'bob', 'carol'],
+      },
+      { narrow: true },
+    )
+    const title = screen.getByRole('button', { name: '窄栏里完整显示这个较长的工单标题' })
+    const headline = title.parentElement
+    const content = headline?.parentElement
+    expect(content?.children).toHaveLength(3)
+    expect(headline?.textContent).not.toContain('ready-for-agent')
+    expect(title.style.whiteSpace).toBe('normal')
+    expect(title.style.overflowWrap).toBe('anywhere')
+    expect(title.style.textOverflow).toBe('clip')
+    expect(screen.getByTitle(/^用 .+ 开新会话$/).closest('article')).toBe(
+      container.querySelector('article'),
+    )
+
+    const tagLine = content?.children[1] as HTMLElement
+    for (const label of [
+      'ready-for-agent',
+      'bug',
+      'enhancement',
+      'task',
+      'architecture',
+      'accessibility',
+      'ui',
+      'docs',
+    ]) {
+      expect(tagLine.textContent).toContain(label)
+    }
+    expect(tagLine.style.flexWrap).toBe('wrap')
+    expect(tagLine.contains(screen.getByTitle('里程碑 v1.9'))).toBe(true)
+    expect(screen.queryByText(/^\+\d+$/)).toBeNull()
+
+    const footer = content?.children[2] as HTMLElement
+    expect(footer.textContent).toContain('@alice +2')
+    expect(footer.contains(screen.getByTitle(formatFullTime(item.updatedAt)))).toBe(true)
+    expect(footer.contains(screen.getByTitle(/^用 .+ 开新会话$/))).toBe(true)
+  })
+
+  it('窄栏用固定箭头槽和每级 8px 缩进，宽栏保留原缩进', () => {
+    const leaf = renderRow({}, { narrow: true })
+    const leafArticle = within(leaf.container).getByRole('article')
+    const leafSlot = leafArticle.firstElementChild as HTMLElement
+    expect(leafArticle.style.paddingLeft).toBe('8px')
+    expect(leafSlot.style.width).toBe('16px')
+    expect(leafSlot.querySelector('button')).toBeNull()
+
+    const parent = renderRow({}, { narrow: true, hasChildren: true, expanded: true })
+    const parentArticle = within(parent.container).getByRole('article')
+    const parentSlot = parentArticle.firstElementChild as HTMLElement
+    expect(parentArticle.style.paddingLeft).toBe('8px')
+    expect(parentSlot.style.width).toBe(leafSlot.style.width)
+    expect(within(parentSlot).getByRole('button', { name: '展开或折叠子票' })).toBeTruthy()
+
+    const child = renderRow({}, { narrow: true, depth: 1 })
+    expect(within(child.container).getByRole('article').style.paddingLeft).toBe('16px')
+    const wideChild = renderRow({}, { depth: 1 })
+    expect(within(wideChild.container).getByRole('article').style.paddingLeft).toBe('24px')
   })
 })

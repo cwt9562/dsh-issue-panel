@@ -25,11 +25,19 @@ The Issue tab is a workflow board:
   and **已关闭** (closed + abandoned). Each option shows a count computed after the other
   filters; **全部** counts every ticket left by those filters. **清除** resets every
   filter and the status option.
-- Each ticket uses at most two lines. Line one: `#1` (no zero padding) and the title, then
-  the raw status label and the split quick button. Line two: assignee, type, milestone,
-  other tags and relative update time. A blocked ticket shows **被阻塞** instead of its
-  raw status label; rejected and child progress stay in detail. Only the reference and
-  title open detail. Other tags collapse into `+N` when they do not fit.
+- In the regular wide layout, each ticket uses at most two lines. Line one: `#1` (no zero
+  padding) and the title, then the raw status label and the split quick button. Line two:
+  assignee, type, milestone, other tags and relative update time. Other tags collapse into
+  `+N` when they do not fit. A blocked ticket shows **被阻塞** instead of its raw status
+  label; rejected and child progress stay in detail. Only the reference and title open
+  detail.
+- When the board container is at most 400px wide (including the 300px minimum sidebar),
+  each ticket switches to a three-part row: the reference and title on their own line
+  (long titles wrap); status, type, milestone and every other tag wrapping together on the
+  second line with no `+N`; then assignee on the left with relative update time and the
+  quick button on the right. All narrow rows reserve the same 16px arrow gutter so leaf and
+  parent rows align at the root, and each nesting depth adds 8px. Wide rows keep their
+  original 14px depth step and toggle slot.
 - A **登记** button that opens a new session with `/flow-to-issue` prefilled.
 - **One quick button per ticket.** Its front is the primary skill for the current stage;
   clicking it opens a new session with that skill prefilled. The arrow opens a menu with

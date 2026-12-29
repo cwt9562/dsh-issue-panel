@@ -1,4 +1,4 @@
-/** Issue 列表的视觉系统：紧凑 hero、筛选工具条、两行工单行与语义标签。 */
+/** Issue 列表的视觉系统：紧凑 hero、筛选工具条、宽栏两行 / 窄栏三行工单与语义标签。 */
 import type { CSSProperties } from 'react'
 
 import { COLORS, MONO_FONT } from './styles.ts'

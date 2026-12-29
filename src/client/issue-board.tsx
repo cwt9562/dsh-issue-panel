@@ -1,4 +1,4 @@
-/** Issue 列表页：紧凑工作区 hero、搜索筛选、五个状态筛选与单列树形两行行。 */
+/** Issue 列表页：紧凑工作区 hero、搜索筛选、五个状态筛选与单列树形列表（窄栏三行）。 */
 import * as React from 'react'
 
 import type { IssueView, WorkflowSnapshot } from '../protocol/workflow.ts'
@@ -58,6 +58,7 @@ import { M } from './messages.ts'
 import { registerPrompt } from './prompts.ts'
 import { WARNING_BANNER_STYLE } from './styles.ts'
 import { buildForest, visibleTreeRows, type TreeRow } from './tree.ts'
+import { useNarrowBoard } from './use-narrow-board.ts'
 
 export interface IssueBoardProps {
   readonly snapshot: WorkflowSnapshot
@@ -89,9 +90,10 @@ interface BoardModel {
 export function IssueBoard(props: IssueBoardProps): React.ReactElement {
   const { snapshot, refreshing, canStartSession, onRefresh, onOpen, onStartSession } = props
   const model = useBoardModel(snapshot)
+  const { containerRef, narrow } = useNarrowBoard()
 
   return (
-    <div>
+    <div ref={containerRef}>
       <BoardHeader
         snapshot={snapshot}
         refreshing={refreshing}
@@ -116,6 +118,7 @@ export function IssueBoard(props: IssueBoardProps): React.ReactElement {
         onStartSession={onStartSession}
         onToggle={model.toggleCollapsed}
         onClearFilters={model.clearFilters}
+        narrow={narrow}
       />
     </div>
   )
@@ -427,8 +430,9 @@ function BoardRows(props: {
   readonly onStartSession: (prompt: string) => void
   readonly onToggle: (key: string) => void
   readonly onClearFilters: () => void
+  readonly narrow: boolean
 }): React.ReactElement {
-  const { rows, canStartSession, onOpen, onStartSession, onToggle, onClearFilters } = props
+  const { rows, canStartSession, onOpen, onStartSession, onToggle, onClearFilters, narrow } = props
   return (
     <div style={LIST_CARD_STYLE}>
       {rows.length === 0 ? (
@@ -449,6 +453,7 @@ function BoardRows(props: {
             expanded={row.expanded}
             striped={index % 2 === 1}
             last={index === rows.length - 1}
+            narrow={narrow}
             canStartSession={canStartSession}
             onOpen={onOpen}
             onToggle={onToggle}
