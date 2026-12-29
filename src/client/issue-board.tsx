@@ -218,7 +218,7 @@ function BoardHeader(props: {
   const workspace = workspaceName(snapshot.workspaceRoot)
   return (
     <section style={ISSUE_HERO_STYLE} aria-label={M.issue.workspaceOverview}>
-      <div style={{ minWidth: 0 }}>
+      <div style={{ flex: '1 1 auto', minWidth: 0 }}>
         <div style={HERO_TITLE_ROW_STYLE}>
           <h1 style={WORKSPACE_NAME_STYLE} title={snapshot.workspaceRoot}>
             {workspace}

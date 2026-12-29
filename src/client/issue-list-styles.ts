@@ -25,20 +25,24 @@ export const ISSUE_HERO_STYLE: CSSProperties = {
 
 export const HERO_TITLE_ROW_STYLE: CSSProperties = {
   display: 'flex',
-  flexWrap: 'wrap',
+  flexWrap: 'nowrap',
   alignItems: 'center',
   gap: 5,
   minWidth: 0,
 }
 
 export const WORKSPACE_NAME_STYLE: CSSProperties = {
+  flex: '1 1 auto',
+  minWidth: 0,
   margin: 0,
+  overflow: 'hidden',
   color: COLORS.text,
   fontSize: 15,
   lineHeight: 1.25,
   fontWeight: 700,
   letterSpacing: '-0.02em',
-  wordBreak: 'break-word',
+  textOverflow: 'ellipsis',
+  whiteSpace: 'nowrap',
 }
 
 export const BACKEND_CHIP_STYLE: CSSProperties = {
