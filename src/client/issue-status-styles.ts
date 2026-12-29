@@ -6,22 +6,26 @@ import { COLORS } from './styles.ts'
 const SURFACE = COLORS.surfaceRaised
 
 export const STATUS_GROUP_STYLE: CSSProperties = {
-  display: 'inline-flex',
+  display: 'flex',
   alignItems: 'stretch',
   boxSizing: 'border-box',
+  width: '100%',
   borderWidth: 1,
   borderStyle: 'solid',
   borderColor: COLORS.border,
   borderRadius: 8,
   overflow: 'hidden',
   background: SURFACE,
-  flex: '0 1 auto',
+  flex: '1 1 auto',
   minWidth: 0,
 }
 
 export const STATUS_GROUP_BUTTON_STYLE: CSSProperties = {
   display: 'inline-flex',
   alignItems: 'center',
+  justifyContent: 'center',
+  flex: '1 1 0',
+  minWidth: 0,
   gap: 3,
   minHeight: 25,
   padding: '2px 5px',
