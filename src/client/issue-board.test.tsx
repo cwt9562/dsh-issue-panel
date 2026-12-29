@@ -182,6 +182,9 @@ describe('IssueBoard', () => {
     // 数据时间与两个操作按钮共享底部操作行。
     expect(updated.parentElement?.parentElement).toBe(register.parentElement?.parentElement)
     expect(refresh.parentElement).toBe(register.parentElement)
+    expect(
+      [...(register.parentElement?.children ?? [])].map((button) => button.textContent.trim()),
+    ).toEqual(['刷新', '登记'])
     expect(screen.queryByRole('status')).toBeNull()
     expect(screen.queryByText(/^显示 \d+ \/ \d+$/)).toBeNull()
 

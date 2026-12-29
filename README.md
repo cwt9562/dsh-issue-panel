@@ -16,8 +16,8 @@ The Issue tab is a workflow board:
 
 - **A single tree-shaped list**, with parent and child tickets and collapse/expand. Only
   parents show a collapse arrow; filtering keeps ancestors as context.
-- A compact workspace header with backend, data time, **登记** and a **刷新**
-  button with both icon and text.
+- A compact workspace header with backend, data time, a **刷新** button with both
+  icon and text, then **登记** on its right.
 - Search matches title or number only. Single-select assignee and milestone dropdowns
   include **未指派** and **无里程碑**.
 - A single connected status group with five options: **全部**, **未关闭** (default),

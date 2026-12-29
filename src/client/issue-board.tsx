@@ -231,6 +231,17 @@ function BoardHeader(props: {
         <div style={HERO_ACTIONS_STYLE}>
           <button
             type="button"
+            disabled={refreshing}
+            style={refreshing ? REFRESH_BUTTON_DISABLED_STYLE : REFRESH_BUTTON_STYLE}
+            aria-label={refreshing ? M.common.refreshing : M.common.refresh}
+            title={refreshing ? M.common.refreshing : M.common.refresh}
+            onClick={onRefresh}
+          >
+            <Icon name="refresh" size={13} strokeWidth={2} />
+            {refreshing ? M.common.refreshing : M.common.refresh}
+          </button>
+          <button
+            type="button"
             disabled={!canStartSession}
             style={canStartSession ? REGISTER_BUTTON_STYLE : REGISTER_BUTTON_DISABLED_STYLE}
             title={canStartSession ? M.issue.registerHint : M.quick.noSession}
@@ -240,17 +251,6 @@ function BoardHeader(props: {
           >
             <Icon name="plus" size={12} strokeWidth={2} />
             {M.common.register}
-          </button>
-          <button
-            type="button"
-            disabled={refreshing}
-            style={refreshing ? REFRESH_BUTTON_DISABLED_STYLE : REFRESH_BUTTON_STYLE}
-            aria-label={refreshing ? M.common.refreshing : M.common.refresh}
-            title={refreshing ? M.common.refreshing : M.common.refresh}
-            onClick={onRefresh}
-          >
-            <Icon name="refresh" size={13} strokeWidth={2} />
-            {refreshing ? M.common.refreshing : M.common.refresh}
           </button>
         </div>
       </div>
