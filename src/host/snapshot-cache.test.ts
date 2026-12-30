@@ -1,8 +1,7 @@
 /** Host 快照缓存行为：TTL、强制刷新、失败回退、持久化恢复与失效。 */
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { resolve } from 'node:path'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
@@ -219,6 +218,7 @@ describe('snapshot cache', () => {
     const items = [
       issueView({ key: 'github:1', number: 1, children: ['github:2'] }),
       issueView({ key: 'github:2', number: 2, parent: 'github:1' }),
+      issueView({ key: 'github:3', number: 3, labels: ['ready-for-agent'] }),
     ]
     const first = createSnapshotCache({
       loadLive: (root) => Promise.resolve(snapshot(root, items, 1_000)),
@@ -244,6 +244,7 @@ describe('snapshot cache', () => {
     expect(result.items[0]?.derived.stage).toBe('umbrella')
     expect(result.items[0]?.children).toEqual(['github:2'])
     expect(result.items[0]?.childTotal).toBe(1)
+    expect(result.items.find((item) => item.key === 'github:3')?.needsMe).toBe(true)
   })
 
   it('持久缓存里的结构版本不匹配时忽略旧记录并回退实时读取', async () => {
