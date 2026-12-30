@@ -1,4 +1,4 @@
-# 补充本地 Issue Flow 上手指南
+# 补充本地 DIP 上手指南
 
 Status: ready-for-human
 

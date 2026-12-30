@@ -4,7 +4,7 @@ import { defineSkill } from './define.ts'
 export const flowAnything = defineSkill(
   FLOW.anything,
   '总入口调度器：把一句话需求判断到下一步 flow 技能，并推进一个阶段。',
-  `你是 Issue Flow 的总入口调度器。用户把一句话需求、问题或一张票交给你时，判断当前该进入或继续哪个阶段，然后调用对应的 flow 技能，只推进一个阶段；到人工关卡就停。
+  `你是 DIP 的总入口调度器。用户把一句话需求、问题或一张票交给你时，判断当前该进入或继续哪个阶段，然后调用对应的 flow 技能，只推进一个阶段；到人工关卡就停。
 
 先读 docs/agents/workflow.md（缺了就让用户先 /flow-setup）；需要时用 /flow-guide 的判断。按上下文和工单状态选择：
 
@@ -21,5 +21,5 @@ export const flowAnything = defineSkill(
 
 执行时加载并遵循对应 flow-* 技能的正文和限制，不要另写一套流程；不要跳过人工确认：定票前的复述、验收结论、合入和关票、任何不可逆操作。不要自己改状态、加标签、commit、合入或关票——这些只能在被调用的技能里、当前阶段合适且用户已确认时做。推进一个阶段后停下，报告结果与下一步，等用户发话。
 
-和 Issue Flow 无关的普通问答就直接正常回答，不要硬套流程。`,
+和 DIP 无关的普通问答就直接正常回答，不要硬套流程。`,
 )

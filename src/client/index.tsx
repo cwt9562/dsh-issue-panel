@@ -1,4 +1,4 @@
-/** Issue Flow 的客户端入口：注册右侧页签，并通过 uiWorkspace 只预填新会话、不自动发送。 */
+/** DIP 的客户端入口：注册右侧页签，并通过 uiWorkspace 只预填新会话、不自动发送。 */
 import * as React from 'react'
 
 import { PLUGIN_NAME, TAB_ID, TAB_KIND } from '../protocol/workflow.ts'
@@ -71,7 +71,7 @@ export const inject: string[] = []
 /** 注册右侧页签与内容；uiWorkspace 是可选能力，缺失时按钮禁用而不是隐藏。 */
 export function apply(ctx: ClientContextLike): void {
   if (typeof ctx.inject !== 'function') {
-    console.warn(`[${PLUGIN_NAME}] ctx.inject is unavailable; Issue Flow panel not registered.`)
+    console.warn(`[${PLUGIN_NAME}] ctx.inject is unavailable; DIP panel not registered.`)
     return
   }
   const client = createPanelClient()
@@ -115,7 +115,7 @@ export function apply(ctx: ClientContextLike): void {
           title: () => M.title,
           guide: [
             {
-              id: 'issue-flow',
+              id: 'issue-panel',
               order: 20,
               title: () => M.title,
               description: () => M.guideDescription,

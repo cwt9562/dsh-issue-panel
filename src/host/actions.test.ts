@@ -26,7 +26,7 @@ const RUN: CommandRunner = (command, args) => {
 async function workspace(
   markdown: string,
 ): Promise<{ readonly root: string; readonly ticket: string }> {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-issue-flow-actions-'))
+  const root = await mkdtemp(join(tmpdir(), 'dsh-issue-panel-actions-'))
   tempDirs.push(root)
   const ticket = join(root, '.scratch', 'demo', 'issues', '01-a.md')
   await mkdir(dirname(ticket), { recursive: true })

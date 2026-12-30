@@ -19,7 +19,7 @@ afterEach(async () => {
 
 describe('runEnvCheck', () => {
   it('把 GitLab 声明报告为不支持的后端，而不是回退成本地', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-issue-flow-env-'))
+    const root = await mkdtemp(join(tmpdir(), 'dsh-issue-panel-env-'))
     tempDirs.push(root)
     const file = join(root, 'docs', 'agents', 'issue-tracker.md')
     await mkdir(join(root, 'docs', 'agents'), { recursive: true })
@@ -39,7 +39,7 @@ describe('runEnvCheck', () => {
   })
 
   it('Gitea 声明会解析 remote、使用令牌并验证仓库访问', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'dsh-issue-flow-env-gitea-'))
+    const root = await mkdtemp(join(tmpdir(), 'dsh-issue-panel-env-gitea-'))
     tempDirs.push(root)
     const file = join(root, 'docs', 'agents', 'issue-tracker.md')
     await mkdir(join(root, 'docs', 'agents'), { recursive: true })

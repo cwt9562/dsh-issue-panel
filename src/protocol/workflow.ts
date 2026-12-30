@@ -1,13 +1,13 @@
 /**
- * Issue Flow 的共享契约：Host、Client 与适配器都只通过这里的名字和形状通信。
+ * DIP 的共享契约：Host、Client 与适配器都只通过这里的名字和形状通信。
  * 这里不放实现逻辑，也不导入其它目录。
  */
 
-export const PLUGIN_NAME = '@cwt9562/dsh-issue-flow'
-export const RPC_PATH = '/api/dsh-issue-flow'
-// 页签身份跟随用户已保存的会话状态，不跟包名走：保留旧值，升级后旧页签自动加载新面板。
-export const TAB_ID = 'dsh-mattpocock-workflow:task-panel'
-export const TAB_KIND = 'dsh-mattpocock-workflow'
+export const PLUGIN_NAME = '@cwt9562/dsh-issue-panel'
+export const RPC_PATH = '/api/dsh-issue-panel'
+// 页签身份跟着新插件名走；改名前的版本保存的页签不迁移，升级后重新打开一次页签。
+export const TAB_ID = 'dsh-issue-panel:task-panel'
+export const TAB_KIND = 'dsh-issue-panel'
 
 /** 新流程的技能名。DSH 只接受 kebab-case，界面显示名另放 SKILL_LABELS。 */
 export const FLOW = {

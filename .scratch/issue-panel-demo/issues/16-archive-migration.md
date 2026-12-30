@@ -8,7 +8,7 @@ Milestone: v2.0
 ## 交付
 
 - 时间：2026-12-28T14:00:00+08:00
-- 改动：.scratch/issue-flow-demo/spec.md
+- 改动：.scratch/issue-panel-demo/spec.md
 - 证据：docs/local-issues.md
 - 谁：小林
 

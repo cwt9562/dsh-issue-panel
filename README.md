@@ -1,15 +1,16 @@
-# Issue Flow
+# DSH Issue Panel (DIP)
 
-Issue Flow is a DeepSeek Harness (DSH) plugin for moving tickets through a clear workflow
-without leaving the right sidebar. The ticket system stays the source of truth: existing
-Matt Pocock triage labels, assignees, pull requests, reviews and closing signals determine
-where a ticket stands. Issue Flow **does not create workflow-stage labels**.
+DSH Issue Panel (DIP, shown as **Issue面板** in the plugin menu) is a DeepSeek Harness
+(DSH) plugin for moving tickets through a clear workflow without leaving the right
+sidebar. The ticket system stays the source of truth: existing Matt Pocock triage labels,
+assignees, pull requests, reviews and closing signals determine where a ticket stands.
+DIP **does not create workflow-stage labels**.
 
 [中文说明](README.zh-CN.md)
 
 ## What it does
 
-Open **Issue Flow** from the `+` menu in the right sidebar. The panel top tabs are
+Open **Issue面板** from the `+` menu in the right sidebar. The panel top tabs are
 **Issue / PR / Wiki / 环境检查**; PR and Wiki are disabled placeholders for now.
 
 The Issue tab is a workflow board:
@@ -75,7 +76,7 @@ The plugin registers these runtime skills:
 | `flow-impl`         | 实现          | TDD, end-to-end evidence, commits and a PR or local handoff                     |
 | `flow-verify`       | 验收          | Verify a fixed revision against the criteria; accept or reject                  |
 | `flow-close`        | 结票          | Merge the accepted revision, then close the ticket                              |
-| `flow-setup`        | 初始化        | Incrementally add Issue Flow docs on top of an existing Matt setup              |
+| `flow-setup`        | 初始化        | Incrementally add DIP docs on top of an existing Matt setup                     |
 | `flow-guide`        | 导航          | Read-only answers about the next step or skill                                  |
 | `flow-anything`     | —             | Chat dispatcher: advances one stage, then stops at the next human gate          |
 
@@ -88,7 +89,7 @@ implemented the ticket.
 
 Matt's existing skills remain usable as helpers (`grilling`, `diagnosing-bugs`, `research`,
 `prototype`, `wayfinder`, `tdd`, `code-review`, `pr`, `handoff`, `wait-what`, `retro`).
-`ask-matt` is **not** overwritten: `flow-guide` is Issue Flow's own navigation skill.
+`ask-matt` is **not** overwritten: `flow-guide` is DIP's own navigation skill.
 End-to-end verification is a shared checklist, not a separate skill.
 
 The repository contract is in [`docs/agents/workflow.md`](docs/agents/workflow.md). The
@@ -99,7 +100,7 @@ draft and asks before writing.
 `/flow-setup` is compatible with an existing Matt setup: it treats existing
 `docs/agents/{issue-tracker,triage-labels,domain}.md`, the `## Agent skills` block in
 `CLAUDE.md`/`AGENTS.md`, and any custom options as authoritative. It only adds the
-missing Issue Flow workflow document and `### Workflow` pointer; it does not replace
+missing DIP workflow document and `### Workflow` pointer; it does not replace
 Matt's files, reword their templates or reset custom label mappings. It does not run
 automatically when you open a folder — invoke it in a conversation for that repository.
 For an existing Matt setup, opening the folder is enough for the panel to read GitHub,
@@ -138,8 +139,8 @@ are disabled, and a blocked primary becomes Chat.
 
 Requirements: DSH (the desktop/web build that provides `slots`, `sidebarRightTabs`,
 `uiWorkspace`, `connection`, `subprocess` and the `skills` registry) and Node 24 + pnpm 11
-for development. The package is `@cwt9562/dsh-issue-flow` and the display name is
-**Issue Flow**.
+for development. The package is `@cwt9562/dsh-issue-panel`, the display name is
+**Issue面板** and the short name is **DIP**.
 
 From this checkout, the desktop profile is currently installed as a local link:
 
@@ -151,14 +152,14 @@ You can also install the folder from DSH's Plugins page. Once the package is pub
 install it by name:
 
 ```bash
-dsh plugin --profile <profile> add @cwt9562/dsh-issue-flow
+dsh plugin --profile <profile> add @cwt9562/dsh-issue-panel
 ```
 
-Then open the right sidebar's `+` menu and choose **Issue Flow**. Tabs opened by the earlier
-MattWorkflow plugin are preserved and now show Issue Flow. In a repository conversation,
-run `/flow-setup` once to add or refresh the workflow docs. If the repository already has
-a Matt setup with GitHub, Gitea or Local Markdown, the panel works before that and setup
-only adds the Issue Flow layer; this repository already has both.
+Then open the right sidebar's `+` menu and choose **Issue面板**. After upgrading from a
+pre-rename version, reopen the tab once. In a repository conversation, run `/flow-setup`
+once to add or refresh the workflow docs. If the repository already has a Matt setup with
+GitHub, Gitea or Local Markdown, the panel works before that and setup only adds the DIP
+layer; this repository already has both.
 
 ## Development
 

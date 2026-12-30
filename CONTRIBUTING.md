@@ -28,7 +28,7 @@ pnpm install   # 装依赖，跑一次构建，并装好 git 钩子
 
 1. **把本 checkout 装进 desktop profile。** 在 Desktop 的插件页把本仓库作为本地插件安装；等价于在
    profile 目录执行 `pnpm add link:<本仓库绝对路径>`。`pnpm dev` 启动时会检查
-   `~/.dsh/profiles/desktop/node_modules/@cwt9562/dsh-issue-flow` 并提示；profile 不在默认位置时用
+   `~/.dsh/profiles/desktop/node_modules/@cwt9562/dsh-issue-panel` 并提示；profile 不在默认位置时用
    `DSH_PROFILE_DIR=<profile 目录> pnpm dev`。
 2. **把 HMR 配置贴进 desktop profile 的 `cordis.patch.yml`。** `pnpm dev` 会打印现成片段：
    `hmr.root` 指向本 checkout 的 `lib/`（构建产物目录，不是源码目录），`client-hmr.pollIntervalMs`
@@ -45,7 +45,7 @@ pnpm install   # 装依赖，跑一次构建，并装好 git 钩子
 
 能力边界：
 
-- 这是整块 bundle 重载，不是模块级 HMR；面板里的筛选、排序、滚动等 React 状态会丢，需要保留就由插件
+- 这是整块 bundle 重载，不是模块级 HMR；面板里的筛选、滚动等 React 状态会丢，需要保留就由插件
   自己外置；
 - 构建失败时终端给出文件、行号和原因，`lib/` 保留上一次成功产物，正在运行的面板不受影响；
 - 没有 Vite 式错误覆盖层，也没有独立 dev server；
@@ -131,7 +131,7 @@ tarball。
 3. 本地首次发布，把包名占住：`npm login` 后 `npm publish ./dist/*.tgz`（只用一次，不要把 token 写进仓库；
    带 scope 的包靠 `publishConfig.access = public` 才公开）；
 4. 在 npmjs.com 该包的 Settings → Trusted Publisher 里加 GitHub Actions：组织/用户 `cwt9562`、仓库
-   `dsh-mattpocock-workflow`、workflow `release.yml`，并允许 `npm publish`；
+   `dsh-issue-panel`、workflow `release.yml`，并允许 `npm publish`；
 5. 之后每个 tag 由 CI 用 OIDC 发布，provenance 自动生成，仓库与 npm 都不存长期 token。
 
 注意：新建的 Trusted Publisher 配置要在 2 天内完成首次成功发布，否则过期需删除重建；npm CLI 需
@@ -140,23 +140,18 @@ Publishing access 设为「要求 2FA 并禁止 token」。
 
 ### 命名与身份
 
-安装身份（`package.json` 的 `name`，当前是 `@cwt9562/dsh-issue-flow`）跟着包名走：组合包 patch 的
+安装身份（`package.json` 的 `name`，当前是 `@cwt9562/dsh-issue-panel`）跟着包名走：组合包 patch 的
 `id` / `name`、`src/protocol/workflow.ts` 的 `PLUGIN_NAME` 必须与它一致；发行契约测试会校验安装后的
 `name` 导出、客户端 bundle id 与 patch 行。客户端页签本身只读 `TAB_ID` / `TAB_KIND`。
 
-用户状态键故意**不跟包名走**，改名时保持原值，避免丢数据或留下孤儿状态：
-
-| 键                    | 位置                       | 保持原值的理由                                       |
-| --------------------- | -------------------------- | ---------------------------------------------------- |
-| `TAB_ID` / `TAB_KIND` | `src/protocol/workflow.ts` | 已保存的右栏页签按 kind 归属；旧页签升级后加载新面板 |
-
-`RPC_PATH` 跟着新包的路由走；它不落盘，客户端和 Host 同版本一起加载。旧的快照库、筛选偏好和
-快照目录在重写中删除：本版不持久化工单数据，也没有旧缓存可迁移。真要改上面的持久化键，等于一次
-数据迁移：旧视图偏好和旧页签都要手动清掉，并在 README 里写明。
+客户端页签和 RPC 也使用 DIP 自己的身份：`TAB_ID` 是 `dsh-issue-panel:task-panel`，`TAB_KIND` 是
+`dsh-issue-panel`，`RPC_PATH` 是 `/api/dsh-issue-panel`。页签身份不落盘业务数据；从改名前的版本
+升级后，重新打开一次右栏页签即可。插件当前不持久化工单快照、筛选偏好或其它运行期数据，没有旧缓存
+需要迁移。
 
 ### 首次发版前的人工前置
 
 - 仓库转公开；
 - 按上一节完成 npm 首次发布与 Trusted Publisher 配置。
 
-完整的规范见各层 `README.md` 与 `.dependency-cruiser.json`。
+完整的分层与依赖约束见 `.dependency-cruiser.json` 和源码结构。

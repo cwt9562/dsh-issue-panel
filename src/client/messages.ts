@@ -1,8 +1,9 @@
 /** 插件界面唯一的用户可见文案表（界面只做中文）。 */
 
 export const M = {
-  title: 'Issue Flow',
-  guideDescription: '在当前工作区查看工单流程、下一步与验收证据，并用快捷按钮开新会话。',
+  title: 'Issue面板',
+  guideDescription:
+    '在当前工作区打开 Issue面板（DIP）：流程看板、下一步与验收证据，并用快捷按钮开新会话。',
   tabs: {
     issue: 'Issue',
     pr: 'PR',

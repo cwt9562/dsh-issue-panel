@@ -1,6 +1,6 @@
 # 安装时由 `dsh plugin --profile <name> add` 根据 package.json 的 dsh.bundle.patch 自动装配，
 # 卸载时自动移除，不需要手动编辑。
 - insert:
-    - id: '@cwt9562/dsh-issue-flow'
-      name: '@cwt9562/dsh-issue-flow'
+    - id: '@cwt9562/dsh-issue-panel'
+      name: '@cwt9562/dsh-issue-panel'
       config: {}

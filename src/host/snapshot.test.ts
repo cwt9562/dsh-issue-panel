@@ -27,7 +27,7 @@ const GH_OK: CommandRunner = (command, args) => {
 }
 
 async function workspace(trackerDocument: string | null): Promise<string> {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-issue-flow-backend-'))
+  const root = await mkdtemp(join(tmpdir(), 'dsh-issue-panel-backend-'))
   tempDirs.push(root)
   if (trackerDocument !== null) {
     const file = join(root, 'docs', 'agents', 'issue-tracker.md')

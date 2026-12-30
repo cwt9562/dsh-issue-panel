@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Issue Flow 重设计原型 A · 工作台</title>
+    <title>DIP 重设计原型 A · 工作台</title>
     <style>
       * {
         box-sizing: border-box;
@@ -1353,9 +1353,9 @@
         <div class="brand">
           <span class="brand-mark"
             ><svg class="icon"><use href="#i-issue"></use></svg></span
-          >Issue Flow
+          >DIP
         </div>
-        <nav class="tabs" role="tablist" aria-label="Issue Flow views">
+        <nav class="tabs" role="tablist" aria-label="DIP views">
           <button class="tab active" data-tab="issue" role="tab">
             <svg class="icon"><use href="#i-issue"></use></svg>Issue
           </button>
@@ -1433,7 +1433,7 @@
         },
         {
           id: '04',
-          title: '补充本地 Issue Flow 上手指南',
+          title: '补充本地 DIP 上手指南',
           stage: 'ready',
           labels: [],
           milestone: null,
@@ -1522,7 +1522,7 @@
         },
         {
           id: '11',
-          title: 'Issue Flow 本地演示总票',
+          title: 'DIP 本地演示总票',
           stage: 'umbrella',
           labels: ['task', 'umbrella'],
           milestone: 'v2.0',
@@ -1745,7 +1745,7 @@
         const canClose = item.stage === 'closing'
         const actions = `<div class="section"><div class="section-head">${icon('sparkle')}操作<span class="soft">所有写入都会先确认</span></div><div class="action-row">${canAccept ? `<button class="btn btn-primary">${icon('check')}验收通过</button><button class="btn">打回</button>` : ''}${canClose ? `<button class="btn btn-primary">${icon('check')}关票</button>` : ''}${!canAccept && !canClose ? `<span class="empty-line">这张票现在不需要直接写操作。</span>` : ''}</div></div>`
         return `
-    <div class="detail-topline"><button class="btn btn-sm" id="back-button">${icon('arrow-left')}返回列表</button><span class="right">${item.url ? `<a href="${item.url}" target="_blank" rel="noreferrer">打开工单 ${icon('external')}</a>` : `<span>本地票 · .scratch/issue-flow-demo/issues/${item.id}</span>`}</span></div>
+    <div class="detail-topline"><button class="btn btn-sm" id="back-button">${icon('arrow-left')}返回列表</button><span class="right">${item.url ? `<a href="${item.url}" target="_blank" rel="noreferrer">打开工单 ${icon('external')}</a>` : `<span>本地票 · .scratch/issue-panel-demo/issues/${item.id}</span>`}</span></div>
     <div class="detail-head"><div class="detail-title-wrap"><span class="detail-ref">#${item.id}</span><h1 class="detail-title">${esc(item.title)}</h1><div class="detail-meta">${stageBadge(item.stage)}${tags(item)}${item.blocked ? `<span class="pill-warn">${icon('blocked')} 阻塞 ${item.blocked}</span>` : ''}${item.rejected ? `<span class="pill-danger">被打回</span>` : ''}</div></div>${quick(item)}</div>
     <div class="next-step"><span class="next-icon">${icon('sparkle')}</span><div class="next-copy"><div class="eyebrow">下一步</div><div class="next-title">${esc(item.primary)}</div></div></div>
     <div class="detail-grid" style="margin-top:12px"><div class="section"><div class="section-head">${icon('search-list')}为什么是这个阶段</div>${item.reasons.length ? `<ul class="reason-list">${item.reasons.map((reason) => `<li>${esc(reason)}</li>`).join('')}</ul>` : `<span class="empty-line">还没有推导依据</span>`}</div><div class="section"><div class="section-head">${icon('user')}上下文</div><div class="relation-grid"><span class="relation-key">标签</span><span class="relation-value">${item.labels.length ? item.labels.map((label) => `<span class="label-chip">${esc(label)}</span>`).join('') : '<span class="empty-line">无</span>'}</span><span class="relation-key">里程碑</span><span class="relation-value">${item.milestone ? `<span class="milestone-chip">${icon('flag')}${esc(item.milestone)}</span>` : '<span class="empty-line">无</span>'}</span><span class="relation-key">负责人</span><span class="relation-value"><span class="empty-line">未指派</span></span></div></div></div>

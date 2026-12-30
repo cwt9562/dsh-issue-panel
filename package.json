@@ -1,18 +1,19 @@
 {
-  "name": "@cwt9562/dsh-issue-flow",
+  "name": "@cwt9562/dsh-issue-panel",
   "version": "0.1.0",
-  "description": "在 DSH 里按 Issue Flow 推进工单：流程看板、树形视图、快捷技能按钮与流程技能。",
+  "description": "DSH 的 Issue面板（DIP）：流程看板、树形工单列表、快捷技能按钮与流程技能。",
   "license": "MIT",
   "type": "module",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/cwt9562/dsh-mattpocock-workflow.git"
+    "url": "git+https://github.com/cwt9562/dsh-issue-panel.git"
   },
   "keywords": [
     "dsh",
     "dsh-plugin",
     "deepseek-harness",
-    "issue-flow",
+    "issue-panel",
+    "dip",
     "issue-tracker",
     "workflow"
   ],
@@ -74,7 +75,6 @@
     "jiti": "2.7.0",
     "jsdom": "31.0.0",
     "lefthook": "2.2.2",
-    "markdown-to-jsx": "9.10.3",
     "prettier": "3.9.10",
     "react": "19.3.1",
     "react-dom": "19.3.1",

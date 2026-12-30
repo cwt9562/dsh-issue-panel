@@ -1,7 +1,7 @@
-# Issue Flow workflow
+# DIP workflow
 
-This repository uses **Issue Flow**, delivered by the DSH plugin
-`@cwt9562/dsh-issue-flow`. The plugin supplies the runtime `flow-*` skills and
+This repository uses **DIP**, delivered by the DSH plugin
+`@cwt9562/dsh-issue-panel`. The plugin supplies the runtime `flow-*` skills and
 shows the derived workflow in its right-sidebar panel. The ticket system, not
 the panel, remains the source of truth.
 
@@ -88,7 +88,7 @@ as the chat dispatcher. `flow-anything` advances one stage and stops at the
 next human gate. Explicitly named skills always win, though unmet gates should
 be pointed out.
 
-`/flow-setup` incrementally adds Issue Flow to an existing Matt setup. It runs
+`/flow-setup` incrementally adds DIP to an existing Matt setup. It runs
 only when invoked; opening a folder does not run it. It borrows the
 "explore → confirm → draft → write" approach, it does not call Matt's setup as
 a substitute. Existing `docs/agents/{issue-tracker,triage-labels,domain}.md`,

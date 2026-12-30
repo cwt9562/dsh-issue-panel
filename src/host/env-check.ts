@@ -38,8 +38,8 @@ async function checkBackend(deps: EnvCheckDeps): Promise<Omit<EnvCheckItem, 'id'
   if (backend.kind === 'unsupported') {
     return {
       status: 'fail',
-      detail: `检测到 ${backend.declared ?? '不支持的工单后端'}（docs/agents/issue-tracker.md）；Issue Flow 目前支持 GitHub、Gitea 与本地 Markdown。`,
-      remedy: '保留现有 tracker 文档；Issue Flow 尚未支持这个后端，未修改仓库文件。',
+      detail: `检测到 ${backend.declared ?? '不支持的工单后端'}（docs/agents/issue-tracker.md）；DIP 目前支持 GitHub、Gitea 与本地 Markdown。`,
+      remedy: '保留现有 tracker 文档；DIP 尚未支持这个后端，未修改仓库文件。',
     }
   }
   try {
@@ -97,7 +97,7 @@ async function checkSkills(
     return {
       status: 'fail',
       detail: 'DSH skills 服务不可用',
-      remedy: '确认 Issue Flow 插件已启用并重新加载。',
+      remedy: '确认 DIP 插件已启用并重新加载。',
     }
   }
   try {
@@ -113,7 +113,7 @@ async function checkSkills(
     return {
       status: 'fail',
       detail: `缺少：${missing.join('、')}`,
-      remedy: '重新加载 Issue Flow 插件（或重启 DSH）。',
+      remedy: '重新加载 DIP 插件（或重启 DSH）。',
     }
   } catch (error) {
     return { status: 'fail', detail: `读取技能清单失败：${messageOf(error)}`, remedy: null }

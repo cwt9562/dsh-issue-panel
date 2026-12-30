@@ -52,7 +52,7 @@ function snapshot(
   overrides: Partial<WorkflowSnapshot> = {},
 ): WorkflowSnapshot {
   return {
-    workspaceRoot: 'D:\\workspaces\\issue-flow-demo',
+    workspaceRoot: 'D:\\workspaces\\issue-panel-demo',
     backend: 'github',
     repo: 'example/demo',
     viewer: 'alice',
@@ -173,7 +173,7 @@ describe('IssueBoard', () => {
   it('默认未关闭桶，顶部是紧凑工作区 hero，不再有旧的布局与开关', () => {
     renderBoard(snapshot(sampleItems()))
 
-    expect(screen.getByRole('heading', { level: 1, name: 'issue-flow-demo' })).toBeTruthy()
+    expect(screen.getByRole('heading', { level: 1, name: 'issue-panel-demo' })).toBeTruthy()
     expect(screen.getByText('GitHub')).toBeTruthy()
     const updated = screen.getByText(/数据时间/)
     const register = screen.getByRole('button', { name: '登记' })

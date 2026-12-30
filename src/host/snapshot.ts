@@ -55,7 +55,7 @@ export async function loadSnapshot(
   if (backend.kind === 'gitea') return loadGitea(run, workspaceRoot)
   if (backend.kind === 'local') return loadLocal(workspaceRoot)
   throw new Error(
-    `当前仓库的工单后端是“${backend.declared ?? '不支持的 tracker'}”，Issue Flow 目前支持 GitHub、Gitea 与本地 Markdown。现有 docs/agents/issue-tracker.md 保持未修改。`,
+    `当前仓库的工单后端是“${backend.declared ?? '不支持的 tracker'}”，DIP 目前支持 GitHub、Gitea 与本地 Markdown。现有 docs/agents/issue-tracker.md 保持未修改。`,
   )
 }
 

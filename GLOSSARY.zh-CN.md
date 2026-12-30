@@ -1,11 +1,11 @@
 # 术语表
 
-本表收录 Issue Flow 的术语以及承载它们的代码。流程本身见
+本表收录 DIP 的术语以及承载它们的代码。流程本身见
 [`docs/agents/workflow.md`](docs/agents/workflow.md)。
 
 | 术语                             | 含义                                                                                                                                                                                      |
 | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Issue Flow**                   | DSH 插件 `@cwt9562/dsh-issue-flow`，提供流程面板与运行时 `flow-*` 技能。                                                                                                                  |
+| **DIP / Issue面板**              | DSH 插件 `@cwt9562/dsh-issue-panel`，提供流程面板与运行时 `flow-*` 技能。                                                                                                                 |
 | **流程技能 / flow skill**        | 插件在运行时注册的、用户可调用的技能，名字以 `flow-` 开头；完整列表见 README。                                                                                                            |
 | **阶段 / stage**                 | `Stage` 中派生出来的生命周期状态（`needs-triage`、`needs-info`、`ready`、`in-progress`、`awaiting-acceptance`、`closing`、`umbrella`、`closed`、`abandoned`）。它是视图，不是保存的标签。 |
 | **主推技能 / primary skill**     | 当前阶段下快捷按钮正面显示的技能；没有合适技能时显示 **Chat**。                                                                                                                           |

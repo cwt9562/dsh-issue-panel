@@ -4,7 +4,7 @@ import * as React from 'react'
 import type { ActionRequest, WorkflowSnapshot } from '../protocol/workflow.ts'
 import type { PanelClient } from './rpc.ts'
 
-export interface IssueFlowState {
+export interface IssuePanelState {
   readonly snapshot: WorkflowSnapshot | null
   readonly loading: boolean
   readonly error: string | null
@@ -12,10 +12,10 @@ export interface IssueFlowState {
   readonly runAction: (request: ActionRequest) => Promise<boolean>
 }
 
-export function useIssueFlow(
+export function useIssuePanel(
   client: PanelClient,
   workspaceRoot: string | undefined,
-): IssueFlowState {
+): IssuePanelState {
   const [snapshot, setSnapshot] = React.useState<WorkflowSnapshot | null>(null)
   const [loading, setLoading] = React.useState(workspaceRoot !== undefined)
   const [error, setError] = React.useState<string | null>(null)

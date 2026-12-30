@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Issue Flow",
-    "description": "在 DSH 里按 Issue Flow 推进工单：流程看板、树形视图、快捷技能按钮与流程技能。"
+    "title": "Issue面板",
+    "description": "DSH 的 Issue面板（DIP）：流程看板、树形工单列表、快捷技能按钮与流程技能。"
   }
 }

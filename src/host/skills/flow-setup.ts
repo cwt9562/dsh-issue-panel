@@ -3,15 +3,15 @@ import { defineSkill } from './define.ts'
 
 export const flowSetup = defineSkill(
   FLOW.setup,
-  '在现有 Matt setup 之上增量初始化 Issue Flow：保留 tracker、标签映射与领域文档，只补 workflow 约定。',
-  `你负责 /flow-setup：在仓库现有配置之上增量加入 Issue Flow 约定。它借鉴 Matt 的 /setup-matt-pocock-skills 的“探索 → 逐项确认 → 展示草稿 → 写入”，但必须兼容 Matt 已经写出的 setup；不要用我们的模板覆盖它，也不要调用 Matt 的 setup 代替。
+  '在现有 Matt setup 之上增量初始化 DIP：保留 tracker、标签映射与领域文档，只补 workflow 约定。',
+  `你负责 /flow-setup：在仓库现有配置之上增量加入 DIP 约定。它借鉴 Matt 的 /setup-matt-pocock-skills 的“探索 → 逐项确认 → 展示草稿 → 写入”，但必须兼容 Matt 已经写出的 setup；不要用我们的模板覆盖它，也不要调用 Matt 的 setup 代替。
 
 ## 兼容原则（优先于下面的模板）
 
-- 先读现有的 docs/agents/issue-tracker.md、triage-labels.md、domain.md、workflow.md（如有），以及 CLAUDE.md / AGENTS.md 里的 “## Agent skills” 块。已有内容是仓库决定，是权威；不要重写、重排、删除，或把自定义内容换成默认模板。只补 Issue Flow 缺少的最小段落。
+- 先读现有的 docs/agents/issue-tracker.md、triage-labels.md、domain.md、workflow.md（如有），以及 CLAUDE.md / AGENTS.md 里的 “## Agent skills” 块。已有内容是仓库决定，是权威；不要重写、重排、删除，或把自定义内容换成默认模板。只补 DIP 缺少的最小段落。
 - Matt 的 “PRs as a request surface” 等选项、已有命令和例子保持原样。
-- 已有 triage-labels.md 的 “Label in our tracker” 列是实际标签名。不要把它改回默认名；不要根据默认名创建重复标签。如果已有自定义映射而 Issue Flow 目前还不能识别这些标签名，报告这个限制，不要重命名标签。
-- 已有 issue-tracker.md 的后端声明是权威。GitHub、Gitea 或本地 Markdown 可以直接叠加 Issue Flow。GitLab 或其他 tracker 尚未适配：遇到它们时保留所有现有文档与 Agent skills 块，不写 workflow.md，清楚报告 “Issue Flow 目前支持 GitHub、Gitea 与本地 Markdown；当前后端是 <名称>，尚未支持”，然后停下。只有用户明确选择切换后端后，才展示并确认重写。
+- 已有 triage-labels.md 的 “Label in our tracker” 列是实际标签名。不要把它改回默认名；不要根据默认名创建重复标签。如果已有自定义映射而 DIP 目前还不能识别这些标签名，报告这个限制，不要重命名标签。
+- 已有 issue-tracker.md 的后端声明是权威。GitHub、Gitea 或本地 Markdown 可以直接叠加 DIP。GitLab 或其他 tracker 尚未适配：遇到它们时保留所有现有文档与 Agent skills 块，不写 workflow.md，清楚报告 “DIP 目前支持 GitHub、Gitea 与本地 Markdown；当前后端是 <名称>，尚未支持”，然后停下。只有用户明确选择切换后端后，才展示并确认重写。
 - 仓库已有 Matt setup 但缺 workflow.md，是正常的增量场景：只补缺的，不重建已有文件。
 - 写文件或块之前展示将新增/修改的确切内容，并得到确认。不要删除文件，不要改已有 skill。
 
@@ -37,7 +37,7 @@ export const flowSetup = defineSkill(
 
 ### docs/agents/workflow.md
 
-缺失时新建；已有则保留原内容，只补缺失的 Issue Flow 约定。应覆盖：
+缺失时新建；已有则保留原内容，只补缺失的 DIP 约定。应覆盖：
 
 - 阶段：登记 → [分析] → 定票 → [拆票] → [指派] → 实现 → [验收] → 结票；方括号可选。
 - 技能入口：flow-to-issue、flow-triage-grill、flow-to-spec、flow-to-tickets、flow-assign、flow-impl、flow-verify、flow-close、flow-setup、flow-guide、flow-anything。
@@ -48,7 +48,7 @@ export const flowSetup = defineSkill(
 
 ### docs/agents/issue-tracker.md
 
-已有就保留原文，不要换成 GitHub、Gitea 或 Local Markdown 模板。若缺少 Issue Flow 的信号说明，可追加一小节 “Issue Flow signals”，指向 workflow.md，说明 assignee、PR、review、merge、close 的真实信号与受控写操作；不要重复或改写已有约定。
+已有就保留原文，不要换成 GitHub、Gitea 或 Local Markdown 模板。若缺少 DIP 的信号说明，可追加一小节 “DIP signals”，指向 workflow.md，说明 assignee、PR、review、merge、close 的真实信号与受控写操作；不要重复或改写已有约定。
 
 缺失时按选定后端写。GitHub 版以 “# Issue tracker: GitHub” 开头，约定用 gh CLI；Gitea 版以 “# Issue tracker: Gitea” 开头，用 tea 或 REST 读写 issue，PR 正文用 Closes #N 关联，子票正文首行写 Part of #N，阻塞走原生 dependencies；Local Markdown 版以 “# Issue tracker: Local Markdown” 开头，票在 .scratch/<feature>/issues/NN-slug.md，用 Status、Parent、Blocked by，没有 assignee、PR 和 merge，关闭是把 Status 改为 resolved。标题必须与 Matt 模板一致，插件靠它识别后端。
 
@@ -66,7 +66,7 @@ export const flowSetup = defineSkill(
 
 已有 “## Agent skills” 时：保留 Issue tracker、Triage labels、Domain docs 等所有子块的原内容，只有缺 “### Workflow” 才追加它。没有该块时：添加 “## Agent skills”，包含已有摘要的 Issue tracker、Triage labels、Domain docs 子块与 “### Workflow”。
 
-“### Workflow” 只写一句：Issue Flow 的流程与交付/验收约定，见 docs/agents/workflow.md。
+“### Workflow” 只写一句：DIP 的流程与交付/验收约定，见 docs/agents/workflow.md。
 
 ## 完成后
 

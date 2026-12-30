@@ -1,5 +1,5 @@
 /**
- * Issue Flow 的 Host 入口。Cordis 以具名 name / inject / apply 加载本模块。
+ * DIP 的 Host 入口。Cordis 以具名 name / inject / apply 加载本模块。
  * 组装：注册 flow-* 运行时技能、挂 RPC（快照、环境检查、直接写操作）。
  */
 import { PLUGIN_NAME, RPC_PATH } from '../protocol/workflow.ts'
@@ -16,7 +16,7 @@ export function apply(rawCtx: unknown): void {
   const logger = ctx.logger(PLUGIN_NAME)
   const subprocess = readSubprocess(ctx.get('subprocess'))
   if (subprocess === undefined) {
-    logger.error('%s', 'subprocess 服务不可用，Issue Flow 未挂载。')
+    logger.error('%s', 'subprocess 服务不可用，DIP 未挂载。')
     return
   }
   const run = createCommandRunner(subprocess)
@@ -33,7 +33,7 @@ export function apply(rawCtx: unknown): void {
   ctx.inject(['connection'], (scope) => {
     const connection = readConnection(scope.get('connection'))
     if (connection === undefined) {
-      logger.warn('%s', 'connection 服务不可用，Issue Flow RPC 未注册。')
+      logger.warn('%s', 'connection 服务不可用，DIP RPC 未注册。')
       return
     }
     let dispose: () => Promise<void>
@@ -47,7 +47,7 @@ export function apply(rawCtx: unknown): void {
     } catch (error) {
       logger.error(
         '%s %s',
-        'Issue Flow RPC 注册失败：',
+        'DIP RPC 注册失败：',
         error instanceof Error ? error.message : String(error),
       )
       return
@@ -58,6 +58,6 @@ export function apply(rawCtx: unknown): void {
       },
       `${PLUGIN_NAME}: ${RPC_PATH}`,
     )
-    logger.info('%s %s', 'Issue Flow RPC 已注册：', RPC_PATH)
+    logger.info('%s %s', 'DIP RPC 已注册：', RPC_PATH)
   })
 }

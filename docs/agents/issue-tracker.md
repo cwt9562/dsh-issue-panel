@@ -2,9 +2,8 @@
 
 Issues and specs for this repo live as markdown files in `.scratch/`.
 
-This workspace currently uses the local backend so Issue Flow can show the sample
-tickets in `.scratch/issue-flow-demo/issues/`. The GitHub tracker document that was
-here before is preserved in [issue-tracker.github.md](issue-tracker.github.md).
+This workspace currently uses the local backend so DIP can show the sample
+tickets in `.scratch/issue-panel-demo/issues/`.
 
 ## Conventions
 
@@ -36,9 +35,9 @@ Used by `/wayfinder`. The **map** is a file with one **child** file per ticket.
 - **Claim**: set `Status: claimed` and save before any work.
 - **Resolve**: append the answer under an `## Answer` heading, set `Status: resolved`, then append a context pointer (gist + link) to the map's Decisions-so-far in `map.md`.
 
-## Issue Flow signals
+## DIP signals
 
-Issue Flow adds no workflow-stage labels and does not keep private workflow state.
+DIP adds no workflow-stage labels and does not keep private workflow state.
 See [workflow.md](workflow.md) for the stage table and [local-issues.md](../local-issues.md)
 for the exact file format.
 

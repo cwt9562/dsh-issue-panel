@@ -35,7 +35,7 @@ tags on `main`, never release branches. See the release process in `CONTRIBUTING
 
 ### Issue tracker
 
-Issues and specs live in local Markdown under `.scratch/<feature>/issues/` (the current sample set is `.scratch/issue-flow-demo/`). See `docs/agents/issue-tracker.md`. The previous GitHub tracker setup is preserved in `docs/agents/issue-tracker.github.md`.
+Issues and specs live in local Markdown under `.scratch/<feature>/issues/` (the current sample set is `.scratch/issue-panel-demo/`). See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 
@@ -47,4 +47,4 @@ single-context: the root `GLOSSARY.md` (created as needed) plus `docs/adr/`. See
 
 ### Workflow
 
-Issue Flow stages, gates, derived states, PR acceptance and local records are described in `docs/agents/workflow.md`. The panel derives stages from existing Matt labels plus assignee, PR, review, merge and close signals; do not add workflow-stage labels.
+DIP stages, gates, derived states, PR acceptance and local records are described in `docs/agents/workflow.md`. The panel derives stages from existing Matt labels plus assignee, PR, review, merge and close signals; do not add workflow-stage labels.

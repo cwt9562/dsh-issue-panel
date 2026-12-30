@@ -15,7 +15,7 @@ afterEach(async () => {
 })
 
 async function workspace(): Promise<string> {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-issue-flow-local-'))
+  const root = await mkdtemp(join(tmpdir(), 'dsh-issue-panel-local-'))
   tempDirs.push(root)
   await mkdir(join(root, '.scratch', 'demo', 'issues'), { recursive: true })
   return root

@@ -14,7 +14,7 @@ web（DSH Desktop / Web 的右侧栏）
 
 ## Product Purpose
 
-Issue Flow 把工单生命周期带进 DSH 侧栏。成功意味着：
+Issue面板（DIP）把工单生命周期带进 DSH 侧栏。成功意味着：
 
 - 一眼看清当前工作区的票处于哪个阶段、哪些被阻塞、哪些在等我处理；
 - 每张票都知道下一步该用哪个 skill，并能用一次点击开好一个只预填、不自动发送的新会话；
@@ -24,7 +24,7 @@ Issue Flow 把工单生命周期带进 DSH 侧栏。成功意味着：
 
 ## Positioning
 
-`@cwt9562/dsh-issue-flow` 不是又一个工单列表，而是 Matt Pocock 技能体系的流程壳。它沿用 Matt 的
+`@cwt9562/dsh-issue-panel` 不是又一个工单列表，而是 Matt Pocock 技能体系的流程壳。它沿用 Matt 的
 `needs-triage` / `needs-info` / `ready-for-agent` / `ready-for-human` / `wontfix` 与 `bug` /
 `enhancement`，不新增流程阶段标签；阶段由 assignee、PR、评审和关闭信号推导。工单系统（GitHub
 Issues、Gitea 与本地 Markdown）仍是唯一事实来源。GitLab 尚未支持。

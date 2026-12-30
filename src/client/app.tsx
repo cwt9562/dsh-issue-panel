@@ -21,7 +21,7 @@ import {
   TOP_TAB_DISABLED_STYLE,
   TOP_TAB_STYLE,
 } from './styles.ts'
-import { useIssueFlow } from './use-issue-flow.ts'
+import { useIssuePanel } from './use-issue-panel.ts'
 
 type TopTab = 'issue' | 'pr' | 'wiki' | 'env'
 
@@ -52,7 +52,7 @@ export function App(props: AppProps): React.ReactElement {
     starterStore.get,
     starterStore.get,
   )
-  const { snapshot, loading, error, refresh, runAction } = useIssueFlow(client, workspaceRoot)
+  const { snapshot, loading, error, refresh, runAction } = useIssuePanel(client, workspaceRoot)
 
   React.useEffect(() => {
     setSelectedKey(null)

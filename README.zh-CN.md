@@ -1,14 +1,14 @@
-# Issue Flow
+# DSH Issue Panel（Issue面板，DIP）
 
-Issue Flow 是 DeepSeek Harness（DSH）的右侧栏插件：不离开当前会话，就能把工单按一条清晰的流程推进。
-工单系统仍是唯一事实来源——Matt Pocock 的分诊标签、assignee、Pull Request、review 和关闭信号决定
-工单走到哪一步。Issue Flow **不新增流程阶段标签**。
+Issue面板（DIP）是 DeepSeek Harness（DSH）的右侧栏插件：不离开当前会话，就能把工单按一条清晰的
+流程推进。工单系统仍是唯一事实来源——Matt Pocock 的分诊标签、assignee、Pull Request、review 和
+关闭信号决定工单走到哪一步。DIP **不新增流程阶段标签**。
 
 [English](README.md)
 
 ## 做什么
 
-在右侧栏点击 `+`，选择 **Issue Flow**。面板顶部有 **Issue / PR / Wiki / 环境检查** 四个页签；
+在右侧栏点击 `+`，选择 **Issue面板**。面板顶部有 **Issue / PR / Wiki / 环境检查** 四个页签；
 PR 和 Wiki 目前是置灰的占位入口。
 
 Issue 页签是一张流程看板：
@@ -54,7 +54,7 @@ Issue 页签是一张流程看板：
 | `flow-impl`         | 实现   | TDD、端到端实测证据、commit，并交付 PR 或本地 Handoff  |
 | `flow-verify`       | 验收   | 对固定版本按验收标准复核，通过或打回                   |
 | `flow-close`        | 结票   | 合入已验收版本并关票                                   |
-| `flow-setup`        | 初始化 | 在已有 Matt setup 上增量补充 Issue Flow 文档           |
+| `flow-setup`        | 初始化 | 在已有 Matt setup 上增量补充 DIP 文档                  |
 | `flow-guide`        | 导航   | 只读回答“下一步是什么、该用哪个技能”                   |
 | `flow-anything`     | —      | 聊天里的总入口调度器：一次推进一个阶段，到人工关卡就停 |
 
@@ -64,7 +64,7 @@ Issue 页签是一张流程看板：
 
 Matt 原有技能继续按需用作辅助：`grilling`、`diagnosing-bugs`、`research`、`prototype`、
 `wayfinder`、`tdd`、`code-review`、`pr`、`handoff`、`wait-what`、`retro`。没有覆盖 Matt 的
-`ask-matt`，Issue Flow 自己的导航技能是 `flow-guide`。端到端验证是共用检查表，不单列技能。
+`ask-matt`，DIP 自己的导航技能是 `flow-guide`。端到端验证是共用检查表，不单列技能。
 
 仓库内的完整约定见 [`docs/agents/workflow.md`](docs/agents/workflow.md)。`/flow-setup` 会写入或更新
 `docs/agents/` 下的文档、`AGENTS.md` 指针，以及 GitHub 或 Gitea 模式下缺少的默认标签；它先探索、
@@ -72,7 +72,7 @@ Matt 原有技能继续按需用作辅助：`grilling`、`diagnosing-bugs`、`re
 
 `/flow-setup` 兼容已有的 Matt setup：它把现有的
 `docs/agents/{issue-tracker,triage-labels,domain}.md`、`CLAUDE.md`/`AGENTS.md` 中的
-`## Agent skills` 块以及自定义选项当作权威。它只补缺失的 Issue Flow workflow 文档和
+`## Agent skills` 块以及自定义选项当作权威。它只补缺失的 DIP workflow 文档和
 `### Workflow` 指针，不替换 Matt 的文件、不重写模板、不重置自定义标签映射。**它不会在打开文件夹时
 自动运行**，需要在那个仓库的会话里手动调用。已有 Matt setup 时，打开 GitHub、Gitea 或本地 Markdown
 仓库面板就能读票；`/flow-setup` 只是补上流程文档。
@@ -100,7 +100,8 @@ Matt 原有技能继续按需用作辅助：`grilling`、`diagnosing-bugs`、`re
 ## 安装与试用
 
 需要提供 `slots`、`sidebarRightTabs`、`uiWorkspace`、`connection`、`subprocess` 和 `skills` 服务的
-DSH；开发需要 Node 24 与 pnpm 11。包名是 `@cwt9562/dsh-issue-flow`，显示名是 **Issue Flow**。
+DSH；开发需要 Node 24 与 pnpm 11。包名是 `@cwt9562/dsh-issue-panel`，显示名是 **Issue面板**，
+简称 **DIP**。
 
 当前 checkout 已通过本地链接装进 desktop profile。其他 profile 可以这样安装：
 
@@ -111,13 +112,13 @@ dsh plugin --profile <profile> add link:<checkout 的绝对路径>
 也可以在 DSH 的插件页把本文件夹作为本地插件安装。包发布到 npm 后可按包名安装：
 
 ```bash
-dsh plugin --profile <profile> add @cwt9562/dsh-issue-flow
+dsh plugin --profile <profile> add @cwt9562/dsh-issue-panel
 ```
 
-然后在右侧栏的 `+` 菜单里选择 **Issue Flow**。旧 MattWorkflow 插件保存的页签会保留，升级后直接显示
-Issue Flow 面板。在仓库会话里运行一次 `/flow-setup` 补充或刷新流程文档。已有 Matt setup 且 tracker
-是 GitHub、Gitea 或本地 Markdown 时，运行 setup 前面板已经可以读票，setup 只补 Issue Flow 那一层；
-本仓库两件事都已经完成。
+然后在右侧栏的 `+` 菜单里选择 **Issue面板**。从改名前的版本升级后，重新打开一次页签即可。
+在仓库会话里运行一次 `/flow-setup` 补充或刷新流程文档。已有 Matt setup 且 tracker 是 GitHub、
+Gitea 或本地 Markdown 时，运行 setup 前面板已经可以读票，setup 只补 DIP 那一层；本仓库两件事
+都已经完成。
 
 ## 开发
 

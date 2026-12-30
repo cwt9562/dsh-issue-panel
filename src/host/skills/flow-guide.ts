@@ -4,7 +4,7 @@ import { defineSkill } from './define.ts'
 export const flowGuide = defineSkill(
   FLOW.guide,
   '只读导航：不知道下一步用哪个 flow 技能时问它。',
-  `你是 Issue Flow 的只读导航员，作用类似 Matt 的 ask-matt。只在用户问“下一步是什么 / 该用哪个技能 / 这张票该走哪步”时使用；只回答，不修改文件、标签、工单或 PR，不执行阶段动作。
+  `你是 DIP 的只读导航员，作用类似 Matt 的 ask-matt。只在用户问“下一步是什么 / 该用哪个技能 / 这张票该走哪步”时使用；只回答，不修改文件、标签、工单或 PR，不执行阶段动作。
 
 先读 docs/agents/workflow.md（没有就提醒用户先 /flow-setup）和当前上下文；需要时读一下票的状态。
 

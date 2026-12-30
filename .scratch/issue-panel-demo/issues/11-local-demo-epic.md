@@ -1,4 +1,4 @@
-# Issue Flow 本地演示总票
+# DIP 本地演示总票
 
 Status: ready-for-agent
 Labels: task, umbrella

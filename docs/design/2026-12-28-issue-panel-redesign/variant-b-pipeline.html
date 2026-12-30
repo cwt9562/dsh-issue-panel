@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Issue Flow 重设计原型 B · 流水线驾驶舱</title>
+    <title>DIP 重设计原型 B · 流水线驾驶舱</title>
     <style>
       * {
         box-sizing: border-box;
@@ -1197,9 +1197,9 @@
         <div class="brand">
           <span class="brand-mark"
             ><svg class="icon"><use href="#i-issue"></use></svg></span
-          >Issue Flow
+          >DIP
         </div>
-        <nav class="tabs" role="tablist" aria-label="Issue Flow views">
+        <nav class="tabs" role="tablist" aria-label="DIP views">
           <button class="tab active" data-tab="issue" role="tab">
             <svg class="icon"><use href="#i-issue"></use></svg>Issue
           </button>
@@ -1286,7 +1286,7 @@
         },
         {
           id: '04',
-          title: '补充本地 Issue Flow 上手指南',
+          title: '补充本地 DIP 上手指南',
           stage: 'ready',
           labels: [],
           milestone: null,
@@ -1374,7 +1374,7 @@
         },
         {
           id: '11',
-          title: 'Issue Flow 本地演示总票',
+          title: 'DIP 本地演示总票',
           stage: 'umbrella',
           labels: ['task', 'umbrella'],
           milestone: 'v2.0',
@@ -1563,7 +1563,7 @@
       }
       function renderDetail() {
         const item = issues.find((entry) => entry.id === state.detailId) || issues[5]
-        return `<div class="detail-topline"><button class="btn btn-sm" id="back-button">${icon('arrow-left')}返回列表</button><span>本地票 · .scratch/issue-flow-demo/issues/${item.id}</span></div><section class="detail-head"><span class="detail-ref">#${item.id}</span><h1 class="detail-title">${esc(item.title)}</h1><div class="detail-meta">${stageBadge(item.stage)}${tags(item)}${item.blocked ? `<span class="pill-warn">阻塞 ${item.blocked}</span>` : ''}${item.rejected ? `<span class="pill-danger">被打回</span>` : ''}</div></section><div class="next-step"><span class="next-icon">${icon('sparkle')}</span><div><div class="next-title">下一步：${esc(item.primary)}</div><div class="empty-line">下一步会自动接上当前流程阶段</div></div></div><div class="section"><div class="section-head">${icon('search-list')}为什么是这个阶段</div><ul class="reason-list">${item.reasons.map((reason) => `<li>${esc(reason)}</li>`).join('')}</ul></div>${item.stage === 'awaiting-acceptance' ? `<div class="section"><div class="section-head">操作</div><div style="display:flex;gap:7px;flex-wrap:wrap"><button class="btn btn-primary">验收通过</button><button class="btn">打回</button></div></div>` : ''}<div class="section"><div class="section-head">${icon('wiki')}正文</div><div class="body-copy">${item.bodyHtml}</div></div>${item.records ? `<div class="section"><div class="section-head">${icon('layers')}本地记录</div>${item.records.map((record) => `<div class="timeline"><div class="timeline-item"><span class="timeline-marker">${icon('check')}</span><div class="timeline-card"><div class="timeline-head"><strong>交付</strong><span>2026-12-28 10:00</span><span>${esc(record.by || '')}</span></div><div class="timeline-note">${esc(record.note || '')}</div></div></div></div>`).join('')}</div>` : ''}`
+        return `<div class="detail-topline"><button class="btn btn-sm" id="back-button">${icon('arrow-left')}返回列表</button><span>本地票 · .scratch/issue-panel-demo/issues/${item.id}</span></div><section class="detail-head"><span class="detail-ref">#${item.id}</span><h1 class="detail-title">${esc(item.title)}</h1><div class="detail-meta">${stageBadge(item.stage)}${tags(item)}${item.blocked ? `<span class="pill-warn">阻塞 ${item.blocked}</span>` : ''}${item.rejected ? `<span class="pill-danger">被打回</span>` : ''}</div></section><div class="next-step"><span class="next-icon">${icon('sparkle')}</span><div><div class="next-title">下一步：${esc(item.primary)}</div><div class="empty-line">下一步会自动接上当前流程阶段</div></div></div><div class="section"><div class="section-head">${icon('search-list')}为什么是这个阶段</div><ul class="reason-list">${item.reasons.map((reason) => `<li>${esc(reason)}</li>`).join('')}</ul></div>${item.stage === 'awaiting-acceptance' ? `<div class="section"><div class="section-head">操作</div><div style="display:flex;gap:7px;flex-wrap:wrap"><button class="btn btn-primary">验收通过</button><button class="btn">打回</button></div></div>` : ''}<div class="section"><div class="section-head">${icon('wiki')}正文</div><div class="body-copy">${item.bodyHtml}</div></div>${item.records ? `<div class="section"><div class="section-head">${icon('layers')}本地记录</div>${item.records.map((record) => `<div class="timeline"><div class="timeline-item"><span class="timeline-marker">${icon('check')}</span><div class="timeline-card"><div class="timeline-head"><strong>交付</strong><span>2026-12-28 10:00</span><span>${esc(record.by || '')}</span></div><div class="timeline-note">${esc(record.note || '')}</div></div></div></div>`).join('')}</div>` : ''}`
       }
       function renderEnv() {
         const checks = [
