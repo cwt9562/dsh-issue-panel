@@ -22,6 +22,7 @@ export type IconName =
   | 'target'
   | 'sliders'
   | 'compass'
+  | 'help'
   | 'layers'
   | 'bug'
   | 'eye'
@@ -140,6 +141,13 @@ const ICONS: Readonly<Record<IconName, React.ReactNode>> = {
     <>
       <circle cx="12" cy="12" r="8.5" />
       <path d="m15.5 8.5-2.1 4.9-4.9 2.1 2.1-4.9 4.9-2.1Z" />
+    </>
+  ),
+  help: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M9.2 9.3a2.8 2.8 0 1 1 4.3 2.3c-.9.6-1.5 1.1-1.5 2.1" />
+      <circle cx="12" cy="16.8" r="0.9" fill="currentColor" stroke="none" />
     </>
   ),
   layers: (

@@ -32,7 +32,7 @@ Issues、Gitea 与本地 Markdown）仍是唯一事实来源。GitLab 尚未支�
 ## Operating Context
 
 - 运行在 DSH 右侧栏，页签由宿主的 `sidebarRightTabs` + `slots` 扩展点注册；
-- 顶层页签：Issue / PR / Wiki / 教程 / 环境检查；PR、Wiki 与教程仍是置灰占位；
+- 顶层页签：Issue / PR / Wiki / 帮助 / 环境检查；PR、Wiki 与帮助仍是置灰占位；
 - Issue 面板只做单列树形看板：紧凑工作区信息条、搜索（标题 / 编号）、指派人 / 里程碑单选筛选、
   连成一个按钮组、带数量的五个状态筛选（全部 / 未关闭 / 待收尾 / 已阻塞 / 已关闭，未关闭为默认）、
   清除、带文字的刷新按钮与右侧的登记按钮；
@@ -64,7 +64,7 @@ Issues、Gitea 与本地 Markdown）仍是唯一事实来源。GitLab 尚未支�
 - 验收绑定当前 PR head；后推 commit 使旧批准失效；
 - 环境检查只查工单后端、`/flow-setup` 文档、`flow-*` 技能；
 - 没有持久缓存、没有自动后台刷新、没有时间线或图片证据画廊、没有洞察视图；
-- 界面只做中文；PR/Wiki/教程 不可用；GitLab 尚未支持；Gitea 当前读取每个开放 issue 的依赖与关联 PR 的详情/评审。
+- 界面只做中文；PR/Wiki/帮助 不可用；GitLab 尚未支持；Gitea 当前读取每个开放 issue 的依赖与关联 PR 的详情/评审。
 
 ## Brand Commitments
 

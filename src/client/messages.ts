@@ -8,7 +8,7 @@ export const M = {
     issue: 'Issue',
     pr: 'PR',
     wiki: 'Wiki',
-    tutorial: '教程',
+    help: '帮助',
     env: '环境检查',
   },
   common: {
@@ -22,7 +22,7 @@ export const M = {
     noWorkspace: '当前会话还没有工作区路径，暂时读不到工单。',
     prSoon: 'PR 页以后再做',
     wikiSoon: 'Wiki 页以后再做',
-    tutorialSoon: '教程页以后再做',
+    helpSoon: '帮助页以后再做',
     updatedAt: (time: string): string => `数据时间 ${time}`,
     backends: {
       github: 'GitHub',

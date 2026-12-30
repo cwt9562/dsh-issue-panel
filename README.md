@@ -11,7 +11,7 @@ DIP **does not create workflow-stage labels**.
 ## What it does
 
 Open **Issue面板** from the `+` menu in the right sidebar. The panel top tabs are
-**Issue / PR / Wiki / 教程 / 环境检查**; PR, Wiki and 教程 are disabled placeholders for now.
+**Issue / PR / Wiki / 帮助 / 环境检查**; PR, Wiki and 帮助 are disabled placeholders for now.
 
 The Issue tab is a workflow board:
 
@@ -188,7 +188,7 @@ See [`CONTRIBUTING.md`](CONTRIBUTING.md) for standards and release notes, and
 ## Current limits
 
 - UI copy is Chinese only (the catalogs under `locale/` are package metadata for the host).
-- PR, Wiki and 教程 tabs are disabled placeholders.
+- PR, Wiki and 帮助 tabs are disabled placeholders.
 - GitLab is not supported yet.
 - Custom label names from a modified Matt `triage-labels.md` mapping are not read by the
   adapter yet (the default five labels work). Existing mappings are never overwritten.

@@ -146,7 +146,7 @@ acceptance. Accepted is `通过`/`accepted`; rejected is `打回`/`rejected`.
 
 ## Panel and actions
 
-The panel's top tabs are Issue, PR, Wiki, 教程 and 环境检查. PR, Wiki and 教程
+The panel's top tabs are Issue, PR, Wiki, 帮助 and 环境检查. PR, Wiki and 帮助
 are intentionally disabled placeholders in this version. The Issue tab is only the
 workflow board: a single tree-shaped list with a compact workspace header,
 search by title or number, single-select assignee and milestone filters, and

@@ -1,4 +1,4 @@
-/** 面板顶层：Issue / PR / Wiki / 教程 / 环境检查五个页签，Issue 内是看板与工单详情。 */
+/** 面板顶层：Issue / PR / Wiki / 帮助 / 环境检查五个页签，Issue 内是看板与工单详情。 */
 import * as React from 'react'
 
 import type { ActionRequest, WorkflowSnapshot } from '../protocol/workflow.ts'
@@ -23,7 +23,7 @@ import {
 } from './styles.ts'
 import { useIssuePanel } from './use-issue-panel.ts'
 
-type TopTab = 'issue' | 'pr' | 'wiki' | 'tutorial' | 'env'
+type TopTab = 'issue' | 'pr' | 'wiki' | 'help' | 'env'
 
 const TOP_TABS: readonly {
   readonly id: TopTab
@@ -36,11 +36,11 @@ const TOP_TABS: readonly {
   { id: 'pr', label: M.tabs.pr, icon: 'pr', disabled: true, hint: M.common.prSoon },
   { id: 'wiki', label: M.tabs.wiki, icon: 'wiki', disabled: true, hint: M.common.wikiSoon },
   {
-    id: 'tutorial',
-    label: M.tabs.tutorial,
-    icon: 'compass',
+    id: 'help',
+    label: M.tabs.help,
+    icon: 'help',
     disabled: true,
-    hint: M.common.tutorialSoon,
+    hint: M.common.helpSoon,
   },
   { id: 'env', label: M.tabs.env, icon: 'shield', disabled: false, hint: null },
 ]
