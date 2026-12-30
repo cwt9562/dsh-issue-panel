@@ -9,7 +9,7 @@ import {
   type IssueView,
   type WorkflowSnapshot,
 } from '../protocol/workflow.ts'
-import type { RunStageAction } from './action-runner.ts'
+import type { PrepareAction, RunStageAction } from './action-runner.ts'
 import { IssueDetailRecords } from './issue-detail-records.tsx'
 import { M } from './messages.ts'
 import { PrCard } from './pr-card.tsx'
@@ -38,10 +38,11 @@ export interface IssueDetailProps {
   readonly onStartSession: (prompt: string) => void
   readonly onBack: () => void
   readonly onAction: (request: ActionRequest) => Promise<boolean>
+  readonly prepareAction: PrepareAction
 }
 
 export function IssueDetail(props: IssueDetailProps): React.ReactElement {
-  const { item, snapshot, canStartSession, onStartSession, onBack, onAction } = props
+  const { item, snapshot, canStartSession, onStartSession, onBack, onAction, prepareAction } = props
   const byKey = new Map(snapshot.items.map((entry) => [entry.key, entry]))
   const run = React.useCallback<RunStageAction>(
     async (action, extra) =>
@@ -66,8 +67,8 @@ export function IssueDetail(props: IssueDetailProps): React.ReactElement {
       <DetailReasons item={item} />
       <DetailBody item={item} />
       <DetailRelations item={item} labelOf={(key) => describeKey(byKey, key)} />
-      <StageActions item={item} run={run} />
-      <DetailPrs item={item} run={run} />
+      <StageActions item={item} run={run} prepareAction={prepareAction} />
+      <DetailPrs item={item} run={run} prepareAction={prepareAction} />
       <IssueDetailRecords item={item} />
     </div>
   )
@@ -191,15 +192,18 @@ function DetailRelations(props: {
 function DetailPrs(props: {
   readonly item: IssueView
   readonly run: RunStageAction
+  readonly prepareAction: PrepareAction
 }): React.ReactElement {
-  const { item, run } = props
+  const { item, run, prepareAction } = props
   return (
     <div style={SECTION_STYLE}>
       <div style={SECTION_TITLE_STYLE}>{M.detail.prs}</div>
       {item.prs.length === 0 ? (
         <div style={SUBTLE_STYLE}>{M.detail.noPrs}</div>
       ) : (
-        item.prs.map((pr) => <PrCard key={pr.number} item={item} pr={pr} run={run} />)
+        item.prs.map((pr) => (
+          <PrCard key={pr.number} item={item} pr={pr} run={run} prepareAction={prepareAction} />
+        ))
       )}
     </div>
   )

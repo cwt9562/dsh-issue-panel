@@ -161,6 +161,8 @@ export const M = {
       `确认合入 PR #${String(pr)}（已验收的 ${sha.slice(0, 7)}）？`,
     confirmClose: (ref: string): string => `确认关闭 ${ref}？`,
     working: '正在写入…',
+    preparing: '正在获取最新状态…',
+    freshUnavailable: '无法读取最新状态，未打开确认框',
     done: '操作已提交',
     loginRequired: '请输入登录名',
     reasonRequired: '请输入打回原因',

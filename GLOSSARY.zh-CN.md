@@ -11,7 +11,10 @@
 | **主推技能 / primary skill**     | 当前阶段下快捷按钮正面显示的技能；没有合适技能时显示 **Chat**。                                                                                                                           |
 | **技能菜单 / skill menu**        | 快捷按钮箭头打开的下拉。**Chat** 永远第一，其余是与阶段匹配的技能；被阻塞的开工技能置灰。                                                                                                 |
 | **Chat**                         | 不带 skill 手势开新会话，预填一句简短话题。它不修改工单。                                                                                                                                 |
-| **快照 / snapshot**              | 读取当前工作区工单系统一次的结果：`WorkflowSnapshot` 包含 `IssueView[]`、后端身份、读者、读取时间与警告；不做持久化。                                                                     |
+| **快照 / snapshot**              | 读取当前工作区工单系统一次的结果：`WorkflowSnapshot` 包含 `IssueView[]`、后端身份、读者、读取时间、警告以及本次响应是否来自缓存（`fromCache`）。它是派生的读取状态，不是流程状态。        |
+| **快照缓存 / snapshot cache**    | 每个工作区保存的最近一次成功快照，最多可用 1 小时（TTL）。缓存命中时无需远程读取；它绝不用于校验或执行写操作。                                                                            |
+| **缓存命中 / cache hit**         | 不进行远程读取、直接用已存快照构造的响应；`fromCache` 为 true。                                                                                                                           |
+| **过期回退 / stale fallback**    | 远程刷新失败时返回上次成功快照并给出警告，`fromCache` 仍为 true。                                                                                                                         |
 | **工单视图 / issue view**        | `IssueView`：归一化工单加上派生的 `StageInfo`、子票进度与 `needsMe`。                                                                                                                     |
 | **树形布局 / tree layout**       | Issue 看板的列表布局：父子票嵌套、可折叠。筛选时保留匹配票的祖先。                                                                                                                        |
 | **总票 / umbrella ticket**       | 拥有子票的父票。子票未全关时显示进度并主推 Chat；全关后进入 `closing`。                                                                                                                   |

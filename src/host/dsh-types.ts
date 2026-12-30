@@ -75,6 +75,22 @@ export interface SkillRegistryLike {
   list(options?: { readonly cwd?: string }): Promise<readonly { readonly name: string }[]>
 }
 
+export interface StorageTableLike {
+  get(key: string): unknown
+  entries(): IterableIterator<[string, unknown]>
+  put(key: string, value: unknown): Promise<void>
+  delete(key: string): Promise<boolean>
+}
+
+export interface StorageDomainHandleLike {
+  table(name: string): StorageTableLike
+  close(): Promise<void>
+}
+
+export interface StorageDomainLike {
+  open(spec: unknown): Promise<StorageDomainHandleLike>
+}
+
 export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
 }
@@ -98,4 +114,9 @@ export function readSkillRegistry(value: unknown): SkillRegistryLike | undefined
   if (!isRecord(value)) return undefined
   if (typeof value.register !== 'function' || typeof value.list !== 'function') return undefined
   return value as unknown as SkillRegistryLike
+}
+
+export function readStorageDomain(value: unknown): StorageDomainLike | undefined {
+  if (!isRecord(value) || typeof value.open !== 'function') return undefined
+  return value as unknown as StorageDomainLike
 }

@@ -129,8 +129,13 @@ Gitea or Local Markdown tickets; run `/flow-setup` only to add the workflow docs
 GitLab is not supported yet. If a repository's `docs/agents/issue-tracker.md` declares
 GitLab or another unsupported tracker, the panel and environment check say so explicitly
 instead of showing an empty local board; the existing tracker docs are left untouched.
-Each open or manual **刷新** reads the current state; there is no persisted snapshot
-database or background auto-refresh yet.
+Each workspace keeps its latest successful snapshot for up to 1 hour in DSH user-level
+storage (falling back to memory when that service is unavailable), so reopening the
+panel within the TTL does not read remotely. The **刷新** button always reads current
+state, every write first forces a fresh read, and opening a write confirmation dialog
+uses a forced fresh snapshot. If an expired or forced refresh fails, the last successful
+snapshot is shown with a warning. Local Markdown is never cached, and there is still no
+background auto-refresh.
 
 A parent ticket with children is an **总票**: it shows progress and stays on 聊聊 while any
 child is open; once all children close it becomes **待结票** with `/flow-close` as primary.
@@ -192,7 +197,7 @@ See [`CONTRIBUTING.md`](CONTRIBUTING.md) for standards and release notes, and
 - GitLab is not supported yet.
 - Custom label names from a modified Matt `triage-labels.md` mapping are not read by the
   adapter yet (the default five labels work). Existing mappings are never overwritten.
-- The Issue board has no insights view; there is no persisted cache, timeline view or image
-  evidence gallery yet. The detail shows PR review state and local records in text form.
+- The Issue board has no insights view; there is no timeline view or image evidence gallery
+  yet. The detail shows PR review state and local records in text form.
 - DSH new-session capability is required for quick buttons; without it they are disabled and
   the environment check reports a failure.

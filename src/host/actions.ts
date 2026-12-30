@@ -6,13 +6,16 @@ import { appendLocalAcceptance, resolveLocalTicket } from '../adapters/local/wri
 import type { CommandRunner } from '../core/command.ts'
 import { evaluatePr } from '../protocol/pr-review.ts'
 import type { ActionRequest, IssueView, WorkflowSnapshot } from '../protocol/workflow.ts'
-import { loadSnapshot } from './snapshot.ts'
+import type { SnapshotCacheService } from './snapshot-cache.ts'
+
+export type ActionSnapshotSource = Pick<SnapshotCacheService, 'refreshLive' | 'invalidate'>
 
 export async function runAction(
   run: CommandRunner,
+  snapshots: ActionSnapshotSource,
   request: ActionRequest,
 ): Promise<WorkflowSnapshot> {
-  const snapshot = await loadSnapshot(run, request.workspaceRoot)
+  const snapshot = await snapshots.refreshLive(request.workspaceRoot)
   const item = snapshot.items.find((entry) => entry.key === request.itemKey)
   if (item === undefined) throw new Error('找不到这张工单，可能已被删除或移动')
 
@@ -23,7 +26,25 @@ export async function runAction(
   } else {
     await runGitHubAction(run, request, item)
   }
-  return loadSnapshot(run, request.workspaceRoot)
+  try {
+    return await snapshots.refreshLive(request.workspaceRoot)
+  } catch (error: unknown) {
+    try {
+      await snapshots.invalidate(request.workspaceRoot)
+    } catch {
+      // 取消失败不应把已成功的写操作报成失败。
+    }
+    return withWriteRefreshFailure(snapshot, error)
+  }
+}
+
+function withWriteRefreshFailure(snapshot: WorkflowSnapshot, error: unknown): WorkflowSnapshot {
+  const detail = error instanceof Error ? error.message : String(error)
+  return {
+    ...snapshot,
+    fromCache: true,
+    warnings: [...snapshot.warnings, `写操作已成功，但刷新最新快照失败：${detail}`],
+  }
 }
 
 async function runLocalAction(

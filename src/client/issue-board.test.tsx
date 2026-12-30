@@ -59,6 +59,7 @@ function snapshot(
     items,
     fetchedAt: Date.UTC(2026, 11, 28, 5, 0, 0),
     warnings: [],
+    fromCache: false,
     ...overrides,
   }
 }

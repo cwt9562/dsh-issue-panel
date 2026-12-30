@@ -51,7 +51,8 @@ Issues、Gitea 与本地 Markdown）仍是唯一事实来源。GitLab 尚未支�
 - 详情页显示阶段依据、下一步、正文、关系、PR head/评审/检查、本地交付验收记录，以及确认式的真实
   写操作；
 - 数据来自 `gh`、Gitea REST（`GITEA_TOKEN` 或 `tea` 登录配置）或 `.scratch/<feature>/issues/*.md`；
-  宿主通过 RPC 提供快照，客户端用 React 渲染；
+  宿主通过 RPC 提供快照，客户端用 React 渲染。每个工作区最近一次成功快照作为只读缓存持久化 1 小时；
+  本地 Markdown 不缓存；
 - 面板文案只做中文，结构色走宿主 `--dsw-*` token，语义标签用低饱和固定色。
 
 ## Capabilities and Constraints
@@ -63,7 +64,8 @@ Issues、Gitea 与本地 Markdown）仍是唯一事实来源。GitLab 尚未支�
 - 不新增阶段标签；父票有子票时是总票；未解除阻塞只改徽标并禁用开工；
 - 验收绑定当前 PR head；后推 commit 使旧批准失效；
 - 环境检查只查工单后端、`/flow-setup` 文档、`flow-*` 技能；
-- 没有持久缓存、没有自动后台刷新、没有时间线或图片证据画廊、没有洞察视图；
+- 缓存只做读加速（TTL 1 小时）；手动刷新、打开写确认框与写操作校验始终实时读取，写成功后回填缓存；
+- 没有自动后台刷新、没有时间线或图片证据画廊、没有洞察视图；
 - 界面只做中文；PR/Wiki/帮助 不可用；GitLab 尚未支持；Gitea 当前读取每个开放 issue 的依赖与关联 PR 的详情/评审。
 
 ## Brand Commitments

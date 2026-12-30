@@ -201,6 +201,8 @@ export interface WorkflowSnapshot {
   readonly items: readonly IssueView[]
   readonly fetchedAt: number
   readonly warnings: readonly string[]
+  /** 本次响应是否来自缓存（命中或刷新失败回退），而不是本次实时读取。 */
+  readonly fromCache: boolean
 }
 
 export interface EnvCheckItem {
@@ -220,6 +222,7 @@ export type ActionKind =
 
 export interface SnapshotRequest {
   readonly workspaceRoot: string
+  readonly force?: boolean
 }
 
 export interface ActionRequest {

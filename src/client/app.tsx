@@ -4,6 +4,7 @@ import * as React from 'react'
 import type { ActionRequest, WorkflowSnapshot } from '../protocol/workflow.ts'
 import { EnvCheckView } from './env-check-view.tsx'
 import { Icon, type IconName } from './icons.tsx'
+import type { PrepareAction } from './action-runner.ts'
 import { IssueBoard } from './issue-board.tsx'
 import { IssueDetail } from './issue-detail.tsx'
 import { M } from './messages.ts'
@@ -60,7 +61,10 @@ export function App(props: AppProps): React.ReactElement {
     starterStore.get,
     starterStore.get,
   )
-  const { snapshot, loading, error, refresh, runAction } = useIssuePanel(client, workspaceRoot)
+  const { snapshot, loading, error, refresh, prepareAction, runAction } = useIssuePanel(
+    client,
+    workspaceRoot,
+  )
 
   React.useEffect(() => {
     setSelectedKey(null)
@@ -98,6 +102,7 @@ export function App(props: AppProps): React.ReactElement {
             onRefresh={refresh}
             onStartSession={startSession}
             onAction={runAction}
+            onPrepareAction={prepareAction}
           />
         ) : tab === 'env' ? (
           <EnvCheckView
@@ -158,6 +163,7 @@ interface IssueTabProps {
   readonly onRefresh: () => void
   readonly onStartSession: (prompt: string) => void
   readonly onAction: (request: ActionRequest) => Promise<boolean>
+  readonly onPrepareAction: PrepareAction
 }
 
 function IssueTab(props: IssueTabProps): React.ReactElement {
@@ -203,6 +209,7 @@ function IssueTab(props: IssueTabProps): React.ReactElement {
             props.onSelect(null)
           }}
           onAction={props.onAction}
+          prepareAction={props.onPrepareAction}
         />
       )}
     </>

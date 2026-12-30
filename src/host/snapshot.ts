@@ -70,6 +70,7 @@ async function loadGithub(run: CommandRunner, workspaceRoot: string): Promise<Wo
     items: buildIssueViews(items, result.viewer),
     fetchedAt: Date.now(),
     warnings: result.warnings,
+    fromCache: false,
   }
 }
 
@@ -85,6 +86,7 @@ async function loadGitea(run: CommandRunner, workspaceRoot: string): Promise<Wor
     items: buildIssueViews(items, result.viewer),
     fetchedAt: Date.now(),
     warnings: result.warnings,
+    fromCache: false,
   }
 }
 
@@ -99,5 +101,6 @@ async function loadLocal(workspaceRoot: string): Promise<WorkflowSnapshot> {
     items: buildIssueViews(items, null),
     fetchedAt: Date.now(),
     warnings: result.warnings,
+    fromCache: false,
   }
 }

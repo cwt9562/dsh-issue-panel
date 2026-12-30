@@ -53,3 +53,11 @@ Gitea is now a read/write backend alongside GitHub and local Markdown: REST read
 issues, dependencies, PR details, reviews and commit status, and REST writes assignees,
 review requests, approvals/change requests, merges and closes using `GITEA_TOKEN` or
 `tea`'s token. GitLab remains follow-up work.
+
+## Update — snapshot cache
+
+[ADR 0004](0004-persisted-snapshot-cache.md) supersedes the restriction on persisting
+snapshots: the host now keeps a read-only, 1-hour-TTL snapshot cache per workspace in
+DSH user-level storage (with in-memory fallback), while the ticket system remains the
+single source of truth, manual refresh always reads remotely, and writes always read
+fresh state before validating. The rest of this ADR remains in force.
