@@ -437,7 +437,7 @@ describe('IssueBoard', () => {
   it('登记按主流程提示词开新会话；刷新交给宿主', () => {
     const { onStart, onRefresh } = renderBoard(snapshot(sampleItems()))
     fireEvent.click(screen.getByRole('button', { name: '登记' }))
-    expect(onStart).toHaveBeenCalledWith('/flow-to-issue')
+    expect(onStart).toHaveBeenCalledWith('/flow-to-issue ')
     const refresh = screen.getByRole('button', { name: '刷新' })
     expect(refresh.textContent.trim()).toBe('刷新')
     expect(refresh.querySelector('svg')?.getAttribute('data-icon')).toBe('refresh')
