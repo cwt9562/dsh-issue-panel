@@ -2,7 +2,7 @@
 import * as React from 'react'
 
 import type { IssueView, WorkflowSnapshot } from '../protocol/workflow.ts'
-import { formatTime } from './format.ts'
+import { formatFullTime, formatMilestone, formatRelativeTime } from './format.ts'
 import { Icon } from './icons.tsx'
 import {
   ANY_VALUE,
@@ -226,7 +226,9 @@ function BoardHeader(props: {
       </div>
       <div style={HERO_FOOTER_STYLE}>
         <div style={HERO_META_STYLE}>
-          <span>{M.common.updatedAt(formatTime(snapshot.fetchedAt))}</span>
+          <span title={formatFullTime(snapshot.fetchedAt)}>
+            {M.common.updatedAt(formatRelativeTime(snapshot.fetchedAt))}
+          </span>
         </div>
         <div style={HERO_ACTIONS_STYLE}>
           <button
@@ -237,7 +239,7 @@ function BoardHeader(props: {
             title={refreshing ? M.common.refreshing : M.common.refresh}
             onClick={onRefresh}
           >
-            <Icon name="refresh" size={13} strokeWidth={2} />
+            <Icon name="refresh" size={15} strokeWidth={2} />
             {refreshing ? M.common.refreshing : M.common.refresh}
           </button>
           <button
@@ -249,7 +251,7 @@ function BoardHeader(props: {
               onStartSession(registerPrompt())
             }}
           >
-            <Icon name="plus" size={12} strokeWidth={2} />
+            <Icon name="plus" size={14} strokeWidth={2} />
             {M.common.register}
           </button>
         </div>
@@ -271,7 +273,7 @@ function BoardFilters(props: { readonly model: BoardModel }): React.ReactElement
   const milestoneOptions: readonly SelectOption[] = [
     { value: ANY_VALUE, label: M.issue.anyMilestone },
     { value: NONE_VALUE, label: M.issue.noMilestone },
-    ...model.milestoneOptions.map((name) => ({ value: name, label: name })),
+    ...model.milestoneOptions.map((name) => ({ value: name, label: formatMilestone(name) })),
   ]
 
   return (
@@ -314,7 +316,7 @@ function StatusFilterGroup(props: { readonly model: BoardModel }): React.ReactEl
   const { model } = props
   return (
     <div style={STATUS_GROUP_STYLE} role="group" aria-label={M.issue.statusGroup}>
-      {BUCKET_IDS.map((bucket, index) => {
+      {BUCKET_IDS.map((bucket) => {
         const active = model.bucket === bucket
         const label = M.issue.buckets[bucket]
         return (
@@ -323,7 +325,6 @@ function StatusFilterGroup(props: { readonly model: BoardModel }): React.ReactEl
             type="button"
             style={{
               ...(active ? STATUS_GROUP_BUTTON_ACTIVE_STYLE : STATUS_GROUP_BUTTON_STYLE),
-              ...(index === 0 ? { borderLeftWidth: 0 } : {}),
             }}
             aria-pressed={active}
             aria-label={`${label} ${String(model.counts[bucket])}`}
@@ -356,7 +357,7 @@ function SearchField(props: {
   const [focused, setFocused] = React.useState(false)
   return (
     <label style={{ ...SEARCH_FIELD_STYLE, ...(focused ? FIELD_FOCUS_STYLE : {}) }}>
-      <Icon name="search" size={13} />
+      <Icon name="search" size={14} />
       <input
         type="search"
         style={SEARCH_INPUT_STYLE}
@@ -418,7 +419,7 @@ function FilterSelect(props: {
           </option>
         ))}
       </select>
-      <Icon name="chevronDown" size={10} style={FILTER_CHEVRON_STYLE} />
+      <Icon name="chevronDown" size={12} style={FILTER_CHEVRON_STYLE} />
     </label>
   )
 }

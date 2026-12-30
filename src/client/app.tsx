@@ -1,4 +1,4 @@
-/** 面板顶层：Issue / PR / Wiki / 环境检查四个页签，Issue 内是看板与工单详情。 */
+/** 面板顶层：Issue / PR / Wiki / 教程 / 环境检查五个页签，Issue 内是看板与工单详情。 */
 import * as React from 'react'
 
 import type { ActionRequest, WorkflowSnapshot } from '../protocol/workflow.ts'
@@ -23,18 +23,26 @@ import {
 } from './styles.ts'
 import { useIssuePanel } from './use-issue-panel.ts'
 
-type TopTab = 'issue' | 'pr' | 'wiki' | 'env'
+type TopTab = 'issue' | 'pr' | 'wiki' | 'tutorial' | 'env'
 
 const TOP_TABS: readonly {
   readonly id: TopTab
   readonly label: string
   readonly icon: IconName
   readonly disabled: boolean
+  readonly hint: string | null
 }[] = [
-  { id: 'issue', label: M.tabs.issue, icon: 'issue', disabled: false },
-  { id: 'pr', label: M.tabs.pr, icon: 'pr', disabled: true },
-  { id: 'wiki', label: M.tabs.wiki, icon: 'wiki', disabled: true },
-  { id: 'env', label: M.tabs.env, icon: 'shield', disabled: false },
+  { id: 'issue', label: M.tabs.issue, icon: 'issue', disabled: false, hint: null },
+  { id: 'pr', label: M.tabs.pr, icon: 'pr', disabled: true, hint: M.common.prSoon },
+  { id: 'wiki', label: M.tabs.wiki, icon: 'wiki', disabled: true, hint: M.common.wikiSoon },
+  {
+    id: 'tutorial',
+    label: M.tabs.tutorial,
+    icon: 'compass',
+    disabled: true,
+    hint: M.common.tutorialSoon,
+  },
+  { id: 'env', label: M.tabs.env, icon: 'shield', disabled: false, hint: null },
 ]
 
 export interface AppProps {
@@ -117,8 +125,6 @@ function TopTabs(props: {
           : active
             ? TOP_TAB_ACTIVE_STYLE
             : TOP_TAB_STYLE
-        const title =
-          entry.id === 'pr' ? M.common.prSoon : entry.id === 'wiki' ? M.common.wikiSoon : undefined
         return (
           <button
             key={entry.id}
@@ -127,12 +133,12 @@ function TopTabs(props: {
             disabled={entry.disabled}
             aria-selected={active}
             style={style}
-            title={title}
+            title={entry.hint ?? undefined}
             onClick={() => {
               onSelect(entry.id)
             }}
           >
-            <Icon name={entry.icon} size={12} />
+            <Icon name={entry.icon} size={13} style={{ transform: 'translateY(-1px)' }} />
             {entry.label}
           </button>
         )

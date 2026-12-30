@@ -11,7 +11,7 @@ import {
 export const ISSUE_ROW_NARROW_STYLE: CSSProperties = {
   ...ISSUE_ROW_STYLE,
   gap: 4,
-  padding: '7px 10px 7px',
+  padding: '6px 10px 5px',
 }
 
 export const ISSUE_TREE_SLOT_STYLE: CSSProperties = {
@@ -55,7 +55,7 @@ export const ISSUE_STATUS_ROW_STYLE: CSSProperties = {
   alignItems: 'center',
   justifyContent: 'space-between',
   gap: 6,
-  marginTop: 4,
+  marginTop: 3,
   minWidth: 0,
 }
 
@@ -71,6 +71,7 @@ export const ISSUE_META_ROW_STYLE: CSSProperties = {
   alignItems: 'center',
   justifyContent: 'space-between',
   gap: 6,
-  marginTop: 4,
+  marginTop: 3,
+  minHeight: 19,
   minWidth: 0,
 }

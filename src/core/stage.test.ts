@@ -218,7 +218,7 @@ describe('GitHub 阶段推导', () => {
     expect(result.reasons).toContain('PR #7 已合入，工单还没关')
   })
 
-  it('关闭的工单与 wontfix 分别是已关闭、已放弃', () => {
+  it('关闭的工单与 wontfix 分别是已关闭、已废弃', () => {
     expect(info(github({ state: 'closed' }))).toMatchObject({
       stage: 'closed',
       primarySkill: CHAT_ACTION,
@@ -282,11 +282,14 @@ describe('阶段建议', () => {
   it('bug 票在待分析和实现中额外推荐诊断', () => {
     const bug = info(github({ labels: ['bug'] }))
     expect(bug.stage).toBe('needs-triage')
+    expect(bug.primarySkill).toBe('diagnosing-bugs')
+    expect(bug.skillOptions[0]).toBe('diagnosing-bugs')
     expect(bug.skillOptions).toContain('diagnosing-bugs')
     expect(bug.skillOptions).toEqual(
       expect.arrayContaining(['research', 'prototype', 'wayfinder', FLOW.toSpec]),
     )
     const regular = info(github())
+    expect(regular.primarySkill).toBe(FLOW.triageGrill)
     expect(regular.skillOptions).not.toContain('diagnosing-bugs')
   })
 
@@ -459,7 +462,7 @@ describe('buildIssueViews', () => {
     expect(views([rejectedFor('carol', ['bob'])], 'alice')[0]?.needsMe).toBe(false)
   })
 
-  it('等补充信息时只有作者需要我处理', () => {
+  it('待补充时只有作者需要我处理', () => {
     const waiting = github({ labels: ['needs-info'], author: 'alice' })
     expect(views([waiting], 'alice')[0]?.needsMe).toBe(true)
     expect(views([waiting], 'bob')[0]?.needsMe).toBe(false)

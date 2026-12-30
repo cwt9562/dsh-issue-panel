@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { formatRelativeTime } from './format.ts'
+import { formatMilestone, formatRelativeTime } from './format.ts'
 
 describe('formatRelativeTime', () => {
   const now = Date.parse('2026-12-28T12:00:00.000Z')
@@ -20,5 +20,15 @@ describe('formatRelativeTime', () => {
     expect(formatRelativeTime(new Date(now - 60 * 86_400_000).toISOString(), now)).toMatch(
       /\d{2}[/-]\d{2}/,
     )
+  })
+})
+
+describe('formatMilestone', () => {
+  it('把版本名统一成 x.y.z 格式，非版本名原样保留', () => {
+    expect(formatMilestone('v1.9')).toBe('1.9.0')
+    expect(formatMilestone('1.9')).toBe('1.9.0')
+    expect(formatMilestone('v1.9.3')).toBe('1.9.3')
+    expect(formatMilestone('v2.0')).toBe('2.0.0')
+    expect(formatMilestone('2026 平台版')).toBe('2026 平台版')
   })
 })

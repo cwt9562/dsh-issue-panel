@@ -1,7 +1,8 @@
-/** 工单行的快捷按钮：正面用主推 skill 开新会话，箭头展开 Chat + 匹配技能。 */
+/** 工单行的快捷按钮：正面用主推 skill 开新会话，箭头展开聊聊 + 匹配技能。 */
 import * as React from 'react'
 
 import { CHAT_ACTION, SKILL_LABELS, type IssueView } from '../protocol/workflow.ts'
+import { ACTION_PALETTES, actionCategory } from './action-colors.ts'
 import { Icon, skillIcon } from './icons.tsx'
 import { M } from './messages.ts'
 import { sessionPrompt } from './prompts.ts'
@@ -11,13 +12,7 @@ import {
   MENU_ITEM_LABEL_STYLE,
   MENU_ITEM_STYLE,
   MENU_STYLE,
-  QUICK_CARET_CHAT_HOVER_STYLE,
-  QUICK_CARET_CHAT_STYLE,
-  QUICK_CARET_HOVER_STYLE,
   QUICK_CARET_STYLE,
-  QUICK_MAIN_CHAT_HOVER_STYLE,
-  QUICK_MAIN_CHAT_STYLE,
-  QUICK_MAIN_HOVER_STYLE,
   QUICK_MAIN_STYLE,
   QUICK_WRAP_STYLE,
 } from './styles.ts'
@@ -62,6 +57,25 @@ function quickButtonStyle(
   return hovered ? { ...base, ...hover } : base
 }
 
+function quickStylesFor(skill: string): {
+  readonly main: React.CSSProperties
+  readonly caret: React.CSSProperties
+  readonly mainHover: React.CSSProperties
+  readonly caretHover: React.CSSProperties
+} {
+  const palette = ACTION_PALETTES[actionCategory(skill)]
+  const base = {
+    backgroundColor: palette.accent,
+    borderColor: palette.accent,
+  }
+  return {
+    main: { ...QUICK_MAIN_STYLE, ...base, color: '#fff' },
+    caret: { ...QUICK_CARET_STYLE, ...base, color: '#fff' },
+    mainHover: { backgroundColor: palette.hover, borderColor: palette.hover },
+    caretHover: { backgroundColor: palette.hover, borderColor: palette.hover },
+  }
+}
+
 export function QuickButton(props: QuickButtonProps): React.ReactElement {
   const { item, canStartSession, onStartSession } = props
   const [open, setOpen] = React.useState(false)
@@ -74,11 +88,7 @@ export function QuickButton(props: QuickButtonProps): React.ReactElement {
 
   const primary = item.derived.primarySkill
   const primaryLabel = skillLabel(primary)
-  const chatPrimary = primary === CHAT_ACTION
-  const mainStyle: React.CSSProperties = chatPrimary ? QUICK_MAIN_CHAT_STYLE : QUICK_MAIN_STYLE
-  const caretStyle: React.CSSProperties = chatPrimary ? QUICK_CARET_CHAT_STYLE : QUICK_CARET_STYLE
-  const mainHover = chatPrimary ? QUICK_MAIN_CHAT_HOVER_STYLE : QUICK_MAIN_HOVER_STYLE
-  const caretHover = chatPrimary ? QUICK_CARET_CHAT_HOVER_STYLE : QUICK_CARET_HOVER_STYLE
+  const { main: mainStyle, caret: caretStyle, mainHover, caretHover } = quickStylesFor(primary)
 
   const start = (skill: string): void => {
     if (!canStartSession) return
@@ -103,7 +113,7 @@ export function QuickButton(props: QuickButtonProps): React.ReactElement {
           start(primary)
         }}
       >
-        <Icon name={skillIcon(primary)} size={11} strokeWidth={2} />
+        <Icon name={skillIcon(primary)} size={13} strokeWidth={2} />
         {primaryLabel}
       </button>
       <button
@@ -124,7 +134,7 @@ export function QuickButton(props: QuickButtonProps): React.ReactElement {
           setOpen((value) => !value)
         }}
       >
-        <Icon name="chevronDown" size={11} />
+        <Icon name="chevronDown" size={13} />
       </button>
       {open ? <QuickMenu item={item} onPick={start} /> : null}
     </div>
@@ -138,44 +148,48 @@ function QuickMenu(props: {
   const { item, onPick } = props
   return (
     <div role="menu" style={MENU_STYLE}>
-      <button
-        type="button"
-        role="menuitem"
-        style={MENU_ITEM_STYLE}
-        title={M.quick.chatTitle}
-        onClick={() => {
-          onPick(CHAT_ACTION)
-        }}
-      >
-        <span style={MENU_ITEM_LABEL_STYLE}>
-          <Icon name={skillIcon(CHAT_ACTION)} size={14} />
-          {M.quick.chat}
-        </span>
-      </button>
+      <MenuItem item={item} skill={CHAT_ACTION} onPick={onPick} />
       {item.derived.skillOptions.length > 0 ? <div style={MENU_DIVIDER_STYLE} /> : null}
-      {item.derived.skillOptions.map((skill) => {
-        const disabled = item.derived.disabledSkills.includes(skill)
-        return (
-          <button
-            key={skill}
-            type="button"
-            role="menuitem"
-            disabled={disabled}
-            style={disabled ? MENU_ITEM_DISABLED_STYLE : MENU_ITEM_STYLE}
-            title={disabled ? M.quick.disabledSkill : undefined}
-            onClick={() => {
-              onPick(skill)
-            }}
-          >
-            <span style={MENU_ITEM_LABEL_STYLE}>
-              <Icon name={skillIcon(skill)} size={14} />
-              {skillLabel(skill)}
-            </span>
-            {disabled ? <span>{M.quick.disabledSkill}</span> : null}
-          </button>
-        )
-      })}
+      {item.derived.skillOptions.map((skill) => (
+        <MenuItem key={skill} item={item} skill={skill} onPick={onPick} />
+      ))}
     </div>
+  )
+}
+
+function MenuItem(props: {
+  readonly item: IssueView
+  readonly skill: string
+  readonly onPick: (skill: string) => void
+}): React.ReactElement {
+  const { item, skill, onPick } = props
+  const disabled = item.derived.disabledSkills.includes(skill)
+  const palette = ACTION_PALETTES[actionCategory(skill)]
+  const style: React.CSSProperties = disabled
+    ? MENU_ITEM_DISABLED_STYLE
+    : { ...MENU_ITEM_STYLE, color: palette.accent }
+  const title = disabled
+    ? M.quick.disabledSkill
+    : skill === CHAT_ACTION
+      ? M.quick.chatTitle
+      : undefined
+  return (
+    <button
+      type="button"
+      role="menuitem"
+      disabled={disabled}
+      style={style}
+      title={title}
+      onClick={() => {
+        onPick(skill)
+      }}
+    >
+      <span style={MENU_ITEM_LABEL_STYLE}>
+        <Icon name={skillIcon(skill)} size={16} />
+        {skillLabel(skill)}
+      </span>
+      {disabled ? <span>{M.quick.disabledSkill}</span> : null}
+    </button>
   )
 }
 

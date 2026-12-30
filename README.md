@@ -11,7 +11,7 @@ DIP **does not create workflow-stage labels**.
 ## What it does
 
 Open **Issue面板** from the `+` menu in the right sidebar. The panel top tabs are
-**Issue / PR / Wiki / 环境检查**; PR and Wiki are disabled placeholders for now.
+**Issue / PR / Wiki / 教程 / 环境检查**; PR, Wiki and 教程 are disabled placeholders for now.
 
 The Issue tab is a workflow board:
 
@@ -40,14 +40,16 @@ The Issue tab is a workflow board:
   the third row even when the ticket has no tags. A root leaf gets no empty arrow gutter;
   only parent rows reserve the 16px slot for their arrow, and child rows sit 8px deeper
   per level. Wide rows keep their original two lines, 14px depth step and toggle slot.
-- Tracker status labels display in Chinese while types and other tags keep their original
-  text. Hovering a status shows its raw label: `needs-triage` → 待分析, `needs-info` →
-  等补充信息, `ready-for-agent` → 待代理实现, `ready-for-human` → 待人工实现, `wontfix`
-  → 不修复.
+- The row status label follows the derived stage and agrees with the quick button on the
+  same row: 待分析 / 待补充 → 分析, 待实现 / 待人工 / 实现中 → 实现, 待验收 →
+  验收, 待结票 → 结票, 总票 / 已关闭 / 已废弃 → 聊聊. At the ready stage the tracker still
+  distinguishes `ready-for-agent` → 待实现 and `ready-for-human` → 待人工; rows
+  without a status label show the derived stage. Types and other tags keep their original
+  text, and hovering a status shows the raw tracker status label.
 - A **登记** button that opens a new session with `/flow-to-issue` prefilled.
 - **One quick button per ticket.** Its front is the primary skill for the current stage;
   clicking it opens a new session with that skill prefilled. The arrow opens a menu with
-  **Chat first**, then the flow and helper skills that match this stage. The prompt only
+  **聊聊 first**, then the flow and helper skills that match this stage. The prompt only
   contains the skill gesture, ticket reference and title. Nothing is sent automatically.
   The main button, arrow and menu items carry icons. Starting work is disabled while an
   unresolved blocker exists.
@@ -130,10 +132,10 @@ instead of showing an empty local board; the existing tracker docs are left unto
 Each open or manual **刷新** reads the current state; there is no persisted snapshot
 database or background auto-refresh yet.
 
-A parent ticket with children is an **总票**: it shows progress and stays on Chat while any
+A parent ticket with children is an **总票**: it shows progress and stays on 聊聊 while any
 child is open; once all children close it becomes **待结票** with `/flow-close` as primary.
 An unresolved `Blocked by` only shows a badge: the stage is unchanged, work-starting skills
-are disabled, and a blocked primary becomes Chat.
+are disabled, and a blocked primary becomes 聊聊.
 
 ## Install and try it
 
@@ -186,7 +188,7 @@ See [`CONTRIBUTING.md`](CONTRIBUTING.md) for standards and release notes, and
 ## Current limits
 
 - UI copy is Chinese only (the catalogs under `locale/` are package metadata for the host).
-- PR and Wiki tabs are disabled placeholders.
+- PR, Wiki and 教程 tabs are disabled placeholders.
 - GitLab is not supported yet.
 - Custom label names from a modified Matt `triage-labels.md` mapping are not read by the
   adapter yet (the default five labels work). Existing mappings are never overwritten.

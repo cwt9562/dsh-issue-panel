@@ -1,22 +1,29 @@
 /** Issue 列表的视觉系统：紧凑 hero、筛选工具条、宽栏两行 / 窄栏三行工单与语义标签。 */
 import type { CSSProperties } from 'react'
 
+import { ACTION_PALETTES } from './action-colors.ts'
 import { COLORS, MONO_FONT } from './styles.ts'
 
-const BLUE = '#2563eb'
-const BLUE_DARK = '#1d4ed8'
-const BLUE_SOFT = '#eff6ff'
+const BLUE_DARK = '#0f5f9e'
 const BLUE_BORDER = '#bfdbfe'
 const SURFACE = COLORS.surfaceRaised
-const ROW_DIVIDER = '1px solid rgba(148, 163, 184, 0.22)'
-const FOCUS_RING = '0 0 0 2px rgba(59, 130, 246, 0.12)'
+const ROW_DIVIDER = '1px solid rgba(148, 163, 184, 0.16)'
+const FOCUS_RING = '0 0 0 3px rgba(37, 99, 235, 0.12)'
+const TAG_TEXT = '#475569'
+const TAG_BACKGROUND = '#ffffff'
+const TAG_BORDER = '#94a3b8'
+const MILESTONE_ACCENT = '#7c3aed'
 
 export const ISSUE_HERO_STYLE: CSSProperties = {
   display: 'flex',
   flexDirection: 'column',
   gap: 5,
-  padding: '8px 10px',
+  marginTop: 4,
+  padding: '8px 10px 7px',
+  border: '1px solid rgba(148, 163, 184, 0.22)',
+  borderRadius: 11,
   background: 'var(--dsw-alias-bg-layer-1, #fbfdff)',
+  boxShadow: '0 1px 2px rgba(15, 23, 42, 0.03)',
 }
 
 export const HERO_TITLE_ROW_STYLE: CSSProperties = {
@@ -33,10 +40,10 @@ export const WORKSPACE_NAME_STYLE: CSSProperties = {
   margin: 0,
   overflow: 'hidden',
   color: COLORS.text,
-  fontSize: 15,
+  fontSize: 16,
   lineHeight: 1.25,
   fontWeight: 700,
-  letterSpacing: '-0.02em',
+  letterSpacing: '-0.015em',
   textOverflow: 'ellipsis',
   whiteSpace: 'nowrap',
 }
@@ -45,20 +52,20 @@ export const BACKEND_CHIP_STYLE: CSSProperties = {
   display: 'inline-flex',
   alignItems: 'center',
   gap: 3,
-  padding: '1px 6px',
-  border: `1px solid ${COLORS.border}`,
+  padding: '1px 7px',
+  border: '1px solid rgba(15, 118, 110, 0.16)',
   borderRadius: 999,
-  background: SURFACE,
-  color: COLORS.secondary,
-  fontSize: 10.5,
-  fontWeight: 500,
+  background: 'rgba(15, 118, 110, 0.07)',
+  color: '#0f766e',
+  fontSize: 11,
+  fontWeight: 600,
   whiteSpace: 'nowrap',
   flexShrink: 0,
 }
 
 export const BACKEND_DOT_STYLE: CSSProperties = {
-  width: 5,
-  height: 5,
+  width: 6,
+  height: 6,
   borderRadius: '50%',
   background: '#0f766e',
   flexShrink: 0,
@@ -68,7 +75,8 @@ export const HERO_META_STYLE: CSSProperties = {
   display: 'flex',
   alignItems: 'center',
   color: COLORS.secondary,
-  fontSize: 11,
+  fontSize: 11.5,
+  lineHeight: 1.4,
   whiteSpace: 'nowrap',
 }
 
@@ -77,7 +85,7 @@ export const HERO_FOOTER_STYLE: CSSProperties = {
   alignItems: 'center',
   justifyContent: 'space-between',
   flexWrap: 'nowrap',
-  gap: 8,
+  gap: 6,
   minWidth: 0,
 }
 
@@ -94,15 +102,15 @@ export const REGISTER_BUTTON_STYLE: CSSProperties = {
   justifyContent: 'center',
   gap: 4,
   minHeight: 26,
-  padding: '4px 8px',
+  padding: '0 9px',
   border: 0,
-  borderRadius: 7,
-  background: 'linear-gradient(180deg, #3b82f6, #2563eb)',
+  borderRadius: 8,
+  background: ACTION_PALETTES.plan.accent,
   color: '#fff',
-  fontSize: 11.5,
+  fontSize: 12,
   fontWeight: 600,
   lineHeight: 1.2,
-  boxShadow: '0 4px 10px -4px rgba(37, 99, 235, 0.55)',
+  boxShadow: '0 6px 14px -7px rgba(109, 40, 217, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.18)',
   cursor: 'pointer',
   whiteSpace: 'nowrap',
   fontFamily: 'inherit',
@@ -123,10 +131,10 @@ export const REFRESH_BUTTON_STYLE: CSSProperties = {
   minHeight: 26,
   padding: '0 8px',
   border: `1px solid ${COLORS.border}`,
-  borderRadius: 7,
+  borderRadius: 8,
   background: SURFACE,
   color: COLORS.secondary,
-  fontSize: 11.5,
+  fontSize: 12,
   fontWeight: 500,
   lineHeight: 1.2,
   cursor: 'pointer',
@@ -179,6 +187,7 @@ export const SEARCH_FIELD_STYLE: CSSProperties = {
   borderRadius: 8,
   background: SURFACE,
   color: COLORS.secondary,
+  boxShadow: 'inset 0 1px 2px rgba(15, 23, 42, 0.02)',
   transition: 'border-color 0.15s, box-shadow 0.15s',
 }
 
@@ -195,7 +204,7 @@ export const SEARCH_INPUT_STYLE: CSSProperties = {
   outline: 'none',
   background: 'transparent',
   color: COLORS.text,
-  fontSize: 12,
+  fontSize: 12.5,
   fontFamily: 'inherit',
 }
 
@@ -203,7 +212,7 @@ export const FILTER_FIELD_STYLE: CSSProperties = {
   position: 'relative',
   display: 'inline-flex',
   alignItems: 'center',
-  gap: 4,
+  gap: 3,
   boxSizing: 'border-box',
   height: 30,
   padding: '0 6px 0 8px',
@@ -227,12 +236,12 @@ export const FILTER_SELECT_STYLE: CSSProperties = {
   maxWidth: 60,
   fieldSizing: 'content',
   overflow: 'hidden',
-  padding: '0 12px 0 0',
+  padding: '0 11px 0 0',
   border: 0,
   outline: 'none',
   background: 'transparent',
   color: COLORS.secondary,
-  fontSize: 11.5,
+  fontSize: 12,
   fontFamily: 'inherit',
   cursor: 'pointer',
   flex: '0 0 auto',
@@ -251,12 +260,15 @@ export const FILTER_CHEVRON_STYLE: CSSProperties = {
 }
 
 export const CLEAR_FILTERS_BUTTON_STYLE: CSSProperties = {
+  display: 'inline-flex',
+  alignItems: 'center',
   border: 0,
   background: 'transparent',
-  color: COLORS.secondary,
-  padding: '0 4px',
+  color: BLUE_DARK,
+  padding: '0 6px',
   borderRadius: 6,
-  fontSize: 11,
+  fontSize: 11.5,
+  fontWeight: 500,
   cursor: 'pointer',
   whiteSpace: 'nowrap',
   fontFamily: 'inherit',
@@ -270,8 +282,8 @@ export const STATUS_ROW_STYLE: CSSProperties = {
 }
 
 export const LIST_CARD_STYLE: CSSProperties = {
-  // 抵消内容区的 8px 内边距，只有列表贴齐面板左右边缘。
-  margin: '6px -8px 0',
+  // 抵消内容区的 6px 内边距，只有列表贴齐面板左右边缘。
+  margin: '6px -6px 0',
   // 快捷菜单会从行尾向下展开，不能裁在卡片边缘里。
   overflow: 'visible',
   background: SURFACE,
@@ -280,7 +292,7 @@ export const LIST_CARD_STYLE: CSSProperties = {
 export const ISSUE_ROW_STYLE: CSSProperties = {
   display: 'flex',
   alignItems: 'flex-start',
-  gap: 6,
+  gap: 5,
   boxSizing: 'border-box',
   padding: '6px 10px 5px',
   borderBottom: ROW_DIVIDER,
@@ -288,22 +300,23 @@ export const ISSUE_ROW_STYLE: CSSProperties = {
   transition: 'background 0.15s',
 }
 
-export const ISSUE_ROW_HOVER_BACKGROUND = 'rgba(37, 99, 235, 0.065)'
-export const ISSUE_ROW_ZEBRA_BACKGROUND = 'rgba(128, 128, 128, 0.075)'
+export const ISSUE_ROW_HOVER_BACKGROUND = 'rgba(37, 99, 235, 0.045)'
+export const ISSUE_ROW_ZEBRA_BACKGROUND = 'rgba(15, 23, 42, 0.022)'
 
 export const TREE_TOGGLE_STYLE: CSSProperties = {
   display: 'grid',
   placeItems: 'center',
   width: 18,
   height: 18,
-  margin: '1px 0 0 -2px',
+  margin: '1px 0 0 -3px',
   padding: 0,
   border: 0,
-  borderRadius: 5,
+  borderRadius: 6,
   background: 'transparent',
   color: COLORS.secondary,
   flex: '0 0 auto',
   cursor: 'pointer',
+  transition: 'background 0.15s',
 }
 
 export const ISSUE_CONTENT_STYLE: CSSProperties = {
@@ -319,17 +332,19 @@ export const ISSUE_HEADLINE_STYLE: CSSProperties = {
 }
 
 export const ISSUE_REF_STYLE: CSSProperties = {
+  position: 'relative',
+  top: 1,
   flex: '0 0 auto',
-  padding: '1px 5px',
+  padding: '1px 6px',
   border: 0,
-  borderRadius: 5,
-  background: BLUE_SOFT,
-  color: BLUE,
+  borderRadius: 6,
+  background: 'color-mix(in srgb, #0f5f9e 10%, #ffffff)',
+  color: BLUE_DARK,
   fontFamily: MONO_FONT,
-  fontSize: 11,
+  fontSize: 12,
   lineHeight: 1.45,
   fontWeight: 600,
-  letterSpacing: '-0.02em',
+  letterSpacing: 0,
   cursor: 'pointer',
   whiteSpace: 'nowrap',
 }
@@ -340,9 +355,9 @@ export const ISSUE_TITLE_STYLE: CSSProperties = {
   padding: 0,
   border: 0,
   background: 'transparent',
-  color: COLORS.text,
+  color: BLUE_DARK,
   textAlign: 'left',
-  fontSize: 13,
+  fontSize: 14,
   fontWeight: 600,
   lineHeight: 1.4,
   cursor: 'pointer',
@@ -365,6 +380,7 @@ export const ISSUE_META_STYLE: CSSProperties = {
   justifyContent: 'space-between',
   gap: 6,
   marginTop: 2,
+  minHeight: 19,
   minWidth: 0,
 }
 
@@ -378,20 +394,22 @@ export const ISSUE_META_LEFT_STYLE: CSSProperties = {
   overflow: 'hidden',
   whiteSpace: 'nowrap',
   color: COLORS.secondary,
-  fontSize: 10.5,
+  fontSize: 11.5,
 }
 
 export const ASSIGNEE_STYLE: CSSProperties = {
   display: 'inline-flex',
   alignItems: 'center',
-  gap: 2,
+  gap: 3,
+  fontSize: 11.5,
+  lineHeight: 1.2,
   flex: '0 0 auto',
   color: COLORS.secondary,
 }
 
 export const UNASSIGNED_STYLE: CSSProperties = {
   ...ASSIGNEE_STYLE,
-  color: COLORS.tertiary,
+  color: COLORS.secondary,
 }
 
 function toneBackground(tone: string, percent: number): string {
@@ -402,12 +420,14 @@ export function issueStatusTagStyle(tone: string): CSSProperties {
   return {
     display: 'inline-flex',
     alignItems: 'center',
-    padding: '1px 6px',
-    border: `1px solid ${toneBackground(tone, 28)}`,
+    boxSizing: 'border-box',
+    minHeight: 22,
+    padding: '1px 7px',
+    border: `1px solid ${toneBackground(tone, 24)}`,
     borderRadius: 999,
-    background: toneBackground(tone, 11),
-    color: COLORS.text,
-    fontSize: 10.5,
+    background: toneBackground(tone, 9),
+    color: tone,
+    fontSize: 11.5,
     lineHeight: 1.5,
     fontWeight: 600,
     whiteSpace: 'nowrap',
@@ -415,34 +435,50 @@ export function issueStatusTagStyle(tone: string): CSSProperties {
   }
 }
 
-export function issueTypeTagStyle(tone: string): CSSProperties {
+export function issueTypeTagStyle(): CSSProperties {
   return {
     display: 'inline-flex',
     alignItems: 'center',
+    gap: 4,
     padding: '0 5px',
-    border: `1px solid ${toneBackground(tone, 28)}`,
+    border: `1px solid ${TAG_BORDER}`,
     borderRadius: 6,
-    background: toneBackground(tone, 10),
-    color: COLORS.text,
-    fontSize: 10,
-    lineHeight: 1.55,
-    fontWeight: 600,
+    background: TAG_BACKGROUND,
+    color: TAG_TEXT,
+    fontSize: 11,
+    lineHeight: 1.5,
+    fontWeight: 500,
     whiteSpace: 'nowrap',
     flex: '0 0 auto',
   }
 }
 
+export function issueTypeDotStyle(tone: string): CSSProperties {
+  return {
+    width: 12,
+    height: 12,
+    borderRadius: '50%',
+    background: tone,
+    flexShrink: 0,
+  }
+}
+
+export const MILESTONE_ICON_STYLE: CSSProperties = {
+  color: MILESTONE_ACCENT,
+  marginRight: -2,
+}
+
 export const MILESTONE_TAG_STYLE: CSSProperties = {
   display: 'inline-flex',
   alignItems: 'center',
-  gap: 2,
+  gap: 1,
   padding: '0 5px',
-  border: '1px solid #d8c8fb',
+  border: `1px solid ${TAG_BORDER}`,
   borderRadius: 999,
-  background: '#f5f0ff',
-  color: '#6d28d9',
-  fontSize: 10,
-  lineHeight: 1.55,
+  background: TAG_BACKGROUND,
+  color: TAG_TEXT,
+  fontSize: 11,
+  lineHeight: 1.5,
   fontWeight: 500,
   whiteSpace: 'nowrap',
   flex: '0 0 auto',
@@ -451,13 +487,14 @@ export const MILESTONE_TAG_STYLE: CSSProperties = {
 export const PLAIN_TAG_STYLE: CSSProperties = {
   display: 'inline-flex',
   alignItems: 'center',
-  padding: '0 4px',
-  border: `1px solid ${COLORS.border}`,
+  padding: '0 5px',
+  border: `1px solid ${TAG_BORDER}`,
   borderRadius: 5,
-  background: SURFACE,
-  color: COLORS.secondary,
-  fontSize: 10,
-  lineHeight: 1.55,
+  background: TAG_BACKGROUND,
+  color: TAG_TEXT,
+  fontSize: 11,
+  lineHeight: 1.5,
+  fontWeight: 500,
   whiteSpace: 'nowrap',
   flex: '0 0 auto',
 }
@@ -465,14 +502,15 @@ export const PLAIN_TAG_STYLE: CSSProperties = {
 export const MORE_TAG_STYLE: CSSProperties = {
   ...PLAIN_TAG_STYLE,
   borderStyle: 'dashed',
+  borderColor: TAG_BORDER,
   fontWeight: 600,
   cursor: 'default',
 }
 
 export const UPDATED_STYLE: CSSProperties = {
   flex: '0 0 auto',
-  color: COLORS.tertiary,
-  fontSize: 10.5,
+  color: COLORS.secondary,
+  fontSize: 11,
   whiteSpace: 'nowrap',
 }
 
@@ -481,28 +519,31 @@ export const EMPTY_STATE_STYLE: CSSProperties = {
   flexDirection: 'column',
   alignItems: 'center',
   gap: 4,
-  padding: '28px 16px',
+  padding: '24px 16px',
   color: COLORS.secondary,
   textAlign: 'center',
 }
 
 export const EMPTY_STATE_TITLE_STYLE: CSSProperties = {
   color: COLORS.text,
-  fontSize: 13,
+  fontSize: 14,
+  lineHeight: 1.4,
 }
 
 export const EMPTY_STATE_HINT_STYLE: CSSProperties = {
-  fontSize: 11.5,
+  fontSize: 12,
+  lineHeight: 1.5,
 }
 
 export const EMPTY_STATE_CLEAR_STYLE: CSSProperties = {
   marginTop: 2,
-  padding: '3px 8px',
+  padding: '4px 10px',
   border: `1px solid ${COLORS.border}`,
-  borderRadius: 7,
+  borderRadius: 8,
   background: SURFACE,
   color: BLUE_DARK,
-  fontSize: 11,
+  fontSize: 12,
+  fontWeight: 500,
   cursor: 'pointer',
   fontFamily: 'inherit',
 }

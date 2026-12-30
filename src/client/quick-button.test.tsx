@@ -27,7 +27,7 @@ describe('QuickButton', () => {
     expect(onStart).toHaveBeenCalledWith('/flow-impl #42「修复登录」')
   })
 
-  it('下拉里 Chat 置顶，阶段技能匹配，阻塞的开工技能禁用', () => {
+  it('下拉里 聊聊 置顶，阶段技能匹配，阻塞的开工技能禁用', () => {
     const onStart = vi.fn()
     const item = githubIssue({
       title: '修复登录',
@@ -45,7 +45,7 @@ describe('QuickButton', () => {
     const items = within(menu).getAllByRole<HTMLButtonElement>('menuitem')
 
     expect(items.map((entry) => entry.textContent)).toEqual([
-      'Chat',
+      '聊聊',
       '实现被阻塞，暂不能开始',
       '定票',
     ])
@@ -53,7 +53,7 @@ describe('QuickButton', () => {
     expect(items[2]?.disabled).toBe(false)
 
     const [chat] = items
-    if (chat === undefined) throw new Error('Chat 菜单项缺失')
+    if (chat === undefined) throw new Error('聊聊菜单项缺失')
     fireEvent.click(chat)
     expect(onStart).toHaveBeenCalledWith('聊聊 #42「修复登录」')
   })

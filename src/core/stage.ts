@@ -184,10 +184,11 @@ function adviceForStage(stage: Stage, item: WorkItem): Advice {
   const bug = hasLabel(item, 'bug')
   switch (stage) {
     case 'needs-triage': {
-      const options: string[] = [FLOW.triageGrill, FLOW.toSpec]
-      if (bug) options.push('diagnosing-bugs')
+      const options: string[] = bug
+        ? ['diagnosing-bugs', FLOW.triageGrill, FLOW.toSpec]
+        : [FLOW.triageGrill, FLOW.toSpec]
       options.push('research', 'prototype', 'wayfinder')
-      return { primary: FLOW.triageGrill, options }
+      return { primary: bug ? 'diagnosing-bugs' : FLOW.triageGrill, options }
     }
     case 'needs-info':
       return { primary: FLOW.triageGrill, options: [FLOW.triageGrill, FLOW.toSpec] }

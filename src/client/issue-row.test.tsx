@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { IssueView } from '../protocol/workflow.ts'
 import { formatFullTime, formatRelativeTime } from './format.ts'
 import { IssueRow, type IssueRowProps } from './issue-row.tsx'
-import { githubIssue, makeDerived } from './issue-test-support.ts'
+import { githubIssue, localIssue, makeDerived } from './issue-test-support.ts'
 
 afterEach(() => {
   cleanup()
@@ -97,7 +97,7 @@ describe('IssueRow', () => {
     expect(screen.getByRole('button', { name: '#1' })).toBeTruthy()
     expect(screen.queryByText('#01')).toBeNull()
     expect(screen.getByRole('button', { name: '登录修复' })).toBeTruthy()
-    expect(screen.getByText('待代理实现').getAttribute('title')).toBe('ready-for-agent')
+    expect(screen.getByText('待实现').getAttribute('title')).toBe('ready-for-agent')
     expect(screen.queryByText('ready-for-agent')).toBeNull()
     expect(screen.getByText('bug')).toBeTruthy()
     expect(screen.getByText('enhancement')).toBeTruthy()
@@ -105,11 +105,9 @@ describe('IssueRow', () => {
     expect(screen.getByText('architecture')).toBeTruthy()
     expect(screen.getByText('ui')).toBeTruthy()
     expect(screen.getByText('docs')).toBeTruthy()
-    expect(screen.getByTitle('里程碑 v1.9')).toBeTruthy()
+    expect(screen.getByTitle('里程碑 1.9.0')).toBeTruthy()
     expect(screen.getByText('@alice +2').getAttribute('title')).toBe('@alice、@bob、@carol')
     expect(screen.getByText('2 小时前').getAttribute('title')).toBe(formatFullTime(updatedAt))
-    expect(screen.queryByText('待实现')).toBeNull()
-
     const article = view.container.querySelector('article')
     expect(article?.children).toHaveLength(1)
     expect(article?.firstElementChild?.children).toHaveLength(2)
@@ -123,14 +121,14 @@ describe('IssueRow', () => {
 
     expect(screen.getByText('被阻塞')).toBeTruthy()
     expect(screen.queryByText('ready-for-agent')).toBeNull()
-    expect(screen.queryByText('待代理实现')).toBeNull()
+    expect(screen.queryByText('待实现')).toBeNull()
     expect(screen.getByText('enhancement')).toBeTruthy()
   })
 
   it('状态标签不区分大小写并显示中文名，类型与其他标签保留原文', () => {
     renderRow({ labels: ['Ready-for-agent', 'Bug', 'Enhancement', 'Task', 'Docs'] })
 
-    const status = screen.getByText('待代理实现')
+    const status = screen.getByText('待实现')
     expect(status.getAttribute('title')).toBe('Ready-for-agent')
     expect(status.hasAttribute('data-other-tag')).toBe(false)
     expect(screen.queryByText('Ready-for-agent')).toBeNull()
@@ -141,19 +139,46 @@ describe('IssueRow', () => {
   })
 
   it.each([
-    ['needs-triage', '待分析'],
-    ['needs-info', '等补充信息'],
-    ['ready-for-agent', '待代理实现'],
-    ['ready-for-human', '待人工实现'],
-    ['wontfix', '不修复'],
-  ] as const)('状态标签 %s 显示为中文名 %s', (raw, label) => {
-    renderRow({ labels: [raw] })
+    ['needs-triage', 'needs-triage', '待分析'],
+    ['needs-info', 'needs-info', '待补充'],
+    ['ready-for-agent', 'ready', '待实现'],
+    ['ready-for-human', 'ready', '待人工'],
+    ['wontfix', 'abandoned', '已废弃'],
+  ] as const)('状态标签 %s 在 %s 阶段显示为 %s', (raw, stage, label) => {
+    renderRow({ labels: [raw], derived: makeDerived(stage) })
 
     expect(screen.getByText(label).getAttribute('title')).toBe(raw)
     expect(screen.queryByText(raw)).toBeNull()
   })
 
-  it('没有状态标签就不显示状态；被打回和子票进度不进入列表行', () => {
+  it.each([
+    ['in-progress', '实现中'],
+    ['awaiting-acceptance', '待验收'],
+    ['closing', '待结票'],
+    ['umbrella', '总票'],
+    ['closed', '已关闭'],
+  ] as const)(
+    'ready-for-agent 标签在 %s 阶段显示阶段名 %s，不显示过时的就绪标签',
+    (stage, label) => {
+      renderRow({ labels: ['ready-for-agent'], derived: makeDerived(stage) })
+
+      expect(screen.getByText(label).getAttribute('title')).toBe('ready-for-agent')
+      expect(screen.queryByText('待实现')).toBeNull()
+    },
+  )
+
+  it('验收通过后状态标签是待结票，与主推的结票按钮一致', () => {
+    renderRow({
+      labels: ['ready-for-agent', 'enhancement'],
+      derived: makeDerived('closing'),
+    })
+
+    expect(screen.getByText('待结票').getAttribute('title')).toBe('ready-for-agent')
+    expect(screen.getByRole('button', { name: '结票' })).toBeTruthy()
+    expect(screen.queryByText('待实现')).toBeNull()
+  })
+
+  it('没有状态标签时仍显示推导阶段，被打回和子票进度不进入列表行', () => {
     renderRow({
       labels: ['bug', 'docs'],
       derived: makeDerived('ready', { rejected: true }),
@@ -161,11 +186,34 @@ describe('IssueRow', () => {
       childTotal: 3,
     })
 
+    expect(screen.getByText('待实现').getAttribute('title')).toBeNull()
     expect(screen.getByText('bug')).toBeTruthy()
     expect(screen.getByText('docs')).toBeTruthy()
     expect(screen.queryByText('ready-for-agent')).toBeNull()
     expect(screen.queryByText(/被打回/)).toBeNull()
     expect(screen.queryByText(/子票/)).toBeNull()
+  })
+
+  it('本地票没有 Labels 行时按 Status 区分待人工', () => {
+    const item = localIssue(makeDerived('ready'), {
+      localStatus: 'ready-for-human',
+      labels: [],
+    })
+    render(
+      <IssueRow
+        item={item}
+        depth={0}
+        hasChildren={false}
+        expanded={false}
+        canStartSession
+        onOpen={vi.fn()}
+        onToggle={vi.fn()}
+        onStartSession={vi.fn()}
+      />,
+    )
+
+    expect(screen.getByText('待人工').getAttribute('title')).toBe('ready-for-human')
+    expect(screen.queryByText('待实现')).toBeNull()
   })
 
   it('没有指派人时显示未指派', () => {
@@ -298,7 +346,7 @@ describe('IssueRow', () => {
     const headline = title.parentElement
     const content = headline?.parentElement
     expect(content?.children).toHaveLength(3)
-    expect(headline?.textContent).not.toContain('待代理实现')
+    expect(headline?.textContent).not.toContain('待实现')
     expect(title.style.whiteSpace).toBe('nowrap')
     expect(title.style.overflow).toBe('hidden')
     expect(title.style.textOverflow).toBe('ellipsis')
@@ -308,7 +356,7 @@ describe('IssueRow', () => {
 
     const statusRow = content?.children[1] as HTMLElement
     expect(statusRow.textContent).toContain('@alice +2')
-    const status = screen.getByText('待代理实现')
+    const status = screen.getByText('待实现')
     expect(status.getAttribute('title')).toBe('ready-for-agent')
     expect(statusRow.contains(status)).toBe(true)
     expect(statusRow.contains(screen.getByTitle(/^用 .+ 开新会话$/))).toBe(true)
@@ -324,8 +372,8 @@ describe('IssueRow', () => {
     }
     expect(tagLine.style.flexWrap).toBe('nowrap')
     expect(tagLine.style.overflow).toBe('hidden')
-    expect(metaRow.textContent).not.toContain('待代理实现')
-    expect(metaRow.contains(screen.getByTitle('里程碑 v1.9'))).toBe(true)
+    expect(metaRow.textContent).not.toContain('待实现')
+    expect(metaRow.contains(screen.getByTitle('里程碑 1.9.0'))).toBe(true)
     expect(metaRow.contains(screen.getByTitle(formatFullTime(item.updatedAt)))).toBe(true)
     expect(screen.queryByText('ui')).toBeNull()
     expect(screen.queryByText('docs')).toBeNull()

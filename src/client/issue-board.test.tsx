@@ -323,7 +323,7 @@ describe('IssueBoard', () => {
     expect([...milestone.options].map((option) => option.textContent)).toEqual([
       '里程碑',
       '无里程碑',
-      'v2.0',
+      '2.0.0',
     ])
     expect(assignee.closest('label')?.querySelectorAll('svg[data-icon]')).toHaveLength(1)
     expect(
@@ -344,7 +344,7 @@ describe('IssueBoard', () => {
     expect(screen.getByRole('button', { name: '待结票的票' })).toBeTruthy()
 
     fireEvent.change(milestone, { target: { value: 'v2.0' } })
-    expect(milestone.title).toBe('v2.0')
+    expect(milestone.title).toBe('2.0.0')
     expect(visibleTicketTitles()).toEqual(['总票', '子票修复'])
     expect(screen.getByRole('button', { name: '全部 1' })).toBeTruthy()
     expect(assignee.value).toBe('alice')

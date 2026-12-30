@@ -8,6 +8,7 @@ export const M = {
     issue: 'Issue',
     pr: 'PR',
     wiki: 'Wiki',
+    tutorial: '教程',
     env: '环境检查',
   },
   common: {
@@ -21,6 +22,7 @@ export const M = {
     noWorkspace: '当前会话还没有工作区路径，暂时读不到工单。',
     prSoon: 'PR 页以后再做',
     wikiSoon: 'Wiki 页以后再做',
+    tutorialSoon: '教程页以后再做',
     updatedAt: (time: string): string => `数据时间 ${time}`,
     backends: {
       github: 'GitHub',
@@ -51,12 +53,9 @@ export const M = {
       blocked: '已阻塞',
       closed: '已关闭',
     },
-    statusNames: {
-      'needs-triage': '待分析',
-      'needs-info': '等补充信息',
-      'ready-for-agent': '待代理实现',
-      'ready-for-human': '待人工实现',
-      wontfix: '不修复',
+    readyLabels: {
+      'ready-for-agent': '待实现',
+      'ready-for-human': '待人工',
     },
     blocked: '被阻塞',
     assignee: (login: string, others: number): string =>
@@ -80,7 +79,7 @@ export const M = {
     noSession: 'DSH 没有提供新建会话能力，按钮暂不可用',
     openWith: (label: string): string => `用 ${label} 开新会话`,
     chatTitle: '不带 skill，纯聊这张工单',
-    chat: 'Chat',
+    chat: '聊聊',
     disabledSkill: '被阻塞，暂不能开始',
     more: '选择技能',
   },

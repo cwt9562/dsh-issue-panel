@@ -14,6 +14,7 @@ export type IconName =
   | 'chevronDown'
   | 'user'
   | 'flag'
+  | 'flagSolid'
   | 'sparkle'
   | 'code'
   | 'message'
@@ -85,6 +86,12 @@ const ICONS: Readonly<Record<IconName, React.ReactNode>> = {
     <>
       <path d="M5 21V4" />
       <path d="M5 5h11l-2 3.5 2 3.5H5" />
+    </>
+  ),
+  flagSolid: (
+    <>
+      <path d="M5 21V4" fill="none" />
+      <path d="M5 5h11l-2 3.5 2 3.5H5Z" fill="currentColor" />
     </>
   ),
   sparkle: (

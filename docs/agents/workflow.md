@@ -33,12 +33,12 @@ Do **not** add workflow-stage labels. Use the existing Matt labels described in
 
 The panel derives the stage from strong signals first:
 
-- a closed ticket is **已关闭**; `wontfix` is **已放弃**;
+- a closed ticket is **已关闭**; `wontfix` is **已废弃**;
 - a parent with child tickets is a **总票**. While any child is open it stays
-  there with a progress count and a Chat primary; once every child is closed it
+  there with a progress count and a 聊聊 primary; once every child is closed it
   becomes **待结票**;
 - an unresolved `Blocked by` is only a badge. It never changes the stage; it
-  disables the implementation option and changes a blocked primary to Chat;
+  disables the implementation option and changes a blocked primary to 聊聊;
 - on GitHub and Gitea, an open PR is **实现中** while it is a draft, **待验收** once it is
   ready, and **待结票** when its current head is accepted; a requested change is
   **实现中** again. A merged PR with its issue still open is also **待结票**;
@@ -50,6 +50,8 @@ The panel derives the stage from strong signals first:
   **实现中**. Its `Status:` chooses the early stages; a newer handoff record
   moves it to **待验收**, and a later acceptance chooses **待结票** or
   **待实现** (rejected).
+- a `bug` ticket in **待分析** puts `/diagnosing-bugs` first as the primary
+  skill; other needs-triage tickets keep `/flow-triage-grill`.
 
 `needs-*` and `ready-for-*` labels describe readiness, not ownership. Keep
 `ready-for-*` when work starts; the assignee/PR signal shows that it started.
@@ -144,8 +146,8 @@ acceptance. Accepted is `通过`/`accepted`; rejected is `打回`/`rejected`.
 
 ## Panel and actions
 
-The panel's top tabs are Issue, PR, Wiki and 环境检查. PR and Wiki are
-intentionally disabled placeholders in this version. The Issue tab is only the
+The panel's top tabs are Issue, PR, Wiki, 教程 and 环境检查. PR, Wiki and 教程
+are intentionally disabled placeholders in this version. The Issue tab is only the
 workflow board: a single tree-shaped list with a compact workspace header,
 search by title or number, single-select assignee and milestone filters, and
 a single connected group of five status filters (全部, 未关闭 by default, 待收尾,
@@ -161,15 +163,18 @@ type, milestone and other tags left with relative update time right. Other
 tags collapse into `+N`; the time remains on the third row when there are no
 tags. A root leaf reserves no empty arrow gutter; parents use the 16px slot
 for their arrow, and each child depth adds 8px. A blocked ticket shows 被阻塞
-instead of its status label. Status labels are shown in Chinese while the
-tracker label stays the source of truth (and is available as the hover title):
-`needs-triage` 待分析, `needs-info` 等补充信息, `ready-for-agent` 待代理实现,
-`ready-for-human` 待人工实现, `wontfix` 不修复. Types and other tags keep their
+instead of its status label. The row status label follows the derived stage so
+it agrees with the quick button on the same row (for example 待结票 with 结票);
+at the ready stage the tracker label still distinguishes `ready-for-agent`
+待实现 from `ready-for-human` 待人工, while every other stage uses the
+stage name (待分析, 待补充, 实现中, 待验收, 待结票, 总票, 已关闭, 已废弃). Rows
+without a status label still show the derived stage, and the raw tracker status
+label stays available as the hover title. Types and other tags keep their
 original text. Only
 the reference and title open detail; rejected and child progress stay in
 detail. Filtering keeps ancestors as context. The quick button on each ticket
 opens a **new session** with a prefilled prompt: its front is the primary
-skill; its arrow opens a menu with Chat first and then the skills that match
+skill; its arrow opens a menu with 聊聊 first and then the skills that match
 the stage. The main button, arrow and menu items carry icons. It never sends
 the prompt automatically. A blocked ticket disables starting work.
 
