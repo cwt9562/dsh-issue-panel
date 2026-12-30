@@ -89,7 +89,7 @@ export function useIssuePanel(
         return true
       }
       setError(result.error.message)
-      void load(false, { keepError: true })
+      void load(true, { keepError: true })
       return false
     },
     [client, load],

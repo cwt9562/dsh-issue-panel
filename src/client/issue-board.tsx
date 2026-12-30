@@ -56,7 +56,7 @@ import {
 } from './issue-status-styles.ts'
 import { M } from './messages.ts'
 import { registerPrompt } from './prompts.ts'
-import { WARNING_BANNER_STYLE } from './styles.ts'
+import { SnapshotWarnings } from './snapshot-warnings.tsx'
 import { buildForest, visibleTreeRows, type TreeRow } from './tree.ts'
 import { useNarrowBoard } from './use-narrow-board.ts'
 
@@ -101,15 +101,7 @@ export function IssueBoard(props: IssueBoardProps): React.ReactElement {
         onRefresh={onRefresh}
         onStartSession={onStartSession}
       />
-      {snapshot.warnings.length > 0 ? (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 8 }}>
-          {snapshot.warnings.map((warning) => (
-            <div key={warning} style={{ ...WARNING_BANNER_STYLE, marginBottom: 0 }}>
-              {warning}
-            </div>
-          ))}
-        </div>
-      ) : null}
+      <SnapshotWarnings warnings={snapshot.warnings} />
       <BoardFilters model={model} />
       <BoardRows
         rows={model.rows}

@@ -83,7 +83,7 @@ describe('useIssuePanel', () => {
     expect(result.current.snapshot).toEqual(fallback)
   })
 
-  it('写操作失败后自动普通刷新面板并保留错误', async () => {
+  it('写操作失败后自动强制刷新面板并保留错误', async () => {
     const initial = panelSnapshot([], { fetchedAt: 1 })
     const after = panelSnapshot([], { fetchedAt: 2 })
     let snapCalls = 0
@@ -108,7 +108,7 @@ describe('useIssuePanel', () => {
       expect(result.current.snapshot?.fetchedAt).toBe(2)
     })
     expect(snapshot).toHaveBeenCalledTimes(2)
-    expect(snapshot).toHaveBeenLastCalledWith(ROOT)
+    expect(snapshot).toHaveBeenLastCalledWith(ROOT, { force: true })
     expect(result.current.error).toBe('状态已变化')
   })
 

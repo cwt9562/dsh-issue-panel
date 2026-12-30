@@ -398,14 +398,14 @@ describe('snapshot cache', () => {
     expect(liveCalls()).toBe(2)
   })
 
-  it('写路径的实时读取不复用更早的在途读取，旧结果不覆盖新缓存', async () => {
-    const resolvers: ((value: WorkflowSnapshot) => void)[] = []
+  it('写路径与普通强制加载共享同一在途实时读取', async () => {
+    let resolveLive!: (value: WorkflowSnapshot) => void
     let calls = 0
     const cache = createSnapshotCache({
       loadLive: () => {
         calls += 1
         return new Promise<WorkflowSnapshot>((resolve) => {
-          resolvers.push(resolve)
+          resolveLive = resolve
         })
       },
       now: () => 1_000,
@@ -419,19 +419,50 @@ describe('snapshot cache', () => {
     const later = cache.refreshLive(ROOT)
     await Promise.resolve()
     await Promise.resolve()
-    expect(calls).toBe(2)
+    expect(calls).toBe(1)
 
-    const newer = snapshot(ROOT, [issueView({ title: '新' })], 3_000)
-    resolvers[1]?.(newer)
-    await expect(later).resolves.toMatchObject({ fromCache: false })
-    const older = snapshot(ROOT, [issueView({ title: '旧' })], 1_000)
-    resolvers[0]?.(older)
-    await early
+    resolveLive(snapshot(ROOT, [issueView({ title: '新' })], 1_000))
+    const [first, second] = await Promise.all([early, later])
+    expect(first.fromCache).toBe(false)
+    expect(second.fromCache).toBe(false)
+    expect(calls).toBe(1)
 
     const cached = await cache.get(ROOT)
     expect(cached.fromCache).toBe(true)
-    expect(cached.fetchedAt).toBe(3_000)
     expect(cached.items[0]?.title).toBe('新')
+  })
+
+  it('持久层删除失败时旧缓存不会在 TTL 内被重新读回', async () => {
+    const backing = memoryPersistence()
+    let now = 1_000
+    let calls = 0
+    let deleteFails = false
+    const flaky: SnapshotPersistence = {
+      get: (key) => backing.get(key),
+      put: (key, record) => backing.put(key, record),
+      delete: (key) => (deleteFails ? Promise.reject(new Error('删除失败')) : backing.delete(key)),
+      entries: () => backing.entries(),
+    }
+    const cache = createSnapshotCache({
+      loadLive: (root) => {
+        calls += 1
+        return Promise.resolve(
+          snapshot(root, [issueView({ title: calls === 1 ? '旧' : '新' })], now),
+        )
+      },
+      persistence: flaky,
+      now: () => now,
+      trackerFingerprint: () => Promise.resolve('fp'),
+    })
+    const first = await cache.get(ROOT)
+    expect(first.fromCache).toBe(false)
+    deleteFails = true
+    await cache.invalidate(ROOT)
+    now = 1_100
+    const next = await cache.get(ROOT)
+    expect(next.fromCache).toBe(false)
+    expect(next.items[0]?.title).toBe('新')
+    expect(next.fetchedAt).toBe(1_100)
     expect(calls).toBe(2)
   })
 

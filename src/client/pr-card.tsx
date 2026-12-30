@@ -6,7 +6,6 @@ import type { IssueView, PullRequestInfo } from '../protocol/workflow.ts'
 import { useActionDialog, type ActionDialogApi } from './action-dialog.tsx'
 import {
   useStageActions,
-  withFreshItem,
   type PrepareAction,
   type RunStageAction,
   type StageActionRunner,
@@ -96,13 +95,6 @@ function PrActions(props: PrCardProps): React.ReactElement | null {
   const canMerge = canMergePr(item, pr)
   if (!canReview && !canMerge) return null
 
-  const thenIf = (
-    applicable: (freshItem: IssueView, freshPr: PullRequestInfo) => boolean,
-    onReady: (freshPr: PullRequestInfo) => void,
-  ): void => {
-    withFreshPr(prepare, item.key, pr.number, applicable, onReady)
-  }
-
   const style = busy ? BUTTON_DISABLED_STYLE : BUTTON_STYLE
   const primaryStyle = busy ? BUTTON_DISABLED_STYLE : PRIMARY_BUTTON_STYLE
   return (
@@ -114,7 +106,7 @@ function PrActions(props: PrCardProps): React.ReactElement | null {
             disabled={busy}
             style={style}
             onClick={() => {
-              thenIf(canReviewPr, (freshPr) => {
+              withFreshPr(prepare, item.key, pr.number, canReviewPr, (freshPr) => {
                 openRequestReviewDialog(dialog, execute, freshPr.number)
               })
             }}
@@ -126,7 +118,7 @@ function PrActions(props: PrCardProps): React.ReactElement | null {
             disabled={busy}
             style={primaryStyle}
             onClick={() => {
-              thenIf(canReviewPr, (freshPr) => {
+              withFreshPr(prepare, item.key, pr.number, canReviewPr, (freshPr) => {
                 openAcceptDialog(dialog, execute, freshPr)
               })
             }}
@@ -138,7 +130,7 @@ function PrActions(props: PrCardProps): React.ReactElement | null {
             disabled={busy}
             style={style}
             onClick={() => {
-              thenIf(canReviewPr, (freshPr) => {
+              withFreshPr(prepare, item.key, pr.number, canReviewPr, (freshPr) => {
                 openRejectDialog(dialog, execute, freshPr)
               })
             }}
@@ -153,7 +145,7 @@ function PrActions(props: PrCardProps): React.ReactElement | null {
           disabled={busy}
           style={primaryStyle}
           onClick={() => {
-            thenIf(canMergePr, (freshPr) => {
+            withFreshPr(prepare, item.key, pr.number, canMergePr, (freshPr) => {
               openMergeDialog(dialog, execute, freshPr)
             })
           }}
@@ -174,18 +166,14 @@ function withFreshPr(
   applicable: (freshItem: IssueView, freshPr: PullRequestInfo) => boolean,
   onReady: (freshPr: PullRequestInfo) => void,
 ): void {
-  void withFreshItem(
-    prepare,
-    itemKey,
-    (freshItem) => {
-      const freshPr = freshItem.prs.find((entry) => entry.number === prNumber)
-      return freshPr !== undefined && applicable(freshItem, freshPr)
-    },
-    (freshItem) => {
-      const freshPr = freshItem.prs.find((entry) => entry.number === prNumber)
-      if (freshPr !== undefined) onReady(freshPr)
-    },
-  )
+  void (async (): Promise<void> => {
+    const fresh = await prepare()
+    const freshItem = fresh?.items.find((entry) => entry.key === itemKey)
+    const freshPr = freshItem?.prs.find((entry) => entry.number === prNumber)
+    if (freshItem !== undefined && freshPr !== undefined && applicable(freshItem, freshPr)) {
+      onReady(freshPr)
+    }
+  })()
 }
 
 function canReviewPr(item: IssueView, pr: PullRequestInfo): boolean {

@@ -6,10 +6,10 @@ $ eslint --max-warnings=0 .
 $ tsc -p tsconfig.json && tsc -p src/client/tsconfig.json
 $ depcruise src --config .dependency-cruiser.json
 
-✔ no dependency violations found (99 modules, 351 dependencies cruised)
+✔ no dependency violations found (102 modules, 361 dependencies cruised)
 
 $ node scripts/check-file-size.ts
-文件大小检查通过：174 个文件都不超过 1 MB
+文件大小检查通过：181 个文件都不超过 1 MB
 $ vitest run --coverage
 
  RUN  v5.1.0 D:/workspaces/dsh-issue-panel
@@ -21,82 +21,108 @@ Your app (or one of its dependencies) is using an outdated JSX transform. Update
 stderr | src/client/issue-board.test.tsx
 Your app (or one of its dependencies) is using an outdated JSX transform. Update to the modern JSX transform for faster performance: https://react.dev/link/new-jsx-transform
 
+stderr | src/client/app.test.tsx
+Your app (or one of its dependencies) is using an outdated JSX transform. Update to the modern JSX transform for faster performance: https://react.dev/link/new-jsx-transform
+
 stderr | src/client/issue-row.test.tsx
 Your app (or one of its dependencies) is using an outdated JSX transform. Update to the modern JSX transform for faster performance: https://react.dev/link/new-jsx-transform
 
-stderr | src/client/app.test.tsx
+ ✓ |client| src/client/use-issue-panel.test.tsx (5 tests) 765ms
+stderr | src/client/pr-card.test.tsx > PrCard > 请求评审通过面板对话框提交登录名
 Your app (or one of its dependencies) is using an outdated JSX transform. Update to the modern JSX transform for faster performance: https://react.dev/link/new-jsx-transform
 
 stderr | src/client/stage-actions.test.tsx > StageActions > 本地验收在面板对话框里输入可选备注，确认后提交 accept
 Your app (or one of its dependencies) is using an outdated JSX transform. Update to the modern JSX transform for faster performance: https://react.dev/link/new-jsx-transform
 
-stderr | src/client/pr-card.test.tsx > PrCard > 请求评审通过面板对话框提交登录名
+ ✓ |client| src/client/app.test.tsx (1 test) 822ms
+   ✓ App (1)
+     ✓ 顶部有 Issue、PR、Wiki、帮助、环境检查五个页签，帮助目前是置灰占位 816ms
+ ✓ |client| src/client/quick-button.test.tsx (5 tests) 1803ms
+   ✓ QuickButton (5)
+     ✓ 正面点击用主推 skill 开新会话，只预填提示词 874ms
+     ✓ 下拉里 聊聊 置顶，阶段技能匹配，阻塞的开工技能禁用 398ms
+ ✓ |client| src/client/pr-card.test.tsx (7 tests) 2055ms
+   ✓ PrCard (7)
+     ✓ 请求评审通过面板对话框提交登录名 1194ms
+ ✓ |client| src/client/stage-actions.test.tsx (7 tests) 2398ms
+   ✓ StageActions (7)
+     ✓ 本地验收在面板对话框里输入可选备注，确认后提交 accept 1504ms
+ ✓ |client| src/client/issue-row.test.tsx (26 tests) 4126ms
+   ✓ IssueRow (26)
+     ✓ 显示去前导零编号、两行元信息和相对更新时间 1184ms
+ ✓ |client| src/client/format.test.ts (3 tests) 15ms
+ ✓ |client| src/client/tree.test.ts (2 tests) 16ms
+stderr | src/client/issue-detail.test.tsx
 Your app (or one of its dependencies) is using an outdated JSX transform. Update to the modern JSX transform for faster performance: https://react.dev/link/new-jsx-transform
 
- ✓ |client| src/client/use-issue-panel.test.tsx (5 tests) 497ms
- ✓ |client| src/client/quick-button.test.tsx (5 tests) 789ms
-   ✓ QuickButton (5)
-     ✓ 正面点击用主推 skill 开新会话，只预填提示词 392ms
- ✓ |client| src/client/app.test.tsx (1 test) 591ms
-   ✓ App (1)
-     ✓ 顶部有 Issue、PR、Wiki、帮助、环境检查五个页签，帮助目前是置灰占位 587ms
- ✓ |client| src/client/stage-actions.test.tsx (7 tests) 1013ms
-   ✓ StageActions (7)
-     ✓ 本地验收在面板对话框里输入可选备注，确认后提交 accept 603ms
- ✓ |client| src/client/pr-card.test.tsx (7 tests) 1056ms
-   ✓ PrCard (7)
-     ✓ 请求评审通过面板对话框提交登录名 591ms
- ✓ |node| scripts/build-pipeline.test.ts (13 tests) 417ms
- ✓ |node| src/host/actions.test.ts (6 tests) 418ms
- ✓ |client| src/client/issue-row.test.tsx (26 tests) 2133ms
-   ✓ IssueRow (26)
-     ✓ 显示去前导零编号、两行元信息和相对更新时间 603ms
- ✓ |node| src/host/rpc.test.ts (3 tests) 125ms
- ✓ |node| src/adapters/local/read.test.ts (2 tests) 129ms
- ✓ |node| src/host/snapshot.test.ts (11 tests) 313ms
- ✓ |client| src/client/tree.test.ts (2 tests) 14ms
- ✓ |node| src/adapters/gitea/read.test.ts (3 tests) 119ms
- ✓ |client| src/client/format.test.ts (3 tests) 20ms
- ✓ |node| src/host/env-check.test.ts (2 tests) 151ms
- ✓ |node| src/host/snapshot-cache.test.ts (17 tests) 87ms
- ✓ |node| src/adapters/gitea/write.test.ts (8 tests) 99ms
- ✓ |node| src/core/stage.test.ts (43 tests) 48ms
- ✓ |node| src/core/local-records.test.ts (35 tests) 42ms
- ✓ |node| src/adapters/github/read.test.ts (3 tests) 28ms
- ✓ |node| src/adapters/github/write.test.ts (10 tests) 30ms
- ✓ |node| src/host/snapshot-persistence.test.ts (4 tests) 48ms
- ✓ |node| src/protocol/pr-review.test.ts (9 tests) 15ms
- ✓ |node| src/adapters/gitea/connection.test.ts (5 tests) 16ms
- ✓ |node| src/core/command.test.ts (2 tests) 9ms
- ✓ |client| src/client/issue-board.test.tsx (11 tests) 5255ms
+ ✓ |node| scripts/build-pipeline.test.ts (13 tests) 2695ms
+   ✓ 构建管线 (3)
+     ✓ 宿主产物是按文档加载的具名导出 ESM 1254ms
+     ✓ 开发模式的客户端产物带外壳和能定位到 TSX 的 source map 806ms
+     ✓ 生产模式的客户端产物不带 source map 593ms
+ ✓ |client| src/client/issue-detail.test.tsx (1 test) 506ms
+   ✓ IssueDetail (1)
+     ✓ 详情页展示快照 warnings，能看到写后刷新失败与回退警告 501ms
+ ✓ |node| src/host/snapshot.test.ts (11 tests) 336ms
+ ✓ |node| src/host/env-check.test.ts (2 tests) 462ms
+   ✓ runEnvCheck (2)
+     ✓ Gitea 声明会解析 remote、使用令牌并验证仓库访问 356ms
+ ✓ |node| src/adapters/gitea/read.test.ts (3 tests) 199ms
+ ✓ |node| src/adapters/local/read.test.ts (2 tests) 716ms
+   ✓ readLocalItems (2)
+     ✓ 读取可选的标签与里程碑，去重并支持别名 394ms
+     ✓ 标题开头重复文件编号时去掉，编号不匹配时不误删 317ms
+ ✓ |node| src/adapters/gitea/write.test.ts (8 tests) 148ms
+ ✓ |node| src/host/snapshot-cache.test.ts (18 tests) 202ms
+ ✓ |node| src/core/stage.test.ts (43 tests) 55ms
+ ✓ |node| src/host/rpc.test.ts (3 tests) 572ms
+ ✓ |node| src/core/local-records.test.ts (35 tests) 36ms
+ ✓ |client| src/client/issue-board.test.tsx (11 tests) 9374ms
    ✓ IssueBoard (11)
-     ✓ 默认未关闭桶，顶部是紧凑工作区 hero，不再有旧的布局与开关 1361ms
-     ✓ 状态筛选项独立计数；待收尾保留祖先但只显示命中的票 957ms
-     ✓ 五个状态筛选共用一个连体按钮组，全部显示所有状态的票 475ms
-     ✓ 搜索只匹配标题或编号；命中子票保留祖先，空结果可清除筛选 540ms
-     ✓ 指派人与里程碑都是单选下拉，默认项、未指派和无里程碑齐全，条件取交集 547ms
-     ✓ 树形父票可以折叠和展开，回归仍只保留树形 339ms
-     ✓ 按看板容器宽度切换窄栏三行，拖宽后恢复宽栏两行 463ms
-(node:11400) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+     ✓ 默认未关闭桶，顶部是紧凑工作区 hero，不再有旧的布局与开关 2804ms
+     ✓ 状态筛选项独立计数；待收尾保留祖先但只显示命中的票 1568ms
+     ✓ 五个状态筛选共用一个连体按钮组，全部显示所有状态的票 841ms
+     ✓ 搜索只匹配标题或编号；命中子票保留祖先，空结果可清除筛选 839ms
+     ✓ 指派人与里程碑都是单选下拉，默认项、未指派和无里程碑齐全，条件取交集 785ms
+     ✓ 树形父票可以折叠和展开，回归仍只保留树形 471ms
+     ✓ 按看板容器宽度切换窄栏三行，拖宽后恢复宽栏两行 710ms
+     ✓ 折叠后搜索命中的子票仍会展开祖先，让命中行可见 482ms
+     ✓ 没有新会话能力时禁用登记；刷新中时刷新按钮不可点 333ms
+ ✓ |node| src/adapters/github/write.test.ts (10 tests) 30ms
+ ✓ |node| src/host/actions.test.ts (6 tests) 3999ms
+   ✓ runAction（本地） (6)
+     ✓ 验收写入文件和 git 用户名，紧接着关票把 Status 改成 resolved 672ms
+     ✓ 打回必须有原因，不合法时文件保持不变 711ms
+     ✓ 拒绝本地不支持的认领与未到阶段的关票 1408ms
+     ✓ 写前实时读取失败时不调用写接口也不改文件 501ms
+     ✓ 写成功后刷新最新快照失败仍按成功返回，带警告并使缓存失效 380ms
+     ✓ 校验失败前会先实时读取一次快照 322ms
+ ✓ |node| src/adapters/github/read.test.ts (3 tests) 30ms
+ ✓ |node| src/adapters/gitea/connection.test.ts (5 tests) 22ms
+ ✓ |node| src/protocol/pr-review.test.ts (9 tests) 18ms
+ ✓ |node| src/core/command.test.ts (2 tests) 12ms
+ ✓ |node| src/host/snapshot-persistence.test.ts (4 tests) 55ms
+(node:9284) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
 (Use `node --trace-deprecation ...` to show where the warning was created)
- ✓ |node| scripts/release-contract.test.ts (8 tests) 15464ms
+ ✓ |node| scripts/release-contract.test.ts (8 tests) 47476ms
    ✓ 发布载荷 (6)
-     ✓ 安装后的包导出具名 name/inject/apply，且没有默认导出 318ms
-     ✓ npm 接受的就是这一份 tarball 1098ms
+     ✓ 安装后的包导出具名 name/inject/apply，且没有默认导出 1826ms
+     ✓ npm 接受的就是这一份 tarball 23507ms
 
- Test Files  27 passed (27)
-      Tests  251 passed (251)
-   Start at  18:14:03
-   Duration  20.61s (tests 54%, environment 32%, import 10%, worker 3%, transform 1%)
+ Test Files  28 passed (28)
+      Tests  253 passed (253)
+   Start at  18:28:41
+   Duration  104.20s (environment 59%, import 20%, tests 18%, transform 1%, worker 1%)
 
-    Isolate  27 workers spawned · ~1.08s startup each (spawn + environment, per file)
-             at least ~3.08s faster with isolate: false — reuses workers across files instead of one per file
+Environment  |client| jsdom was created 10 times · 254.42s total, 71% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
 
  % Coverage report from v8
 -------------------|---------|----------|---------|---------|-------------------
 File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
 -------------------|---------|----------|---------|---------|-------------------
-All files          |   76.93 |     65.4 |   76.66 |   79.08 |                   
+All files          |   77.81 |    66.35 |   78.53 |      80 |                   
  adapters/gitea    |   84.69 |    72.66 |   93.05 |   88.85 |                   
   connection.ts    |   76.06 |    72.52 |   86.66 |   81.37 | ...93-199,214,220 
   http.ts          |    82.6 |    58.33 |      75 |   86.36 | 48,63-68          
@@ -108,7 +134,7 @@ All files          |   76.93 |     65.4 |   76.66 |   79.08 |
  adapters/local    |   80.91 |    63.38 |    90.9 |   85.58 |                   
   read.ts          |   80.34 |    63.07 |   89.47 |   84.69 | ...78,185-187,218 
   write.ts         |   85.71 |    66.66 |     100 |    92.3 | 14                
- client            |   76.51 |    61.75 |    69.2 |    78.4 |                   
+ client            |   78.52 |    64.63 |   72.61 |   80.44 |                   
   action-colors.ts |     100 |      100 |     100 |     100 |                   
   ...on-dialog.tsx |   96.66 |    84.61 |     100 |     100 | 56,89-102,115     
   action-runner.ts |    92.3 |       75 |     100 |     100 | 29-41             
@@ -117,9 +143,9 @@ All files          |   76.93 |     65.4 |   76.66 |   79.08 |
   format.ts        |   92.85 |    77.77 |     100 |     100 | 22-24,31,39,50    
   icons.tsx        |     100 |       75 |     100 |     100 | 221               
   index.tsx        |       0 |        0 |       0 |       0 | 67-160            
-  issue-board.tsx  |   94.05 |    92.59 |   85.71 |   94.31 | ...69-372,407-410 
-  ...l-records.tsx |       0 |        0 |       0 |       0 | 10-11             
-  issue-detail.tsx |       0 |        0 |       0 |       0 | 45-218            
+  issue-board.tsx  |      95 |    94.23 |    87.8 |    95.4 | 361-364,399-402   
+  ...l-records.tsx |   66.66 |       50 |     100 |      50 | 11                
+  issue-detail.tsx |   69.56 |    40.62 |   57.14 |   68.18 | ...75,207,219-220 
   issue-filters.ts |    93.1 |    81.57 |     100 |   95.34 | 32-33             
   ...ist-styles.ts |     100 |      100 |     100 |     100 |                   
   ...row-labels.ts |     100 |    77.77 |     100 |     100 | 70-71,77-80       
@@ -127,13 +153,14 @@ All files          |   76.93 |     65.4 |   76.66 |   79.08 |
   issue-row.tsx    |   92.77 |    91.76 |   96.15 |   96.05 | 92-94             
   ...tus-styles.ts |     100 |      100 |     100 |     100 |                   
   ...cord-list.tsx |       0 |        0 |       0 |       0 | 12-67             
-  messages.ts      |   71.87 |      100 |   70.96 |   70.96 | ...57,182,194-196 
-  pr-card.tsx      |   91.11 |    86.36 |   85.18 |   90.24 | 141-142,233-241   
+  messages.ts      |      75 |      100 |   74.19 |   74.19 | ...57,181,193-195 
+  pr-card.tsx      |   90.69 |    88.88 |      84 |      90 | 133-134,221-229   
   prompts.ts       |    87.5 |    66.66 |     100 |   85.71 | 7                 
   quick-button.tsx |   90.74 |    82.85 |   81.81 |   91.66 | 107-110,128-131   
   rpc.ts           |       0 |        0 |       0 |       0 | 23-74             
   session.ts       |   63.63 |      100 |   66.66 |      70 | 15,20-21          
-  ...e-actions.tsx |   70.58 |    69.23 |      64 |   72.72 | 50-60,142-162,176 
+  ...-warnings.tsx |     100 |      100 |     100 |     100 |                   
+  ...e-actions.tsx |   70.58 |    76.92 |      64 |   72.72 | 50-60,142-162,176 
   styles.ts        |     100 |      100 |     100 |     100 |                   
   tree.ts          |   93.75 |     92.3 |     100 |   97.14 | 69                
   ...ssue-panel.ts |   85.71 |    70.83 |     100 |      92 | 36-37,47-48       
@@ -142,16 +169,17 @@ All files          |   76.93 |     65.4 |   76.66 |   79.08 |
   command.ts       |     100 |      100 |     100 |     100 |                   
   local-records.ts |     100 |    97.18 |     100 |     100 | 51,174            
   stage.ts         |     100 |    99.13 |     100 |     100 | 152               
- host              |   56.02 |    44.19 |   67.64 |   57.96 |                   
+ host              |   56.48 |    43.46 |   68.26 |   58.48 |                   
   actions.ts       |    30.7 |    22.14 |   42.85 |   34.23 | ...01,217-286,295 
   command.ts       |       0 |        0 |       0 |       0 | 10-68             
   dsh-types.ts     |       5 |     8.33 |      20 |    7.14 | 99-121            
   env-check.ts     |   74.46 |       45 |    90.9 |   71.42 | ...13-119,131-136 
   index.ts         |       0 |        0 |       0 |       0 | 20-84             
   rpc.ts           |   56.86 |       60 |      60 |    61.9 | ...72,110,119-143 
-  ...shot-cache.ts |   96.42 |    92.18 |   96.66 |   97.02 | 90,249,343        
+  ...shot-cache.ts |   97.36 |    88.88 |   96.77 |   98.05 | 89,335            
   ...ersistence.ts |   97.14 |     87.5 |     100 |     100 | 137               
-  snapshot.ts      |   76.74 |       75 |   83.33 |   78.78 | 34,36-37,78-81    
+  snapshot.ts      |   76.19 |       75 |      80 |   78.78 | 32,34-35,76-79    
+  tracker-doc.ts   |     100 |      100 |     100 |     100 |                   
  host/skills       |       0 |        0 |       0 |       0 |                   
   define.ts        |       0 |      100 |       0 |       0 | 9                 
   flow-anything.ts |       0 |      100 |     100 |       0 | 4                 

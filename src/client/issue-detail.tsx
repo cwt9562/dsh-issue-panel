@@ -14,6 +14,7 @@ import { IssueDetailRecords } from './issue-detail-records.tsx'
 import { M } from './messages.ts'
 import { PrCard } from './pr-card.tsx'
 import { QuickButton } from './quick-button.tsx'
+import { SnapshotWarnings } from './snapshot-warnings.tsx'
 import { StageActions } from './stage-actions.tsx'
 import {
   CHIP_STYLE,
@@ -64,6 +65,7 @@ export function IssueDetail(props: IssueDetailProps): React.ReactElement {
         onBack={onBack}
         primaryLabel={primaryLabelFor(item.derived.primarySkill)}
       />
+      <SnapshotWarnings warnings={snapshot.warnings} />
       <DetailReasons item={item} />
       <DetailBody item={item} />
       <DetailRelations item={item} labelOf={(key) => describeKey(byKey, key)} />

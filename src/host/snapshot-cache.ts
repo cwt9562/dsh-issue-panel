@@ -1,15 +1,10 @@
 /** 快照缓存：持久化最近成功快照，按 TTL 命中，刷新失败回退旧快照。 */
 import { createHash } from 'node:crypto'
-import { readFile } from 'node:fs/promises'
-import { join, resolve } from 'node:path'
+import { resolve } from 'node:path'
 
 import { buildIssueViews, withLinkedChildren } from '../core/stage.ts'
-import {
-  ISSUE_TRACKER_DOC,
-  type IssueView,
-  type WorkItem,
-  type WorkflowSnapshot,
-} from '../protocol/workflow.ts'
+import type { IssueView, WorkItem, WorkflowSnapshot } from '../protocol/workflow.ts'
+import { readTrackerDeclaration } from './tracker-doc.ts'
 
 export const SNAPSHOT_CACHE_TTL_MS = 60 * 60 * 1000
 export const SNAPSHOT_CACHE_LIMIT = 50
@@ -64,9 +59,14 @@ interface CacheState {
   readonly fingerprintOf: (workspaceRoot: string) => Promise<string>
   readonly records: Map<string, CachedSnapshotRecord>
   readonly inFlight: Map<string, Promise<WorkflowSnapshot>>
-  readonly latestFetch: Map<string, number>
-  sequence: number
+  readonly invalidated: Set<string>
   persistence: SnapshotPersistence | undefined
+}
+
+interface CacheTarget {
+  readonly workspaceRoot: string
+  readonly normalizedRoot: string
+  readonly key: string
 }
 
 export function createSnapshotCache(options: SnapshotCacheOptions): SnapshotCacheService {
@@ -78,8 +78,7 @@ export function createSnapshotCache(options: SnapshotCacheOptions): SnapshotCach
     fingerprintOf: options.trackerFingerprint ?? trackerFingerprint,
     records: new Map(),
     inFlight: new Map(),
-    latestFetch: new Map(),
-    sequence: 0,
+    invalidated: new Set(),
     persistence: options.persistence,
   }
   return {
@@ -97,16 +96,18 @@ async function getSnapshot(
   workspaceRoot: string,
   request?: SnapshotCacheRequest,
 ): Promise<WorkflowSnapshot> {
-  const normalizedRoot = normalizeWorkspaceRoot(workspaceRoot)
-  const key = cacheKey(normalizedRoot)
+  const target = targetOf(workspaceRoot)
+  const { normalizedRoot, key } = target
   const force = request?.force === true
   const fingerprint = await state.fingerprintOf(workspaceRoot)
   let record = state.records.get(normalizedRoot)
   if (record === undefined || force || !isFresh(record, state.now(), state.ttlMs)) {
-    const stored = await readPersisted(state, key)
-    if (stored !== undefined && (record === undefined || stored.fetchedAt > record.fetchedAt)) {
-      record = stored
-      remember(state, normalizedRoot, stored)
+    if (!state.invalidated.has(normalizedRoot)) {
+      const stored = await readPersisted(state, key)
+      if (stored !== undefined && (record === undefined || stored.fetchedAt > record.fetchedAt)) {
+        record = stored
+        remember(state, normalizedRoot, stored)
+      }
     }
   }
   if (record !== undefined && record.trackerFingerprint !== fingerprint) {
@@ -117,7 +118,7 @@ async function getSnapshot(
     return snapshotFromRecord(record, workspaceRoot)
   }
   try {
-    return await fetchLive(state, workspaceRoot, normalizedRoot, key, fingerprint)
+    return await fetchLive(state, target, fingerprint)
   } catch (error: unknown) {
     if (record === undefined) throw error
     return snapshotFromRecord(record, workspaceRoot, refreshFailedWarning(record.fetchedAt, error))
@@ -128,42 +129,30 @@ async function refreshLiveSnapshot(
   state: CacheState,
   workspaceRoot: string,
 ): Promise<WorkflowSnapshot> {
-  const normalizedRoot = normalizeWorkspaceRoot(workspaceRoot)
+  const target = targetOf(workspaceRoot)
   const fingerprint = await state.fingerprintOf(workspaceRoot)
-  return fetchLive(
-    state,
-    workspaceRoot,
-    normalizedRoot,
-    cacheKey(normalizedRoot),
-    fingerprint,
-    true,
-  )
+  return fetchLive(state, target, fingerprint)
 }
 
 async function invalidateSnapshot(state: CacheState, workspaceRoot: string): Promise<void> {
-  const normalizedRoot = normalizeWorkspaceRoot(workspaceRoot)
-  await forget(state, normalizedRoot, cacheKey(normalizedRoot))
+  const target = targetOf(workspaceRoot)
+  await forget(state, target.normalizedRoot, target.key)
 }
 
 function fetchLive(
   state: CacheState,
-  workspaceRoot: string,
-  normalizedRoot: string,
-  key: string,
+  target: CacheTarget,
   fingerprint: string,
-  alwaysStart = false,
 ): Promise<WorkflowSnapshot> {
-  if (!alwaysStart) {
-    const running = state.inFlight.get(normalizedRoot)
-    if (running !== undefined) return running
-  }
-  const sequence = ++state.sequence
-  state.latestFetch.set(normalizedRoot, sequence)
+  const { workspaceRoot, normalizedRoot, key } = target
+  const running = state.inFlight.get(normalizedRoot)
+  if (running !== undefined) return running
   const promise = (async (): Promise<WorkflowSnapshot> => {
     const live = await state.loadLive(workspaceRoot)
     const fresh: WorkflowSnapshot = { ...live, fromCache: false }
     const backend = fresh.backend
-    if (backend !== 'local' && state.latestFetch.get(normalizedRoot) === sequence) {
+    if (backend !== 'local') {
+      state.invalidated.delete(normalizedRoot)
       const record = recordFromSnapshot(fresh, backend, normalizedRoot, fingerprint)
       remember(state, normalizedRoot, record)
       await persist(state, key, record)
@@ -196,8 +185,10 @@ async function forget(state: CacheState, root: string, key: string): Promise<voi
   if (state.persistence === undefined) return
   try {
     await state.persistence.delete(key)
+    state.invalidated.delete(root)
   } catch {
     // 持久层清理失败不影响本次读取；内存条目已经移除。
+    state.invalidated.add(root)
   }
 }
 
@@ -233,6 +224,11 @@ function normalizeWorkspaceRoot(workspaceRoot: string): string {
   return resolve(workspaceRoot)
 }
 
+function targetOf(workspaceRoot: string): CacheTarget {
+  const normalizedRoot = normalizeWorkspaceRoot(workspaceRoot)
+  return { workspaceRoot, normalizedRoot, key: cacheKey(normalizedRoot) }
+}
+
 function cacheKey(normalizedRoot: string): string {
   return createHash('sha256').update(normalizedRoot).digest('hex')
 }
@@ -242,12 +238,8 @@ function isFresh(record: CachedSnapshotRecord, current: number, ttlMs: number): 
 }
 
 async function trackerFingerprint(workspaceRoot: string): Promise<string> {
-  try {
-    const content = await readFile(join(workspaceRoot, ISSUE_TRACKER_DOC), 'utf8')
-    return createHash('sha256').update(content).digest('hex')
-  } catch {
-    return 'missing'
-  }
+  const content = await readTrackerDeclaration(workspaceRoot)
+  return content === undefined ? 'missing' : createHash('sha256').update(content).digest('hex')
 }
 
 function recordFromSnapshot(
