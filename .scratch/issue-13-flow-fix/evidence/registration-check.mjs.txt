@@ -126,7 +126,10 @@ check('开启 autoWorktree 时 flow-fix 与 flow-impl 都注入 worktree 规则'
 })
 check('开启 autoWorktree 时 flow-fix 仍保留诊断、确认、认领与恢复规则', () => {
   assert.match(onFix, /## 诊断与修复方案/)
-  assert.match(onFix, /用户确认前：不改任何标签、不改 assignee、不改代码/)
+  assert.match(
+    onFix,
+    /用户确认前：不改任何标签（诊断阶段按需设置 needs-info 除外）、不改 assignee、不改代码/,
+  )
   assert.match(onFix, /--add-assignee @me/)
   assert.match(onFix, /## 中断后恢复/)
   assert.match(onFix, /\/flow-verify/)
