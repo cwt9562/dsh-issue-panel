@@ -189,6 +189,10 @@ export const M = {
     chat: (ref: string, title: string): string => `聊聊 ${ref}「${title}」`,
     skill: (skill: string, ref: string, title: string): string => `/${skill} ${ref}「${title}」`,
   },
+  nextSteps: {
+    title: '下一步建议',
+    dismiss: '收起建议',
+  },
   rpc: {
     httpFailed: (status: number): string => `请求失败（HTTP ${String(status)}）`,
     badResponse: '宿主返回了无法识别的响应',

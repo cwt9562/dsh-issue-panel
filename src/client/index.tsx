@@ -1,8 +1,11 @@
 /** DIP 的客户端入口：注册右侧页签，并通过 uiWorkspace 只预填新会话、不自动发送。 */
 import * as React from 'react'
 
+import { NEXT_STEPS_LANG } from '../protocol/next-steps.ts'
 import { PLUGIN_NAME, TAB_ID, TAB_KIND } from '../protocol/workflow.ts'
 import { App } from './app.tsx'
+import { HideNextStepsFence } from './next-steps-fence.tsx'
+import { NextStepsStrip } from './next-steps-strip.tsx'
 import { M } from './messages.ts'
 import { createPanelClient } from './rpc.ts'
 import { createSessionStore, type StartSession } from './session.ts'
@@ -13,11 +16,18 @@ interface ClientContextLike {
   effect(setup: () => () => void, label?: string): unknown
 }
 
+interface SlotRegisterOptions {
+  readonly name: string
+  readonly key?: string
+  readonly id?: string
+  readonly order?: number
+}
+
 interface SlotsLike {
   inject(name: string, factory: () => () => void): () => void
-  register(
-    options: { readonly name: string; readonly key: string },
-    component: React.ComponentType<TaskTabProps>,
+  register<P extends object>(
+    options: SlotRegisterOptions,
+    component: React.ComponentType<P>,
   ): () => void
 }
 
@@ -139,6 +149,42 @@ export function apply(ctx: ClientContextLike): void {
       `${PLUGIN_NAME}: tab title`,
     )
   })
+  ctx.inject(['slots'], (scope) => {
+    const slots = readSlots(scope.get('slots'))
+    if (slots === undefined) {
+      console.warn(`[${PLUGIN_NAME}] slots unavailable; next-step suggestions not registered.`)
+      return
+    }
+    registerNextStepsSlots(scope, slots)
+  })
+}
+
+/** 注册隐藏建议块的 fence 层与输入框上方的建议条；slot 未声明时由 slots.inject 等待。 */
+function registerNextStepsSlots(scope: ClientContextLike, slots: SlotsLike): void {
+  scope.effect(
+    () =>
+      slots.inject('conversation.chat.markdown.fence', () =>
+        slots.register(
+          {
+            name: 'conversation.chat.markdown.fence',
+            id: 'issue-panel.hide-next-steps',
+            key: NEXT_STEPS_LANG,
+          },
+          HideNextStepsFence,
+        ),
+      ),
+    `${PLUGIN_NAME}: hide next steps fence`,
+  )
+  scope.effect(
+    () =>
+      slots.inject('conversation.input.dock', () =>
+        slots.register(
+          { name: 'conversation.input.dock', id: 'issue-panel.next-steps', order: 15 },
+          NextStepsStrip,
+        ),
+      ),
+    `${PLUGIN_NAME}: next steps strip`,
+  )
 }
 
 function readSlots(value: unknown): SlotsLike | undefined {
