@@ -15,7 +15,7 @@
 ## 一次性 GitHub / Gitea 工作区演练
 
 - `dry-run-backends.md`：GitHub 与 Gitea 后端工作区演练摘要；使用一次性工作区内的本地 `gh` / `tea` 桩。
-- `dry-run-backends/`：仓库外的桩记录复制回来的 `calls.log`、实际写入的 tracker 文件与无票核对输出。
+- `dry-run-backends/`：仓库外的桩记录复制回来的调用日志（`.calls.txt`）、实际写入的 tracker 文件与无票核对输出。
 - 覆盖：明确缺陷/增强的成功建票、缺失远端类型标签、单边界映射（只缺一个角色）和创建命令返回 422 的失败路径。
 
 这些后端是本地桩，不是真实 GitHub/Gitea 服务；因此不验证真实远端 API、认证或权限行为。
