@@ -1,4 +1,5 @@
 import type { SkillRegistrationLike } from '../dsh-types.ts'
+import { NEXT_STEPS_CONVENTION } from './next-steps-convention.ts'
 
 /** 所有 flow-* 技能共用的用户提问等待规则，防止有限超时后用 pending 继续流程。 */
 const ASK_WAIT_RULE = [
@@ -12,7 +13,7 @@ const ASK_WAIT_RULE = [
   '- 调用返回 `pending` 不是用户回答、同意或跳过；收到 `pending` 时停止推进，等待用户针对原问题的真实回复后再继续。',
 ].join('\n')
 
-/** 所有 flow-* 运行时技能的公共外壳。 */
+/** 所有 flow-* 运行时技能的公共外壳：先追加提问等待规则，再追加下一步建议块约定。 */
 export function defineSkill(
   name: string,
   description: string,
@@ -21,7 +22,7 @@ export function defineSkill(
   return {
     name,
     description,
-    content: `${content.trimEnd()}\n\n${ASK_WAIT_RULE}`,
+    content: `${content.trimEnd()}\n\n${ASK_WAIT_RULE}\n\n${NEXT_STEPS_CONVENTION}`,
     source: 'runtime',
   }
 }

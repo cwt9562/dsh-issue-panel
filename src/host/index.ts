@@ -12,6 +12,7 @@ import {
   type DshContext,
 } from './dsh-types.ts'
 import { createRpcFetchHandler, createRpcHandler } from './rpc.ts'
+import { readSessionProjections, registerNextStepsProjection } from './next-steps.ts'
 import { registerFlowSkills } from './skills/index.ts'
 import { createSnapshotCache } from './snapshot-cache.ts'
 import { createDshSnapshotPersistence } from './snapshot-persistence.ts'
@@ -85,5 +86,14 @@ export function apply(rawCtx: unknown): void {
       },
       `${PLUGIN_NAME}: snapshot cache`,
     )
+  })
+
+  ctx.inject(['sessionProjections'], (scope) => {
+    const projections = readSessionProjections(scope.get('sessionProjections'))
+    if (projections === undefined) {
+      logger.warn('%s', 'sessionProjections 服务不可用，下一步建议投影未注册。')
+      return
+    }
+    registerNextStepsProjection(projections, logger)
   })
 }
