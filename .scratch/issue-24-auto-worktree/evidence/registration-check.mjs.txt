@@ -1,0 +1,76 @@
+import assert from 'node:assert/strict'
+import { apply, Config } from '../lib/index.js'
+
+let failed = 0
+function check(name, fn) {
+  try { fn(); console.log(`PASS ${name}`) } catch (error) { failed++; console.log(`FAIL ${name}: ${error.message}`) }
+}
+
+check('Config 默认 autoWorktree=false', () => assert.equal(Config.parse({}).autoWorktree, false))
+check('Config 接受 autoWorktree=true', () => assert.equal(Config.parse({ autoWorktree: true }).autoWorktree, true))
+check('Config 拒绝非布尔 autoWorktree', () => {
+  assert.equal(Config.safeParse({ autoWorktree: 'true' }).success, false)
+  assert.equal(Config.safeParse({ autoWorktree: 1 }).success, false)
+})
+
+function registerWith(rawConfig) {
+  const registered = new Map()
+  const logger = { info() {}, warn() {}, error() {} }
+  const registry = {
+    register(skill) { registered.set(skill.name, skill); return () => registered.delete(skill.name) },
+    list() { return Promise.resolve([...registered.keys()].map((name) => ({ name }))) },
+  }
+  const subprocess = { resolveExecutable: () => Promise.resolve('unused'), spawn: () => { throw new Error('unused') } }
+  const scope = {
+    get(name) { return name === 'skills' ? registry : undefined },
+    inject(deps, cb) { if (deps.includes('skills')) cb(scope); return undefined },
+    effect(setup) { return setup() },
+  }
+  const ctx = {
+    logger: () => logger,
+    get(name) { return name === 'subprocess' ? subprocess : undefined },
+    inject(deps, cb) { if (deps.includes('skills')) cb(scope); return undefined },
+    effect(setup) { return setup() },
+  }
+  apply(ctx, rawConfig)
+  return registered
+}
+
+const off = registerWith(undefined)
+const on = registerWith({ autoWorktree: true })
+const offImpl = off.get('flow-impl')?.content ?? ''
+const onImpl = on.get('flow-impl')?.content ?? ''
+
+check('默认注册 11 个技能', () => assert.equal(off.size, 11))
+check('默认 flow-impl 保持原提示词且不含 worktree', () => {
+  assert.ok(!/worktree/i.test(offImpl))
+  assert.match(offImpl, /不要自动验收、不要合并或关票/)
+})
+check('开启后仍注册 11 个技能', () => assert.equal(on.size, 11))
+check('开启后其他技能内容不变', () => assert.equal(off.get('flow-to-spec')?.content, on.get('flow-to-spec')?.content))
+check('开启后 flow-impl 含自动 worktree 规则', () => {
+  assert.match(onImpl, /自动 worktree/)
+  assert.match(onImpl, /<type>\/<N>-<slug>/)
+  assert.match(onImpl, /\.agents\/worktrees\/<type>\/<N>-<slug>/)
+  assert.match(onImpl, /slug 必填/)
+  assert.match(onImpl, /bug 标签 → fix/)
+  assert.match(onImpl, /enhancement → feat/)
+  assert.match(onImpl, /chore/)
+  assert.match(onImpl, /默认用父票作为主票/)
+  assert.match(onImpl, /单独建 worktree/)
+  assert.match(onImpl, /已经在目标 worktree/)
+  assert.match(onImpl, /同名分支已存在但还没有 worktree/)
+  assert.match(onImpl, /不删除、不覆盖/)
+  assert.match(onImpl, /git fetch origin main/)
+  assert.match(onImpl, /fetch 失败 → 停下报错，不创建 worktree，也不要退回旧的本地 main/)
+  assert.match(onImpl, /enter_worktree\(\{ name: '<type>\/<N>-<slug>', from: 'origin\/<默认分支>' \}\)/)
+  assert.match(onImpl, /git worktree add \.agents\/worktrees\/<type>\/<N>-<slug> -b <type>\/<N>-<slug> origin\/<默认分支>/)
+  assert.match(onImpl, /git push[\s\S]{0,40}gh pr create/)
+})
+check('开启后仍保留向用户提问无限等待规则', () => {
+  assert.match(onImpl, /timeout: -1/)
+  assert.match(onImpl, /pending/)
+})
+
+console.log(`RESULT: ${failed === 0 ? 'ALL PASS' : failed + ' FAILED'}`)
+process.exitCode = failed === 0 ? 0 : 1

@@ -45,6 +45,7 @@ export const flowSetup = defineSkill(
 - 分析约定：flow-triage-grill 在证据明确表明类型标反时，将其替换为另一个映射类型，并在分析记录写明依据。
 - 不新增状态标签，沿用已有分诊标签。GitHub 与 Gitea 阶段由 assignee、PR、review 推导；本地由 Status 与交付/验收记录推导。
 - commit 属于实现阶段；PR 是实现出口；验收绑在当前 PR head；结票负责 merge 与 close。别人实现时验收必做；代码评审是验收的可选部分，不单独开阶段。
+- worktree（插件配置 autoWorktree 默认关闭，开启后在 /flow-impl 开始改代码前触发）：主票用票号 N 与标题生成的必填 slug，分支与 DSH name 为 <type>/<N>-<slug>，目录为 .agents/worktrees/<type>/<N>-<slug>；type 按 bug→fix、否则 enhancement→feat、否则 chore；子票默认继承父票，显式说“单独建 worktree”才用子票编号。先只 fetch 默认分支（本仓库 origin main），基于更新后的 origin/<默认分支> 创建，不改本地 main，fetch 失败停下不创建也不回退。DSH 有 enter_worktree 工具就用它创建并进入，没有就自己 git worktree add 且会话 cwd 不切换、后续命令在 worktree 目录执行。复用已存在且分支正确的 worktree 或同名分支（挂出复用），不重复 fetch/创建；路径被占、分支不对或已被其它 worktree 检出则停下报错，不删除、不覆盖、不强制切换；当前会话在另一张票的 worktree 中而目标不同则停下，提示回主检出新开会话。子票共用父票时不重新 fetch 或新建；在同一会话里 git push / gh pr create 保留 PR 自动关联。
 - 本地记录（主要中文，也识别英文标题与字段）：“## 交付”（Handoff）字段为 时间/改动/证据，可选 谁/备注；“## 验收”（Acceptance）字段为 时间/结论（通过或打回），可选 谁/备注。时间用 ISO 8601；改动和证据是仓库内路径，证据可放 .scratch/<feature>/evidence/。按时间排序；新的交付会让之前的验收作废；本地不要求 SHA。
 - 本地单人没有 assignee，不记录“实现中”，也不要求分支或 commit。
 - 向用户提问时必须无限等待：提问工具的 schema 没有 timeout 参数（默认阻塞模式）时正常调用、不传 timeout 参数；schema 提供 timeout 参数（timed 模式）时传 timeout: -1；未收到用户真实回答前不得继续依赖该回答的动作；pending 不是回答、同意或跳过，收到后应停止推进并等待用户真实回复。

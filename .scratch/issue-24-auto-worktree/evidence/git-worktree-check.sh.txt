@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+set -u
+fail=0
+step() { echo; echo "=== $1 ==="; }
+ok() { echo "PASS: $1"; }
+bad() { echo "FAIL: $1"; fail=1; }
+
+ROOT=$(mktemp -d)
+cleanup() { rm -rf "$ROOT"; }
+trap cleanup EXIT
+export GIT_AUTHOR_NAME=tester GIT_AUTHOR_EMAIL=tester@example.com
+export GIT_COMMITTER_NAME=tester GIT_COMMITTER_EMAIL=tester@example.com
+
+step "准备 origin/main 与本地 main"
+git init --bare -q -b main "$ROOT/origin.git"
+git clone -q "$ROOT/origin.git" "$ROOT/seed"
+cd "$ROOT/seed"
+echo base > README.md
+git add README.md
+git commit -qm base
+git push -q origin main
+git clone -q "$ROOT/origin.git" "$ROOT/repo"
+cd "$ROOT/repo"
+git checkout -q main
+git -C "$ROOT/seed" checkout -q main
+echo latest > "$ROOT/seed/README.md"
+git -C "$ROOT/seed" commit -qam latest
+git -C "$ROOT/seed" push -q origin main
+MAIN_BEFORE=$(git rev-parse main)
+echo "local main before: $MAIN_BEFORE"
+echo "origin/main before fetch: $(git rev-parse origin/main)"
+
+step "新建：只 fetch origin main 并从 origin/main 建 worktree"
+git fetch origin main
+AFTER_FETCH_ORIGIN=$(git rev-parse origin/main)
+[ "$AFTER_FETCH_ORIGIN" = "$(git -C "$ROOT/seed" rev-parse HEAD)" ] && ok "fetch 后 origin/main 是最新提交" || bad "origin/main 未更新"
+[ "$(git rev-parse main)" = "$MAIN_BEFORE" ] && ok "本地 main 引用未变" || bad "本地 main 被改动"
+mkdir -p .agents/worktrees
+printf '*\n' > .agents/worktrees/.gitignore
+git worktree add ".agents/worktrees/feat/24-auto-worktree" -b "feat/24-auto-worktree" origin/main >/dev/null 2>&1 && ok "git worktree add 创建成功" || bad "创建失败"
+WT="$ROOT/repo/.agents/worktrees/feat/24-auto-worktree"
+[ -d "$WT" ] && ok "目录 .agents/worktrees/feat/24-auto-worktree 存在" || bad "目录缺失"
+[ "$(git -C "$WT" rev-parse --abbrev-ref HEAD)" = "feat/24-auto-worktree" ] && ok "分支名 = feat/24-auto-worktree" || bad "分支名不对"
+[ "$(git -C "$WT" rev-parse HEAD)" = "$AFTER_FETCH_ORIGIN" ] && ok "基点 = 更新后的 origin/main" || bad "基点不对"
+[ "$(git rev-parse main)" = "$MAIN_BEFORE" ] && ok "创建后本地 main 仍未变" || bad "本地 main 被移动"
+if [ -z "$(git status --porcelain)" ]; then ok "工作树池被 .gitignore 忽略，主检出保持干净"; else bad "主检出出现未跟踪文件：$(git status --porcelain)"; fi
+
+step "复用：已登记 worktree 可按路径识别"
+git worktree list --porcelain | grep -qF "feat/24-auto-worktree" && ok "git worktree list 含目标 worktree" || bad "worktree list 缺少目标"
+[ "$(git -C "$WT" rev-parse --abbrev-ref HEAD)" = "feat/24-auto-worktree" ] && ok "目标路径分支匹配，可复用" || bad "复用检查失败"
+
+step "分支已存在但无 worktree：用该分支挂出复用"
+cd "$ROOT/repo"
+git branch "feat/25-other" origin/main
+git worktree add ".agents/worktrees/feat/25-25-other" "feat/25-other" >/dev/null 2>&1 && ok "已有分支可直接 git worktree add 挂出" || bad "挂出已有分支失败"
+[ "$(git -C .agents/worktrees/feat/25-25-other rev-parse --abbrev-ref HEAD)" = "feat/25-other" ] && ok "挂出的 worktree 位于原分支" || bad "分支不对"
+
+step "冲突：路径存在但不是已登记 worktree"
+mkdir -p ".agents/worktrees/feat/26-conflict" && echo occupied > ".agents/worktrees/feat/26-conflict/file.txt"
+if git worktree add ".agents/worktrees/feat/26-conflict" -b "feat/26-conflict" origin/main >/dev/null 2>&1; then bad "占用路径竟然创建成功"; else ok "占用路径被 git 拒绝（预期）"; fi
+
+step "冲突：分支已被其它 worktree 检出"
+if git worktree add ".agents/worktrees/feat/24-duplicate" "feat/24-auto-worktree" >/dev/null 2>&1; then bad "重复检出竟然成功"; else ok "重复检出同名分支被拒绝（预期）"; fi
+
+step "fetch 失败：停下且不创建、不回退旧 main"
+cd "$ROOT/repo"
+git remote set-url origin "$ROOT/missing-origin.git"
+BEFORE_MAIN=$(git rev-parse main)
+if git fetch origin main >/dev/null 2>&1; then bad "fetch 竟然成功"; else ok "fetch 失败（预期）"; fi
+[ "$(git rev-parse main)" = "$BEFORE_MAIN" ] && ok "fetch 失败后本地 main 未变" || bad "本地 main 被改动"
+[ ! -e ".agents/worktrees/feat/27-fail" ] && ok "失败路径未创建" || bad "失败路径已存在"
+git remote set-url origin "$ROOT/origin.git"
+
+echo
+if [ "$fail" = 0 ]; then echo "RESULT: ALL PASS"; else echo "RESULT: FAILURES"; fi
+exit $fail

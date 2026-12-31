@@ -1,0 +1,40 @@
+
+=== 准备 origin/main 与本地 main ===
+warning: You appear to have cloned an empty repository.
+local main before: 87dd6efb2d46ad95d665840818b11a99c2565f96
+origin/main before fetch: 87dd6efb2d46ad95d665840818b11a99c2565f96
+
+=== 新建：只 fetch origin main 并从 origin/main 建 worktree ===
+From C:/Users/z7m/AppData/Local/Temp/tmp.aS1TJ0GahU/origin
+ * branch            main       -> FETCH_HEAD
+   87dd6ef..b9840aa  main       -> origin/main
+PASS: fetch 后 origin/main 是最新提交
+PASS: 本地 main 引用未变
+PASS: git worktree add 创建成功
+PASS: 目录 .agents/worktrees/feat/24-auto-worktree 存在
+PASS: 分支名 = feat/24-auto-worktree
+PASS: 基点 = 更新后的 origin/main
+PASS: 创建后本地 main 仍未变
+PASS: 工作树池被 .gitignore 忽略，主检出保持干净
+
+=== 复用：已登记 worktree 可按路径识别 ===
+PASS: git worktree list 含目标 worktree
+PASS: 目标路径分支匹配，可复用
+
+=== 分支已存在但无 worktree：用该分支挂出复用 ===
+branch 'feat/25-other' set up to track 'origin/main'.
+PASS: 已有分支可直接 git worktree add 挂出
+PASS: 挂出的 worktree 位于原分支
+
+=== 冲突：路径存在但不是已登记 worktree ===
+PASS: 占用路径被 git 拒绝（预期）
+
+=== 冲突：分支已被其它 worktree 检出 ===
+PASS: 重复检出同名分支被拒绝（预期）
+
+=== fetch 失败：停下且不创建、不回退旧 main ===
+PASS: fetch 失败（预期）
+PASS: fetch 失败后本地 main 未变
+PASS: 失败路径未创建
+
+RESULT: ALL PASS
