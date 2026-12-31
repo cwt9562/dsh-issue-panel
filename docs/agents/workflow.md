@@ -91,12 +91,13 @@ A ticket carrying the `bug` type label uses `/flow-fix` by default from
   stopping; when unsure it leaves the label and asks;
 - stops when the ticket has an unresolved blocker;
 - reproduces and diagnoses with `/diagnosing-bugs`, sets `needs-info` when the
-  reporter must supply information, and records `## 诊断与修复方案` on the
-  ticket: root cause, fix direction, verifiable acceptance criteria (including
-  reproduction and regression checks) and open unknowns. GitHub/Gitea use a
-  new comment; local Markdown appends a section;
+  reporter must supply information (the only status change allowed before
+  confirmation), and records `## 诊断与修复方案` on the ticket: root cause, fix
+  direction, verifiable acceptance criteria (including reproduction and
+  regression checks) and open unknowns. GitHub/Gitea use a new comment; local
+  Markdown appends a section;
 - gets the user's confirmation of the root cause, fix direction and acceptance
-  criteria before changing any label, assignee or code;
+  criteria before changing any other label, the assignee or code;
 - after confirmation replaces `needs-triage`/`needs-info` with exactly one
   `ready-for-*` (`ready-for-agent` when an AFK agent can finish, otherwise
   `ready-for-human`), claims an unassigned GitHub/Gitea ticket, and continues
