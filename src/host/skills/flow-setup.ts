@@ -44,6 +44,7 @@ export const flowSetup = defineSkill(
 - 登记约定：flow-to-issue 根据现状与需求自动推断 bug / enhancement；拿不准先问一次；建票成功时强制带恰好一个映射后的类型标签，状态仍为 needs-triage；映射缺失、任一角色无对应标签或映射标签不存在时停下，不猜默认值。
 - 分析约定：flow-triage-grill 在证据明确表明类型标反时，将其替换为另一个映射类型，并在分析记录写明依据。
 - 不新增状态标签，沿用已有分诊标签。GitHub 与 Gitea 阶段由 assignee、PR、review 推导；本地由 Status 与交付/验收记录推导。
+- 开工认领：flow-impl 在前置检查通过后、改代码前，对没有 assignee 的 GitHub/Gitea 工单把当前用户设为 assignee。GitHub 用 gh issue edit <编号> --add-assignee @me；Gitea 用 REST 的 assignees 接口，凭据先读 GITEA_TOKEN 其次 tea 登录配置，并明确当前登录名，不要打印令牌。已有 assignee 不改；不改任何状态标签（ready-for-agent / ready-for-human 保留）；认领失败说明原因并继续实现，不阻塞；本地 Markdown 跳过；面板下一次刷新后按 assignee 显示“实现中”。
 - commit 属于实现阶段；PR 是实现出口；验收绑在当前 PR head；结票负责 merge 与 close。别人实现时验收必做；代码评审是验收的可选部分，不单独开阶段。
 - worktree（插件配置 autoWorktree 默认关闭，开启后在 /flow-impl 开始改代码前触发）：主票用票号 N 与标题生成的必填 slug，分支与 DSH name 为 <type>/<N>-<slug>，目录为 .agents/worktrees/<type>/<N>-<slug>；type 按 bug→fix、否则 enhancement→feat、否则 chore；子票默认继承父票，显式说“单独建 worktree”才用子票编号。先只 fetch 默认分支（本仓库 origin main），基于更新后的 origin/<默认分支> 创建，不改本地 main，fetch 失败停下不创建也不回退。DSH 有 enter_worktree 工具就用它创建并进入，没有就自己 git worktree add 且会话 cwd 不切换、后续命令在 worktree 目录执行。复用已存在且分支正确的 worktree 或同名分支（挂出复用），不重复 fetch/创建；路径被占、分支不对或已被其它 worktree 检出则停下报错，不删除、不覆盖、不强制切换；当前会话在另一张票的 worktree 中而目标不同则停下，提示回主检出新开会话。子票共用父票时不重新 fetch 或新建；在同一会话里 git push / gh pr create 保留 PR 自动关联。
 - 本地记录（主要中文，也识别英文标题与字段）：“## 交付”（Handoff）字段为 时间/改动/证据，可选 谁/备注；“## 验收”（Acceptance）字段为 时间/结论（通过或打回），可选 谁/备注。时间用 ISO 8601；改动和证据是仓库内路径，证据可放 .scratch/<feature>/evidence/。按时间排序；新的交付会让之前的验收作废；本地不要求 SHA。

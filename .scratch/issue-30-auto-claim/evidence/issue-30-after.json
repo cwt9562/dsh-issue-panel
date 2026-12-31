@@ -1,0 +1,27 @@
+{
+  "assignees": [
+    {
+      "id": "MDQ6VXNlcjU2MDE3Mjc=",
+      "login": "cwt9562",
+      "name": "Thomas Chen",
+      "databaseId": 5601727
+    }
+  ],
+  "labels": [
+    {
+      "id": "LA_kwDOWfj-vM8AAAADKwAkvg",
+      "name": "enhancement",
+      "description": "New feature or request",
+      "color": "a2eeef"
+    },
+    {
+      "id": "LA_kwDOWfj-vM8AAAADL_cQNQ",
+      "name": "ready-for-agent",
+      "description": "Fully specified, ready for an AFK agent",
+      "color": "0e8a16"
+    }
+  ],
+  "number": 30,
+  "state": "OPEN",
+  "url": "https://github.com/cwt9562/dsh-issue-panel/issues/30"
+}

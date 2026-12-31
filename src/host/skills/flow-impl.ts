@@ -12,6 +12,16 @@ const BASE_CONTENT = `你负责“实现”一张已经定版的工单。先读 
 - 还有未关闭的 Blocked by → 报告并停。
 - 规格有疑问或范围要变 → 回 /flow-to-spec，或让用户定；不要悄悄扩张范围。
 
+开工认领：
+
+- 前置检查通过后、改代码前，先检查工单是否已有 assignee；已有 assignee 就静默跳过（不改派）；没有 assignee 时认领当前用户。
+- GitHub：没有 assignee 时执行 gh issue edit <编号> --add-assignee @me。
+- Gitea：没有 assignee 时，解析 origin 的 Gitea 主机与 owner/repo；凭据先读 GITEA_TOKEN，没有就读 tea 登录配置，不要打印或回显令牌；用认证的 GET <webBase>/api/v1/user 取得当前登录名，再 POST <webBase>/api/v1/repos/<owner>/<repo>/issues/<index>/assignees，请求体 {"assignees":["<登录名>"]}。
+- 认领只改 assignee；不要修改任何状态标签（ready-for-agent / ready-for-human 保持原样），不要新增标签或 workflow 状态。
+- 认领失败（权限不足、登录过期、网络错误、解析不到凭据或登录名等）时说明原因并继续实现，不要因此停下，也不要假装成功。
+- 本地 Markdown 没有 assignee，跳过认领。
+- 前置检查不通过而停下时不要认领。
+
 实现：
 
 - 遵循 Matt 的 implement：用 /tdd 在事先确认的接缝先红后绿；必要时用 /diagnosing-bugs；遵守仓库的类型检查、测试与 lint，经常跑单测，最后跑完整检查。

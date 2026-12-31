@@ -1,0 +1,26 @@
+{
+  "when": "before claim (2026-12-31T12:16:15+08:00)",
+  "assignees": [],
+  "labels": [
+    "enhancement",
+    "ready-for-agent"
+  ],
+  "stage": "ready",
+  "reasons": [
+    "标签 ready-for-agent / ready-for-human"
+  ]
+}
+{
+  "when": "after claim (2026-12-31T12:16:22+08:00)",
+  "assignees": [
+    "cwt9562"
+  ],
+  "labels": [
+    "enhancement",
+    "ready-for-agent"
+  ],
+  "stage": "in-progress",
+  "reasons": [
+    "已指派：@cwt9562"
+  ]
+}

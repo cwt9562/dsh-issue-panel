@@ -1,0 +1,20 @@
+# 真实 GitHub 工单 #30 的开工认领记录（命令在 D:/workspaces/dsh-issue-panel 执行）
+
+## 认领前：2026-12-31T12:16:15+08:00
+$ gh issue view 30 --json assignees,labels,state --jq '{assignees:[.assignees[].login],labels:[.labels[].name],state}'
+{"assignees":[],"labels":["enhancement","ready-for-agent"],"state":"OPEN"}
+
+## 认领命令：2026-12-31T12:16:20+08:00（GitHub API assigned 事件）
+$ gh issue edit 30 --add-assignee @me
+
+## 认领后：2026-12-31T12:16:22+08:00
+$ gh issue view 30 --json assignees,labels,state --jq '{assignees:[.assignees[].login],labels:[.labels[].name],state}'
+{"assignees":["cwt9562"],"labels":["enhancement","ready-for-agent"],"state":"OPEN"}
+
+## GitHub timeline 事件（证明 assigned 事件与 actor）
+$ gh api repos/cwt9562/dsh-issue-panel/issues/30/timeline --paginate --jq '.[] | select(.event=="assigned" or .event=="unassigned") | {event,created_at,actor:.actor.login,assignee:.assignee.login}'
+{"actor":"cwt9562","assignee":"cwt9562","created_at":"2026-12-31T04:16:20Z","event":"assigned"}
+
+## 生产代码 deriveStage 对上述真实信号的推导
+$ node derive-stage.ts
+见 derived-stage.txt：认领前 stage=ready（待实现），认领后 stage=in-progress（实现中）；标签始终是 enhancement + ready-for-agent。
