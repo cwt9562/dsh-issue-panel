@@ -23,6 +23,18 @@ function expectInfiniteWaitRule(text: string): void {
   expect(text).toMatch(/pending/i)
   expect(text).toMatch(/不是[^。\n]{0,20}(?:回答|同意|跳过)|not an answer|not[^.\n]{0,30}approval/i)
   expect(text).toMatch(/真实回答|real reply|user replies|user's real/i)
+  expect(text).toMatch(
+    /pending[\s\S]{0,200}?(?:停止推进|停止|stop)[\s\S]{0,80}?(?:等待|wait)[\s\S]{0,80}?(?:真实回复|真实回答|real reply)/i,
+  )
+  expect(text).toMatch(
+    /未收到[^。\n]*真实回答前[^。\n]*(?:不得|不能|不要|禁止)[^。\n]*(?:执行|继续|推进|下一步)|Do not perform[\s\S]{0,320}until\s+the\s+user\s+(?:replies|answers)/i,
+  )
+  expect(text).not.toMatch(
+    /pending[^。\n]{0,60}(?<![不未])(?:可以|允许)[^。\n]{0,20}(?:继续|推进)|pending[^.\n]{0,60}\b(?:may|can)\s+(?:continue|proceed)/i,
+  )
+  expect(text).not.toMatch(
+    /未收到[^。\n]*真实回答前[^。\n]*(?<![不未])(?:可以|允许)[^。\n]*(?:执行|继续|推进)/,
+  )
   expect(text).not.toMatch(/timeout\s*:\s*(?!-1\b)[1-9]\d*/)
 }
 
