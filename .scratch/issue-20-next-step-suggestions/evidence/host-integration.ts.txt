@@ -1,0 +1,87 @@
+import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
+
+const dshRoot = 'C:/Users/z7m/AppData/Local/Programs/DeepSeek Harness/resources/app.asar/dsh/node_modules'
+const mod = async (name: string) => import(pathToFileURL(join(dshRoot, name)).href)
+const { Context } = await mod('@deepseek-ai/cordis/lib/index.js')
+const skill = await mod('@deepseek-ai/dsh-skill/lib/index.js')
+const plugin = await import(pathToFileURL(join(process.cwd(), 'lib/index.js')).href)
+
+const routes = new Map<string, unknown>()
+const connection = {
+  fetch: {
+    register(route: { path: string; fetch: unknown }) {
+      routes.set(route.path, route.fetch)
+      return Promise.resolve()
+    },
+  },
+}
+const subprocess = {
+  resolveExecutable: (command: string) => Promise.resolve(command),
+  spawn: () => Promise.reject(new Error('unexpected spawn')), 
+}
+let captured: unknown
+const sessionProjections = {
+  register(definition: unknown) {
+    captured = definition
+    return Promise.resolve({})
+  },
+}
+
+const root = new Context()
+await root.use(skill.default as never)
+await root.use({
+  name: 'fake-services',
+  apply(ctx: { provide(name: string, value: unknown): void; logger: unknown }) {
+    ctx.provide('subprocess', subprocess)
+    ctx.provide('connection', connection)
+    ctx.provide('sessionProjections', sessionProjections)
+  },
+} as never)
+await root.use({ name: plugin.name, inject: plugin.inject, apply: plugin.apply } as never)
+for (let i = 0; i < 100 && (captured === undefined || !routes.has('/api/dsh-issue-panel')); i += 1) {
+  await new Promise((resolve) => setTimeout(resolve, 10))
+}
+
+const skills = root.get('skills') as {
+  list(options: { cwd: string }): Promise<{ name: string }[]>
+  get(name: string, options: { cwd: string }): Promise<{ content: string } | undefined>
+}
+const listed = (await skills.list({ cwd: process.cwd() })).map((entry) => entry.name)
+const flow = listed.filter((name) => name.startsWith('flow-'))
+console.log('listed flow skills:', flow.length, flow.sort().join(','))
+if (flow.length !== 11) throw new Error('expected 11 flow-* skills from built host plugin')
+const loaded = await skills.get('flow-to-issue', { cwd: process.cwd() })
+if (loaded === undefined) throw new Error('flow-to-issue not loadable')
+const hasBlock = loaded.content.includes('```dip-next-steps')
+const hasExample = loaded.content.includes('"suggestions"')
+console.log('flow-to-issue has dip-next-steps block:', hasBlock, 'has JSON example:', hasExample)
+if (!hasBlock || !hasExample) throw new Error('skill content lacks the convention')
+
+interface Definition {
+  key: string
+  stateVersion: number
+  init(header: unknown, inherited: number): unknown
+  apply(state: unknown, event: unknown): unknown
+  stateSchema: { parse(value: unknown): unknown }
+  wire: { viewSchema: { parse(value: unknown): unknown }; view(state: unknown): unknown }
+}
+if (captured === undefined) throw new Error('sessionProjections.register was not called')
+const def = captured as Definition
+console.log('projection registration:', { key: def.key, stateVersion: def.stateVersion, hasWire: typeof def.wire?.view === 'function' })
+if (def.key !== 'issuePanelNextSteps' || typeof def.wire?.view !== 'function') throw new Error('bad projection registration')
+let state = def.init({}, 0)
+if (def.wire.view(state) !== null) throw new Error('empty state must view as null')
+state = def.stateSchema.parse(state)
+const assistantText = '阶段收尾完成。\n\n```dip-next-steps\n{"suggestions":[{"label":"去定票","prompt":"/flow-to-spec #20「给出自动化的下一步建议」"},{"label":"聊聊","prompt":"聊聊 #20"}]}\n```\n'
+state = def.apply(state, { type: 'assistant/message', data: { message: { content: [{ type: 'text', text: assistantText }] } } })
+const view = def.wire.viewSchema.parse(def.wire.view(state)) as { suggestions: { label: string; prompt: string }[] }
+console.log('view after assistant wrap-up:', JSON.stringify(view))
+if (view.suggestions.length !== 2 || view.suggestions[0]?.label !== '去定票') throw new Error('suggestions not parsed')
+const same = def.apply(state, { type: 'turn/end', data: {} })
+if (same !== state) throw new Error('unrelated event must keep the same state reference')
+state = def.apply(state, { type: 'user/message', data: { content: [{ type: 'text', text: '/flow-to-spec' }] } })
+if (def.wire.view(state) !== null) throw new Error('user message must clear suggestions')
+console.log('view after user message:', def.wire.view(state))
+await root.fiber.dispose()
+console.log('HOST INTEGRATION PASSED')

@@ -1,0 +1,6 @@
+listed flow skills: 11 flow-anything,flow-assign,flow-close,flow-guide,flow-impl,flow-setup,flow-to-issue,flow-to-spec,flow-to-tickets,flow-triage-grill,flow-verify
+flow-to-issue has dip-next-steps block: true has JSON example: true
+projection registration: { key: 'issuePanelNextSteps', stateVersion: 1, hasWire: true }
+view after assistant wrap-up: {"suggestions":[{"label":"去定票","prompt":"/flow-to-spec #20「给出自动化的下一步建议」"},{"label":"聊聊","prompt":"聊聊 #20"}]}
+view after user message: null
+HOST INTEGRATION PASSED
