@@ -44,6 +44,7 @@ export const flowSetup = defineSkill(
 - 登记约定：flow-to-issue 根据现状与需求自动推断 bug / enhancement；拿不准先问一次；建票成功时强制带恰好一个映射后的类型标签，状态仍为 needs-triage；映射缺失、任一角色无对应标签或映射标签不存在时停下，不猜默认值。
 - 分析约定：flow-triage-grill 在证据明确表明类型标反时，将其替换为另一个映射类型，并在分析记录写明依据。
 - 不新增状态标签，沿用已有分诊标签。GitHub 与 Gitea 阶段由 assignee、PR、review 推导；本地由 Status 与交付/验收记录推导。
+- 开工认领：flow-impl 在前置检查通过后、改代码前，对没有 assignee 的 GitHub/Gitea 工单把当前用户设为 assignee。GitHub 用 gh issue edit <编号> --add-assignee @me；Gitea 用 REST 的 assignees 接口，凭据先读 GITEA_TOKEN 其次 tea 登录配置，并明确当前登录名，不要打印令牌。已有 assignee 不改；不改任何状态标签（ready-for-agent / ready-for-human 保留）；认领失败说明原因并继续实现，不阻塞；本地 Markdown 跳过；面板下一次刷新后按 assignee 显示“实现中”。
 - commit 属于实现阶段；PR 是实现出口；验收绑在当前 PR head；结票负责 merge 与 close。别人实现时验收必做；代码评审是验收的可选部分，不单独开阶段。
 - 本地记录（主要中文，也识别英文标题与字段）：“## 交付”（Handoff）字段为 时间/改动/证据，可选 谁/备注；“## 验收”（Acceptance）字段为 时间/结论（通过或打回），可选 谁/备注。时间用 ISO 8601；改动和证据是仓库内路径，证据可放 .scratch/<feature>/evidence/。按时间排序；新的交付会让之前的验收作废；本地不要求 SHA。
 - 本地单人没有 assignee，不记录“实现中”，也不要求分支或 commit。

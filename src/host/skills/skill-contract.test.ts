@@ -70,6 +70,32 @@ describe('flow-* 技能契约', () => {
     })
   })
 
+  describe('flow-impl', () => {
+    it('开工时自动认领无 assignee 的工单，不改状态标签，失败不阻塞', () => {
+      const content = skillContent(FLOW.impl)
+      const claim = paragraphsOf(content).find(
+        (paragraph) =>
+          paragraph.includes('--add-assignee @me') && paragraph.includes('GITEA_TOKEN'),
+      )
+
+      expect(claim).toBeDefined()
+      expect(claim).toMatch(/前置检查[^。\n]*通过后[^。\n]*改代码前[^。\n]*认领/)
+      expect(claim).toMatch(/已有\s*assignee[^。\n]*(跳过|不改|不覆盖)/)
+      expect(claim).toContain('--add-assignee @me')
+      expect(claim).toMatch(/Gitea[\s\S]*GITEA_TOKEN[\s\S]*tea/)
+      expect(claim).toMatch(/\/api\/v1\/user/)
+      expect(claim).toMatch(/\/api\/v1\/repos\/<owner>\/<repo>\/issues\/<index>\/assignees/)
+      expect(claim).toMatch(/assignees/)
+      expect(claim).toMatch(/不要打印|不得打印|不回显/)
+      expect(claim).toMatch(/不要[^。\n]*(修改|改|增删)[^。\n]*(状态标签|标签)/)
+      expect(claim).toMatch(/ready-for-agent[\s\S]*ready-for-human/)
+      expect(claim).toMatch(/认领失败[^。\n]*说明原因[^。\n]*继续实现/)
+      expect(claim).toMatch(/不要因此停下|不阻塞/)
+      expect(claim).toMatch(/本地[^。\n]*跳过认领/)
+      expect(claim).toMatch(/前置检查不通过[^。\n]*不要认领/)
+    })
+  })
+
   describe('流程文档与初始化约定', () => {
     it('流程文档包含登记推断、单类型强制、映射缺失停止与误分类纠正', () => {
       const content = readFileSync(
@@ -111,6 +137,38 @@ describe('flow-* 技能契约', () => {
       expect(content).toMatch(/(任一|每个|两个)(角色|类型)[^。\n]*(无|没有|缺|未)/)
       expect(content).toMatch(/flow-triage-grill/)
       expect(content).toMatch(/(标反|标错|错误)[^。\n]*(替换|改为|换成)/)
+    })
+
+    it('流程文档写明 flow-impl 开工自动认领与下一次刷新显示', () => {
+      const content = readFileSync(
+        new URL('../../../docs/agents/workflow.md', import.meta.url),
+        'utf8',
+      )
+      const paragraph = paragraphsOf(content).find(
+        (entry) => entry.includes('/flow-impl') && /claim/i.test(entry),
+      )
+
+      expect(paragraph).toBeDefined()
+      expect(paragraph).toContain('--add-assignee @me')
+      expect(paragraph).toMatch(/REST/)
+      expect(paragraph).toMatch(/assignees/)
+      expect(paragraph).toMatch(/failed claim/i)
+      expect(paragraph).toMatch(/does not block/i)
+      expect(paragraph).toMatch(/local Markdown/i)
+      expect(paragraph).toMatch(/next refresh/i)
+      expect(paragraph).toMatch(/60 seconds/)
+    })
+
+    it('初始化生成的流程约定包含 flow-impl 开工认领规则', () => {
+      const content = skillContent(FLOW.setup)
+
+      expect(content).toMatch(/开工认领|自动认领/)
+      expect(content).toContain('--add-assignee @me')
+      expect(content).toMatch(/REST[\s\S]*assignees|assignees[\s\S]*REST/)
+      expect(content).toMatch(/不要打印|不打印|不回显/)
+      expect(content).toMatch(/已有\s*assignee[^。\n]*(不改|跳过)/)
+      expect(content).toMatch(/ready-for-agent|状态标签/)
+      expect(content).toMatch(/本地[^。\n]*跳过/)
     })
   })
 })

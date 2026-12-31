@@ -56,6 +56,15 @@ The panel derives the stage from strong signals first:
 `needs-*` and `ready-for-*` labels describe readiness, not ownership. Keep
 `ready-for-*` when work starts; the assignee/PR signal shows that it started.
 
+`/flow-impl` claims the ticket for the current user at start when it has no
+assignee: GitHub via `gh issue edit <n> --add-assignee @me`; Gitea via the REST
+`assignees` endpoint after resolving the current login and credentials without
+printing the token. Existing assignees and status labels are left untouched.
+A failed claim is reported and does not block implementation; local Markdown has
+no assignee and skips the claim. After the claim, the panel derives **实现中** on
+its next refresh (at most 60 seconds while the list is visible; returning to the
+list, the page becoming visible again, or a manual refresh is immediate).
+
 ## PR acceptance
 
 Acceptance is bound to a revision. A PR is accepted only when at least one

@@ -1,0 +1,40 @@
+import { deriveStage } from 'file:///D:/workspaces/dsh-issue-panel/src/core/stage.ts'
+
+const base = {
+  key: 'github:30',
+  ref: '#30',
+  number: 30,
+  title: 'flow-impl 开工时自动认领工单，让面板立即显示实现中',
+  url: 'https://github.com/cwt9562/dsh-issue-panel/issues/30',
+  body: '',
+  state: 'open',
+  labels: ['enhancement', 'ready-for-agent'],
+  milestone: null,
+  author: 'cwt9562',
+  parent: null,
+  children: [],
+  blockedCount: 0,
+  createdAt: null,
+  updatedAt: null,
+  closedAt: null,
+  source: 'github',
+  localStatus: null,
+  records: [],
+  prs: [],
+}
+
+for (const snapshot of [
+  { when: 'before claim (2026-12-31T12:16:15+08:00)', assignees: [] },
+  { when: 'after claim (2026-12-31T12:16:22+08:00)', assignees: ['cwt9562'] },
+]) {
+  const item = { ...base, assignees: snapshot.assignees }
+  const byKey = new Map([[item.key, item]])
+  const derived = deriveStage(item, byKey)
+  console.log(
+    JSON.stringify(
+      { when: snapshot.when, assignees: snapshot.assignees, labels: base.labels, stage: derived.stage, reasons: derived.reasons },
+      null,
+      2,
+    ),
+  )
+}
