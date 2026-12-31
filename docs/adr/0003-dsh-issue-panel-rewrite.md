@@ -42,8 +42,7 @@ signals.
 - Inherited snapshot caches, preference keys, source modules, historical docs and the
   packaged skill files are not part of the current tree.
 - GitLab can be added later behind a new read/write adapter; it is not supported yet.
-- PR, Wiki and 教程 tabs, insights, timeline/evidence galleries, auto-refresh and a
-  persisted cache remain follow-up work.
+- PR and Wiki tabs, insights, timeline/evidence galleries remain follow-up work.
 - `docs/agents/workflow.md` and this ADR describe the current system; the DIP UI design
   archive records the panel-specific decisions and screenshots.
 
@@ -61,3 +60,10 @@ snapshots: the host now keeps a read-only, 1-hour-TTL snapshot cache per workspa
 DSH user-level storage (with in-memory fallback), while the ticket system remains the
 single source of truth, manual refresh always reads remotely, and writes always read
 fresh state before validating. The rest of this ADR remains in force.
+
+## Update — list auto-refresh
+
+[ADR 0005](0005-list-auto-refresh.md) adds list-only automatic refresh on top of ADR 0004's
+snapshot cache: every 60 seconds while the list is visible, pausing when hidden, on other
+tabs or in issue detail, with an immediate forced refresh on return. The rest of this ADR
+remains in force.
