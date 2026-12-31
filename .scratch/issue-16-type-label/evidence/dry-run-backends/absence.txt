@@ -1,0 +1,7 @@
+Backend scenarios with no created tracker issue:
+=== gh-missing-label tracker files ===
+calls.log present
+=== gh-partial-mapping tracker files ===
+no calls.log (no backend command was run)
+=== gh-write-failure tracker files ===
+calls.log present

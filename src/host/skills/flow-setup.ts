@@ -41,7 +41,7 @@ export const flowSetup = defineSkill(
 
 - 阶段：登记 → [分析] → 定票 → [拆票] → [指派] → 实现 → [验收] → 结票；方括号可选。
 - 技能入口：flow-to-issue、flow-triage-grill、flow-to-spec、flow-to-tickets、flow-assign、flow-impl、flow-verify、flow-close、flow-setup、flow-guide、flow-anything。
-- 登记约定：flow-to-issue 根据现状与需求自动推断 bug / enhancement；拿不准先问一次；建票成功时强制带恰好一个映射后的类型标签，状态仍为 needs-triage；映射缺失或映射标签不存在时停下，不猜默认值。
+- 登记约定：flow-to-issue 根据现状与需求自动推断 bug / enhancement；拿不准先问一次；建票成功时强制带恰好一个映射后的类型标签，状态仍为 needs-triage；映射缺失、任一角色无对应标签或映射标签不存在时停下，不猜默认值。
 - 分析约定：flow-triage-grill 在证据明确表明类型标反时，将其替换为另一个映射类型，并在分析记录写明依据。
 - 不新增状态标签，沿用已有分诊标签。GitHub 与 Gitea 阶段由 assignee、PR、review 推导；本地由 Status 与交付/验收记录推导。
 - commit 属于实现阶段；PR 是实现出口；验收绑在当前 PR head；结票负责 merge 与 close。别人实现时验收必做；代码评审是验收的可选部分，不单独开阶段。

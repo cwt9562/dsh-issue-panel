@@ -9,23 +9,23 @@ $ depcruise src --config .dependency-cruiser.json
 ✔ no dependency violations found (92 modules, 314 dependencies cruised)
 
 $ node scripts/check-file-size.ts
-文件大小检查通过：176 个文件都不超过 1 MB
+文件大小检查通过：180 个文件都不超过 1 MB
 $ vitest run --coverage
 
  RUN  v5.1.0 D:/workspaces/dsh-issue-panel-16
       Coverage enabled with v8
 
- ✓ |client| src/client/tree.test.ts (2 tests) 14ms
-stderr | src/client/issue-board.test.tsx
+ ✓ |client| src/client/format.test.ts (3 tests) 14ms
+stderr | src/client/app.test.tsx
 Your app (or one of its dependencies) is using an outdated JSX transform. Update to the modern JSX transform for faster performance: https://react.dev/link/new-jsx-transform
 
 stderr | src/client/quick-button.test.tsx
 Your app (or one of its dependencies) is using an outdated JSX transform. Update to the modern JSX transform for faster performance: https://react.dev/link/new-jsx-transform
 
-stderr | src/client/app.test.tsx
+stderr | src/client/issue-row.test.tsx
 Your app (or one of its dependencies) is using an outdated JSX transform. Update to the modern JSX transform for faster performance: https://react.dev/link/new-jsx-transform
 
-stderr | src/client/issue-row.test.tsx
+stderr | src/client/issue-board.test.tsx
 Your app (or one of its dependencies) is using an outdated JSX transform. Update to the modern JSX transform for faster performance: https://react.dev/link/new-jsx-transform
 
 stderr | src/client/stage-actions.test.tsx > StageActions > 本地验收在面板对话框里输入可选备注，确认后提交 accept
@@ -34,59 +34,64 @@ Your app (or one of its dependencies) is using an outdated JSX transform. Update
 stderr | src/client/pr-card.test.tsx > PrCard > 请求评审通过面板对话框提交登录名
 Your app (or one of its dependencies) is using an outdated JSX transform. Update to the modern JSX transform for faster performance: https://react.dev/link/new-jsx-transform
 
- ✓ |client| src/client/app.test.tsx (1 test) 524ms
+ ✓ |client| src/client/app.test.tsx (1 test) 566ms
    ✓ App (1)
-     ✓ 顶部有 Issue、PR、Wiki、帮助、环境检查五个页签，帮助目前是置灰占位 520ms
- ✓ |client| src/client/pr-card.test.tsx (4 tests) 819ms
-   ✓ PrCard (4)
-     ✓ 请求评审通过面板对话框提交登录名 607ms
- ✓ |client| src/client/quick-button.test.tsx (5 tests) 799ms
-   ✓ QuickButton (5)
-     ✓ 正面点击用主推 skill 开新会话，只预填提示词 381ms
- ✓ |client| src/client/stage-actions.test.tsx (4 tests) 869ms
+     ✓ 顶部有 Issue、PR、Wiki、帮助、环境检查五个页签，帮助目前是置灰占位 560ms
+ ✓ |client| src/client/stage-actions.test.tsx (4 tests) 966ms
    ✓ StageActions (4)
-     ✓ 本地验收在面板对话框里输入可选备注，确认后提交 accept 601ms
- ✓ |node| src/adapters/local/read.test.ts (2 tests) 183ms
- ✓ |node| src/host/snapshot.test.ts (11 tests) 331ms
- ✓ |node| scripts/build-pipeline.test.ts (13 tests) 424ms
- ✓ |client| src/client/format.test.ts (3 tests) 14ms
- ✓ |client| src/client/issue-row.test.tsx (26 tests) 2424ms
+     ✓ 本地验收在面板对话框里输入可选备注，确认后提交 accept 661ms
+ ✓ |client| src/client/pr-card.test.tsx (4 tests) 1081ms
+   ✓ PrCard (4)
+     ✓ 请求评审通过面板对话框提交登录名 813ms
+ ✓ |client| src/client/quick-button.test.tsx (5 tests) 1153ms
+   ✓ QuickButton (5)
+     ✓ 正面点击用主推 skill 开新会话，只预填提示词 602ms
+ ✓ |node| src/host/snapshot.test.ts (11 tests) 196ms
+ ✓ |client| src/client/issue-row.test.tsx (26 tests) 2511ms
    ✓ IssueRow (26)
-     ✓ 显示去前导零编号、两行元信息和相对更新时间 698ms
- ✓ |node| src/adapters/gitea/read.test.ts (3 tests) 117ms
- ✓ |node| src/host/env-check.test.ts (2 tests) 140ms
- ✓ |node| src/host/actions.test.ts (3 tests) 550ms
+     ✓ 显示去前导零编号、两行元信息和相对更新时间 687ms
+ ✓ |node| src/host/actions.test.ts (3 tests) 755ms
    ✓ runAction（本地） (3)
-     ✓ 拒绝本地不支持的认领与未到阶段的关票 345ms
- ✓ |node| src/adapters/gitea/write.test.ts (8 tests) 123ms
- ✓ |node| src/core/stage.test.ts (43 tests) 59ms
- ✓ |node| src/core/local-records.test.ts (35 tests) 42ms
- ✓ |node| src/adapters/github/write.test.ts (10 tests) 24ms
- ✓ |node| src/adapters/github/read.test.ts (3 tests) 28ms
- ✓ |node| src/adapters/gitea/connection.test.ts (5 tests) 21ms
- ✓ |node| src/core/command.test.ts (2 tests) 12ms
- ✓ |node| src/protocol/pr-review.test.ts (9 tests) 18ms
- ✓ |node| src/host/skills/skill-contract.test.ts (5 tests) 16ms
- ✓ |client| src/client/issue-board.test.tsx (11 tests) 4837ms
+     ✓ 拒绝本地不支持的认领与未到阶段的关票 478ms
+ ✓ |node| scripts/build-pipeline.test.ts (13 tests) 937ms
+   ✓ 构建管线 (3)
+     ✓ 宿主产物是按文档加载的具名导出 ESM 507ms
+     ✓ 开发模式的客户端产物带外壳和能定位到 TSX 的 source map 327ms
+ ✓ |client| src/client/tree.test.ts (2 tests) 15ms
+ ✓ |node| src/adapters/local/read.test.ts (2 tests) 306ms
+ ✓ |node| src/host/env-check.test.ts (2 tests) 223ms
+ ✓ |node| src/adapters/gitea/read.test.ts (3 tests) 128ms
+ ✓ |node| src/core/stage.test.ts (43 tests) 75ms
+ ✓ |node| src/adapters/gitea/write.test.ts (8 tests) 113ms
+ ✓ |node| src/core/local-records.test.ts (35 tests) 38ms
+ ✓ |node| src/adapters/github/read.test.ts (3 tests) 25ms
+ ✓ |node| src/adapters/github/write.test.ts (10 tests) 54ms
+ ✓ |node| src/adapters/gitea/connection.test.ts (5 tests) 19ms
+ ✓ |node| src/protocol/pr-review.test.ts (9 tests) 20ms
+ ✓ |node| src/host/skills/skill-contract.test.ts (5 tests) 19ms
+ ✓ |node| src/core/command.test.ts (2 tests) 11ms
+ ✓ |client| src/client/issue-board.test.tsx (11 tests) 6110ms
    ✓ IssueBoard (11)
-     ✓ 默认未关闭桶，顶部是紧凑工作区 hero，不再有旧的布局与开关 1406ms
-     ✓ 状态筛选项独立计数；待收尾保留祖先但只显示命中的票 975ms
-     ✓ 五个状态筛选共用一个连体按钮组，全部显示所有状态的票 490ms
-     ✓ 搜索只匹配标题或编号；命中子票保留祖先，空结果可清除筛选 597ms
-     ✓ 指派人与里程碑都是单选下拉，默认项、未指派和无里程碑齐全，条件取交集 521ms
-(node:572) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+     ✓ 默认未关闭桶，顶部是紧凑工作区 hero，不再有旧的布局与开关 1738ms
+     ✓ 状态筛选项独立计数；待收尾保留祖先但只显示命中的票 997ms
+     ✓ 五个状态筛选共用一个连体按钮组，全部显示所有状态的票 495ms
+     ✓ 搜索只匹配标题或编号；命中子票保留祖先，空结果可清除筛选 712ms
+     ✓ 指派人与里程碑都是单选下拉，默认项、未指派和无里程碑齐全，条件取交集 690ms
+     ✓ 树形父票可以折叠和展开，回归仍只保留树形 376ms
+     ✓ 按看板容器宽度切换窄栏三行，拖宽后恢复宽栏两行 340ms
+(node:16500) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
 (Use `node --trace-deprecation ...` to show where the warning was created)
- ✓ |node| scripts/release-contract.test.ts (8 tests) 12118ms
+ ✓ |node| scripts/release-contract.test.ts (8 tests) 9625ms
    ✓ 发布载荷 (6)
-     ✓ npm 接受的就是这一份 tarball 1255ms
+     ✓ npm 接受的就是这一份 tarball 1788ms
 
  Test Files  24 passed (24)
       Tests  218 passed (218)
-   Start at  10:53:47
-   Duration  18.46s (tests 52%, environment 34%, import 9%, worker 3%, transform 1%)
+   Start at  11:25:47
+   Duration  15.96s (tests 47%, environment 38%, import 10%, worker 4%, transform 1%)
 
-    Isolate  24 workers spawned · ~1.14s startup each (spawn + environment, per file)
-             at least ~2.76s faster with isolate: false — reuses workers across files instead of one per file
+    Isolate  24 workers spawned · ~1.42s startup each (spawn + environment, per file)
+             at least ~3.44s faster with isolate: false — reuses workers across files instead of one per file
 
  % Coverage report from v8
 -------------------|---------|----------|---------|---------|-------------------

@@ -113,10 +113,10 @@ recommendation and waits for an answer before creating the ticket. A successful
 registration creates the ticket with `needs-triage` (GitHub/Gitea label, or local
 `Status: needs-triage` plus the mapped type in `Labels:`) and exactly one type
 label from `triage-labels.md`; it never leaves the type empty or adds both. If
-the mapping is missing, unreadable, or the mapped label does not exist on the
-tracker, registration stops and reports what is missing instead of guessing a
-default or creating labels. It still does not analyse, design, split, assign or
-set `ready-for-*`.
+the mapping is missing, unreadable, lacks either the bug or enhancement role,
+or the mapped label does not exist on the tracker, registration stops and
+reports what is missing instead of guessing a default or creating labels. It
+still does not analyse, design, split, assign or set `ready-for-*`.
 
 During analysis, `/flow-triage-grill` checks the type label. When the evidence
 clearly shows it is wrong, it replaces the label with the other mapped type and
