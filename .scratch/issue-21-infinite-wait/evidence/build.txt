@@ -1,0 +1,4 @@
+$ node scripts/build.ts
+构建完成：0.1.0
+  lib/index.js
+  lib/client.js

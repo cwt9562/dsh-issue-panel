@@ -1,0 +1,20 @@
+Node: v24.22.3
+Registered flow skills: 11
+- flow-to-issue: infinite-wait=ok timeout--1=ok blocking-no-timeout-param=ok blocking-do-not-pass-timeout=ok pending-not-answer=ok waits-before-next-step=ok
+- flow-triage-grill: infinite-wait=ok timeout--1=ok blocking-no-timeout-param=ok blocking-do-not-pass-timeout=ok pending-not-answer=ok waits-before-next-step=ok
+- flow-to-spec: infinite-wait=ok timeout--1=ok blocking-no-timeout-param=ok blocking-do-not-pass-timeout=ok pending-not-answer=ok waits-before-next-step=ok
+- flow-to-tickets: infinite-wait=ok timeout--1=ok blocking-no-timeout-param=ok blocking-do-not-pass-timeout=ok pending-not-answer=ok waits-before-next-step=ok
+- flow-assign: infinite-wait=ok timeout--1=ok blocking-no-timeout-param=ok blocking-do-not-pass-timeout=ok pending-not-answer=ok waits-before-next-step=ok
+- flow-impl: infinite-wait=ok timeout--1=ok blocking-no-timeout-param=ok blocking-do-not-pass-timeout=ok pending-not-answer=ok waits-before-next-step=ok
+- flow-verify: infinite-wait=ok timeout--1=ok blocking-no-timeout-param=ok blocking-do-not-pass-timeout=ok pending-not-answer=ok waits-before-next-step=ok
+- flow-close: infinite-wait=ok timeout--1=ok blocking-no-timeout-param=ok blocking-do-not-pass-timeout=ok pending-not-answer=ok waits-before-next-step=ok
+- flow-setup: infinite-wait=ok timeout--1=ok blocking-no-timeout-param=ok blocking-do-not-pass-timeout=ok pending-not-answer=ok waits-before-next-step=ok
+- flow-guide: infinite-wait=ok timeout--1=ok blocking-no-timeout-param=ok blocking-do-not-pass-timeout=ok pending-not-answer=ok waits-before-next-step=ok
+- flow-anything: infinite-wait=ok timeout--1=ok blocking-no-timeout-param=ok blocking-do-not-pass-timeout=ok pending-not-answer=ok waits-before-next-step=ok
+Definitions match registered: true
+workflow.md rule: {"infinite-wait":true,"timeout--1":true,"blocking-no-timeout-param":true,"blocking-do-not-pass-timeout":true,"pending-not-answer":true,"waits-before-next-step":true}
+flow-setup generated workflow section rule: {"infinite-wait":true,"timeout--1":true,"blocking-no-timeout-param":true,"blocking-do-not-pass-timeout":true,"pending-not-answer":true,"waits-before-next-step":true}
+lib/index.js exists: true
+lib/index.js contains rule heading: true
+lib/index.js contains timeout: -1: true
+lib/index.js contains all 11 skill names: true
