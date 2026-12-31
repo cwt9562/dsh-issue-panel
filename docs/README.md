@@ -32,6 +32,8 @@ Other docs:
 
 - [CONTRIBUTING.md](../CONTRIBUTING.md) — development and release guide
 - [ADR 0003](adr/0003-dsh-issue-panel-rewrite.md) — the rewrite decision for DIP
+- [ADR 0004](adr/0004-persisted-snapshot-cache.md) — persistent snapshot cache and write safety
+- [ADR 0005](adr/0005-list-auto-refresh.md) — list-only 60-second auto-refresh
 - [DIP UI design archive](design/2026-12-28-issue-panel-redesign/README.md) — decisions,
   screenshots and historical prototypes from the panel redesign
 

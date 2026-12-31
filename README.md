@@ -134,8 +134,9 @@ storage (falling back to memory when that service is unavailable), so reopening 
 panel within the TTL does not read remotely. The **刷新** button always reads current
 state, every write first forces a fresh read, and opening a write confirmation dialog
 uses a forced fresh snapshot. If an expired or forced refresh fails, the last successful
-snapshot is shown with a warning. Local Markdown is never cached, and there is still no
-background auto-refresh.
+snapshot is shown with a warning. Local Markdown is never cached. While the issue list is
+visible, the panel forces a live snapshot every 60 seconds; auto-refresh pauses when the
+page is hidden, on other top tabs, or in issue detail, and refreshes immediately on return.
 
 A parent ticket with children is an **总票**: it shows progress and stays on 聊聊 while any
 child is open; once all children close it becomes **待结票** with `/flow-close` as primary.
