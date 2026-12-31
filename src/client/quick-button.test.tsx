@@ -112,4 +112,30 @@ describe('QuickButton', () => {
       'target',
     ])
   })
+
+  it('flow-fix 作为主推时显示修复与 bug 图标', () => {
+    const onStart = vi.fn()
+    const item = githubIssue({
+      title: '修复登录',
+      derived: makeDerived('ready', {
+        primarySkill: FLOW.fix,
+        skillOptions: [FLOW.fix, 'diagnosing-bugs'],
+      }),
+    })
+    render(<QuickButton item={item} canStartSession onStartSession={onStart} />)
+
+    const main = screen.getByRole('button', { name: '修复' })
+    expect(main.querySelector('svg')?.getAttribute('data-icon')).toBe('bug')
+    fireEvent.click(main)
+    expect(onStart).toHaveBeenCalledWith('/flow-fix #42「修复登录」')
+
+    fireEvent.click(screen.getByRole('button', { name: '选择技能' }))
+    const items = within(screen.getByRole('menu')).getAllByRole('menuitem')
+    expect(items.map((entry) => entry.textContent)).toEqual(['聊聊', '修复', '诊断'])
+    expect(items.map((entry) => entry.querySelector('svg')?.getAttribute('data-icon'))).toEqual([
+      'message',
+      'bug',
+      'bug',
+    ])
+  })
 })

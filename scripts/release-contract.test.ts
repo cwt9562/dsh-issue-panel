@@ -152,6 +152,7 @@ describe('发布载荷', () => {
     for (const skill of [
       'flow-to-issue',
       'flow-triage-grill',
+      'flow-fix',
       'flow-to-spec',
       'flow-to-tickets',
       'flow-assign',

@@ -24,7 +24,7 @@ const NEUTRAL_SKILLS: ReadonlySet<string> = new Set([
 ])
 
 export function actionCategory(skill: string): ActionCategory {
-  if (skill === FLOW.impl) return 'impl'
+  if (skill === FLOW.impl || skill === FLOW.fix) return 'impl'
   if (VERIFY_SKILLS.has(skill)) return 'verify'
   if (NEUTRAL_SKILLS.has(skill)) return 'neutral'
   return 'plan'

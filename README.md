@@ -40,19 +40,22 @@ The Issue tab is a workflow board:
   the third row even when the ticket has no tags. A root leaf gets no empty arrow gutter;
   only parent rows reserve the 16px slot for their arrow, and child rows sit 8px deeper
   per level. Wide rows keep their original two lines, 14px depth step and toggle slot.
-- The row status label follows the derived stage and agrees with the quick button on the
-  same row: 待分析 / 待补充 → 分析, 待实现 / 待人工 / 实现中 → 实现, 待验收 →
-  验收, 待结票 → 结票, 总票 / 已关闭 / 已废弃 → 聊聊. At the ready stage the tracker still
+- The row status label follows the derived stage: 待分析, 待补充, 待实现 / 待人工,
+  实现中, 待验收, 待结票, 总票, 已关闭, 已废弃. At the ready stage the tracker still
   distinguishes `ready-for-agent` → 待实现 and `ready-for-human` → 待人工; rows
-  without a status label show the derived stage. Types and other tags keep their original
-  text, and hovering a status shows the raw tracker status label.
+  without a status label show the derived stage. For generic tickets the quick button
+  reads 分析 / 实现 / 验收 / 结票 / 聊聊 to match the stage; bug tickets keep the same
+  status labels but their quick button reads 修复 (`/flow-fix`). Types and other tags
+  keep their original text, and hovering a status shows the raw tracker status label.
 - A **登记** button that opens a new session with `/flow-to-issue` prefilled.
 - **One quick button per ticket.** Its front is the primary skill for the current stage;
   clicking it opens a new session with that skill prefilled. The arrow opens a menu with
   **聊聊 first**, then the flow and helper skills that match this stage. The prompt only
   contains the skill gesture, ticket reference and title. Nothing is sent automatically.
   The main button, arrow and menu items carry icons. Starting work is disabled while an
-  unresolved blocker exists.
+  unresolved blocker exists. For a `bug` ticket the primary is `/flow-fix` in
+  待分析/待补充/待实现/实现中, and its menu keeps 聊聊 plus helper skills only; generic flow
+  skills remain available when typed explicitly.
 
 Click a ticket's reference or title to see the derived stage and its reasons, the next step, the ticket body,
 parent/children, associated pull requests (head, checks, review verdict), local delivery
@@ -68,19 +71,20 @@ documents and the `flow-*` skills. It can be rechecked at any time.
 
 The plugin registers these runtime skills:
 
-| Skill               | Chinese label | Purpose                                                                         |
-| ------------------- | ------------- | ------------------------------------------------------------------------------- |
-| `flow-to-issue`     | 登记          | Capture the original situation and request; create a `needs-triage` ticket only |
-| `flow-triage-grill` | 分析          | Check facts, interview for decisions, diagnose and explore                      |
-| `flow-to-spec`      | 定票          | Restate the request, confirm it, publish the spec and acceptance criteria       |
-| `flow-to-tickets`   | 拆票          | Split the spec into independently deliverable tickets and blocking edges        |
-| `flow-assign`       | 指派          | Set the implementer and the right `ready-for-*` label                           |
-| `flow-impl`         | 实现          | TDD, end-to-end evidence, commits and a PR or local handoff                     |
-| `flow-verify`       | 验收          | Verify a fixed revision against the criteria; accept or reject                  |
-| `flow-close`        | 结票          | Merge the accepted revision, then close the ticket                              |
-| `flow-setup`        | 初始化        | Incrementally add DIP docs on top of an existing Matt setup                     |
-| `flow-guide`        | 导航          | Read-only answers about the next step or skill                                  |
-| `flow-anything`     | —             | Chat dispatcher: advances one stage, then stops at the next human gate          |
+| Skill               | Chinese label | Purpose                                                                                      |
+| ------------------- | ------------- | -------------------------------------------------------------------------------------------- |
+| `flow-to-issue`     | 登记          | Capture the original situation and request; create a `needs-triage` ticket only              |
+| `flow-triage-grill` | 分析          | Check facts, interview for decisions, diagnose and explore                                   |
+| `flow-fix`          | 修复          | Bug flow: diagnose, confirm root cause/fix/acceptance, fix and deliver (ready PR or handoff) |
+| `flow-to-spec`      | 定票          | Restate the request, confirm it, publish the spec and acceptance criteria                    |
+| `flow-to-tickets`   | 拆票          | Split the spec into independently deliverable tickets and blocking edges                     |
+| `flow-assign`       | 指派          | Set the implementer and the right `ready-for-*` label                                        |
+| `flow-impl`         | 实现          | TDD, end-to-end evidence, commits and a PR or local handoff                                  |
+| `flow-verify`       | 验收          | Verify a fixed revision against the criteria; accept or reject                               |
+| `flow-close`        | 结票          | Merge the accepted revision, then close the ticket                                           |
+| `flow-setup`        | 初始化        | Incrementally add DIP docs on top of an existing Matt setup                                  |
+| `flow-guide`        | 导航          | Read-only answers about the next step or skill                                               |
+| `flow-anything`     | —             | Chat dispatcher: advances one stage, then stops at the next human gate                       |
 
 The normal path is
 `登记 → [分析] → 定票 → [拆票] → [指派] → 实现 → [验收] → 结票`; brackets mark optional
@@ -88,6 +92,12 @@ steps. Spec confirmation, acceptance and merge/close are human gates. Commit bel
 implementation and the PR is its exit. Verification is bound to the current PR head;
 later commits invalidate earlier approvals. Acceptance is required when someone else
 implemented the ticket.
+
+Tickets labelled `bug` use the dedicated `/flow-fix` skill from diagnosis through fix
+delivery: reproduce and diagnose → confirm root cause, fix direction and acceptance
+criteria → set `ready-for-*` → claim and fix → deliver a ready PR or local handoff, then
+stop. They share `/flow-verify` and `/flow-close` afterwards. The generic flow skills
+remain explicitly callable on bug tickets; the panel menu does not offer them by default.
 
 Matt's existing skills remain usable as helpers (`grilling`, `diagnosing-bugs`, `research`,
 `prototype`, `wayfinder`, `tdd`, `code-review`, `pr`, `handoff`, `wait-what`, `retro`).

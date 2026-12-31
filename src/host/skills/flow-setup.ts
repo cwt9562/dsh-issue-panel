@@ -40,13 +40,15 @@ export const flowSetup = defineSkill(
 缺失时新建；已有则保留原内容，只补缺失的 DIP 约定。应覆盖：
 
 - 阶段：登记 → [分析] → 定票 → [拆票] → [指派] → 实现 → [验收] → 结票；方括号可选。
-- 技能入口：flow-to-issue、flow-triage-grill、flow-to-spec、flow-to-tickets、flow-assign、flow-impl、flow-verify、flow-close、flow-setup、flow-guide、flow-anything。
+- 技能入口：flow-to-issue、flow-triage-grill、flow-fix、flow-to-spec、flow-to-tickets、flow-assign、flow-impl、flow-verify、flow-close、flow-setup、flow-guide、flow-anything。
 - 登记约定：flow-to-issue 根据现状与需求自动推断 bug / enhancement；拿不准先问一次；建票成功时强制带恰好一个映射后的类型标签，状态仍为 needs-triage；映射缺失、任一角色无对应标签或映射标签不存在时停下，不猜默认值。
 - 分析约定：flow-triage-grill 在证据明确表明类型标反时，将其替换为另一个映射类型，并在分析记录写明依据。
+- bug 专用流程：带 bug 类型标签的工单默认走 /flow-fix，一个技能覆盖待分析/待补充到修复交付：核对类型（非 bug 停下；证据明确标反时按分析规则替换为另一个映射类型并写明依据，不确定则停下询问）；用 /diagnosing-bugs 复现与诊断，需要报告者补充时设 needs-info；在票上留下「## 诊断与修复方案」（根因、修复方向、逐条可判定的验收要点含复现与回归验证、未解未知；GitHub/Gitea 用评论，本地写票文件）；请用户确认（修复前硬关卡，确认前不改标签、assignee 或代码）；确认后把 needs-triage/needs-info 替换为恰好一个 ready-for-*（ready-for-agent 或 ready-for-human）并在同一会话继续；按 /tdd 先补失败复现测试再修；交付 PR ready 或本地「## 交付」后停下并提示 /flow-verify；/flow-fix 不负责验收、合入、关票；大改动或本质是新需求时停下并建议显式改走通用流程或纠正类型。面板对 bug 票在待分析/待补充/待实现/实现中主推 /flow-fix，菜单只保留聊聊与辅助技能；通用流程技能仍可显式调用，不硬拦截。/flow-guide 与 /flow-anything 对 bug 票同样指向 /flow-fix。
 - 不新增状态标签，沿用已有分诊标签。GitHub 与 Gitea 阶段由 assignee、PR、review 推导；本地由 Status 与交付/验收记录推导。
 - 开工认领：flow-impl 在前置检查通过后、改代码前，对没有 assignee 的 GitHub/Gitea 工单把当前用户设为 assignee。GitHub 用 gh issue edit <编号> --add-assignee @me；Gitea 用 REST 的 assignees 接口，凭据先读 GITEA_TOKEN 其次 tea 登录配置，并明确当前登录名，不要打印令牌。已有 assignee 不改；不改任何状态标签（ready-for-agent / ready-for-human 保留）；认领失败说明原因并继续实现，不阻塞；本地 Markdown 跳过；面板下一次刷新后按 assignee 显示“实现中”。
+- flow-fix 在用户确认并设好 ready-for-* 之后、改代码之前，对没有 assignee 的 GitHub/Gitea 工单按同一套规则认领当前用户；前置检查或确认未通过时不认领。
 - commit 属于实现阶段；PR 是实现出口；验收绑在当前 PR head；结票负责 merge 与 close。别人实现时验收必做；代码评审是验收的可选部分，不单独开阶段。
-- worktree（插件配置 autoWorktree 默认关闭，开启后在 /flow-impl 开始改代码前触发）：主票用票号 N 与标题生成的必填 slug，分支与 DSH name 为 <type>/<N>-<slug>，目录为 .agents/worktrees/<type>/<N>-<slug>；type 按 bug→fix、否则 enhancement→feat、否则 chore；子票默认继承父票，显式说“单独建 worktree”才用子票编号。先只 fetch 默认分支（本仓库 origin main），基于更新后的 origin/<默认分支> 创建，不改本地 main，fetch 失败停下不创建也不回退。DSH 有 enter_worktree 工具就用它创建并进入，没有就自己 git worktree add 且会话 cwd 不切换、后续命令在 worktree 目录执行。复用已存在且分支正确的 worktree 或同名分支（挂出复用），不重复 fetch/创建；路径被占、分支不对或已被其它 worktree 检出则停下报错，不删除、不覆盖、不强制切换；当前会话在另一张票的 worktree 中而目标不同则停下，提示回主检出新开会话。子票共用父票时不重新 fetch 或新建；在同一会话里 git push / gh pr create 保留 PR 自动关联。
+- worktree（插件配置 autoWorktree 默认关闭，开启后在 /flow-impl 或 /flow-fix 开始改代码前触发）：主票用票号 N 与标题生成的必填 slug，分支与 DSH name 为 <type>/<N>-<slug>，目录为 .agents/worktrees/<type>/<N>-<slug>；type 按 bug→fix、否则 enhancement→feat、否则 chore；子票默认继承父票，显式说“单独建 worktree”才用子票编号。先只 fetch 默认分支（本仓库 origin main），基于更新后的 origin/<默认分支> 创建，不改本地 main，fetch 失败停下不创建也不回退。DSH 有 enter_worktree 工具就用它创建并进入，没有就自己 git worktree add 且会话 cwd 不切换、后续命令在 worktree 目录执行。复用已存在且分支正确的 worktree 或同名分支（挂出复用），不重复 fetch/创建；路径被占、分支不对或已被其它 worktree 检出则停下报错，不删除、不覆盖、不强制切换；当前会话在另一张票的 worktree 中而目标不同则停下，提示回主检出新开会话。子票共用父票时不重新 fetch 或新建；在同一会话里 git push / gh pr create 保留 PR 自动关联。
 - 本地记录（主要中文，也识别英文标题与字段）：“## 交付”（Handoff）字段为 时间/改动/证据，可选 谁/备注；“## 验收”（Acceptance）字段为 时间/结论（通过或打回），可选 谁/备注。时间用 ISO 8601；改动和证据是仓库内路径，证据可放 .scratch/<feature>/evidence/。按时间排序；新的交付会让之前的验收作废；本地不要求 SHA。
 - 本地单人没有 assignee，不记录“实现中”，也不要求分支或 commit。
 - 向用户提问时必须无限等待：提问工具的 schema 没有 timeout 参数（默认阻塞模式）时正常调用、不传 timeout 参数；schema 提供 timeout 参数（timed 模式）时传 timeout: -1；未收到用户真实回答前不得继续依赖该回答的动作；pending 不是回答、同意或跳过，收到后应停止推进并等待用户真实回复。

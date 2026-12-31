@@ -39,10 +39,11 @@ function expectInfiniteWaitRule(text: string): void {
 }
 
 describe('flow-* 技能向用户提问时的等待约定', () => {
-  it('全部 11 个 flow-* 技能都要求通过提问工具提问时无限等待', () => {
+  it('全部 12 个 flow-* 技能都要求通过提问工具提问时无限等待', () => {
     expect(FLOW_SKILL_DEFINITIONS.map((skill) => skill.name)).toEqual([
       'flow-to-issue',
       'flow-triage-grill',
+      'flow-fix',
       'flow-to-spec',
       'flow-to-tickets',
       'flow-assign',
