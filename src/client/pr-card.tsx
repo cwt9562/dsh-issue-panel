@@ -4,7 +4,12 @@ import * as React from 'react'
 import { evaluatePr, type PrVerdict } from '../protocol/pr-review.ts'
 import type { IssueView, PullRequestInfo } from '../protocol/workflow.ts'
 import { useActionDialog, type ActionDialogApi } from './action-dialog.tsx'
-import { useStageActions, type RunStageAction, type StageActionRunner } from './action-runner.ts'
+import {
+  useStageActions,
+  type PrepareAction,
+  type RunStageAction,
+  type StageActionRunner,
+} from './action-runner.ts'
 import { formatTime } from './format.ts'
 import { M } from './messages.ts'
 import {
@@ -22,6 +27,7 @@ export interface PrCardProps {
   readonly item: IssueView
   readonly pr: PullRequestInfo
   readonly run: RunStageAction
+  readonly prepareAction: PrepareAction
 }
 
 export function PrCard(props: PrCardProps): React.ReactElement {
@@ -29,7 +35,12 @@ export function PrCard(props: PrCardProps): React.ReactElement {
   return (
     <div style={RECORD_STYLE}>
       <PrInfo pr={props.pr} verdict={verdict} />
-      <PrActions item={props.item} pr={props.pr} verdict={verdict} run={props.run} />
+      <PrActions
+        item={props.item}
+        pr={props.pr}
+        run={props.run}
+        prepareAction={props.prepareAction}
+      />
     </div>
   )
 }
@@ -76,16 +87,12 @@ function PrInfo(props: {
 
 type Execute = StageActionRunner['execute']
 
-function PrActions(
-  props: PrCardProps & { readonly verdict: PrVerdict },
-): React.ReactElement | null {
-  const { item, pr, verdict, run } = props
-  const { busy, execute } = useStageActions(run)
+function PrActions(props: PrCardProps): React.ReactElement | null {
+  const { item, pr, run, prepareAction } = props
+  const { busy, prepare, execute } = useStageActions(run, prepareAction)
   const dialog = useActionDialog(busy)
-  const awaiting = item.derived.stage === 'awaiting-acceptance'
-  const closing = item.derived.stage === 'closing'
-  const canReview = awaiting && pr.state === 'open' && !pr.isDraft
-  const canMerge = closing && pr.state === 'open' && verdict.approvedAtHead
+  const canReview = canReviewPr(item, pr)
+  const canMerge = canMergePr(item, pr)
   if (!canReview && !canMerge) return null
 
   const style = busy ? BUTTON_DISABLED_STYLE : BUTTON_STYLE
@@ -99,7 +106,9 @@ function PrActions(
             disabled={busy}
             style={style}
             onClick={() => {
-              openRequestReviewDialog(dialog, execute, pr.number)
+              withFreshPr(prepare, item.key, pr.number, canReviewPr, (freshPr) => {
+                openRequestReviewDialog(dialog, execute, freshPr.number)
+              })
             }}
           >
             {M.actions.requestReview}
@@ -109,7 +118,9 @@ function PrActions(
             disabled={busy}
             style={primaryStyle}
             onClick={() => {
-              openAcceptDialog(dialog, execute, pr)
+              withFreshPr(prepare, item.key, pr.number, canReviewPr, (freshPr) => {
+                openAcceptDialog(dialog, execute, freshPr)
+              })
             }}
           >
             {M.actions.accept}
@@ -119,7 +130,9 @@ function PrActions(
             disabled={busy}
             style={style}
             onClick={() => {
-              openRejectDialog(dialog, execute, pr)
+              withFreshPr(prepare, item.key, pr.number, canReviewPr, (freshPr) => {
+                openRejectDialog(dialog, execute, freshPr)
+              })
             }}
           >
             {M.actions.reject}
@@ -132,7 +145,9 @@ function PrActions(
           disabled={busy}
           style={primaryStyle}
           onClick={() => {
-            openMergeDialog(dialog, execute, pr)
+            withFreshPr(prepare, item.key, pr.number, canMergePr, (freshPr) => {
+              openMergeDialog(dialog, execute, freshPr)
+            })
           }}
         >
           {M.actions.merge}
@@ -142,6 +157,31 @@ function PrActions(
       {dialog.element}
     </div>
   )
+}
+
+function withFreshPr(
+  prepare: PrepareAction,
+  itemKey: string,
+  prNumber: number,
+  applicable: (freshItem: IssueView, freshPr: PullRequestInfo) => boolean,
+  onReady: (freshPr: PullRequestInfo) => void,
+): void {
+  void (async (): Promise<void> => {
+    const fresh = await prepare()
+    const freshItem = fresh?.items.find((entry) => entry.key === itemKey)
+    const freshPr = freshItem?.prs.find((entry) => entry.number === prNumber)
+    if (freshItem !== undefined && freshPr !== undefined && applicable(freshItem, freshPr)) {
+      onReady(freshPr)
+    }
+  })()
+}
+
+function canReviewPr(item: IssueView, pr: PullRequestInfo): boolean {
+  return item.derived.stage === 'awaiting-acceptance' && pr.state === 'open' && !pr.isDraft
+}
+
+function canMergePr(item: IssueView, pr: PullRequestInfo): boolean {
+  return item.derived.stage === 'closing' && pr.state === 'open' && evaluatePr(pr).approvedAtHead
 }
 
 function openRequestReviewDialog(

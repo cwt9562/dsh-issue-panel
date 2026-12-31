@@ -1,0 +1,85 @@
+import { mkdtemp, mkdir, writeFile, rm, readdir } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
+
+const rootDir = 'C:/Users/z7m/AppData/Local/Programs/DeepSeek Harness/resources/app.asar/dsh/node_modules'
+const mod = async (name: string) => import(pathToFileURL(join(rootDir, name)).href)
+const { Context } = await mod('@deepseek-ai/cordis/lib/index.js')
+const storage = await mod('@deepseek-ai/dsh-storage/lib/index.js')
+const storageJson = await mod('@deepseek-ai/dsh-storage-json/lib/index.js')
+const storageDomain = await mod('@deepseek-ai/dsh-storage-domain/lib/index.js')
+const plugin = await import(pathToFileURL(join(process.cwd(), 'lib/index.js')).href)
+const GRAPHQL = JSON.stringify({ data: { viewer: { login: 'alice' }, repository: { nameWithOwner: 'owner/repo', issues: { totalCount: 1, nodes: [{ number: 1, title: '缓存端到端', body: '正文', url: 'https://example.test/issues/1', state: 'OPEN', createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z', closedAt: null, labels: { nodes: [] }, milestone: null, author: { login: 'alice' }, assignees: { nodes: [] }, parent: null, issueDependenciesSummary: { blockedBy: 0 } }] }, pullRequests: { totalCount: 0, nodes: [] } } } })
+const dataDir = await mkdtemp(join(tmpdir(), 'dip-host-int-data-'))
+const workspace = await mkdtemp(join(tmpdir(), 'dip-host-int-ws-'))
+await mkdir(join(workspace, 'docs/agents'), { recursive: true })
+await writeFile(join(workspace, 'docs/agents/issue-tracker.md'), '# Issue tracker: GitHub\n', 'utf8')
+let spawns = 0
+
+function makeServices() {
+  const routes = new Map<string, (request: Request) => Promise<Response>>()
+  const connection = { fetch: { register(route: any) { routes.set(route.path, route.fetch); return Promise.resolve() } } }
+  const subprocess = {
+    resolveExecutable: (command: string) => Promise.resolve(command),
+    spawn(spec: { argv: string[] }) {
+      spawns += 1
+      const args = spec.argv.slice(1)
+      let stdout = ''
+      if (args[0] === 'repo' && args[1] === 'view') stdout = JSON.stringify({ nameWithOwner: 'owner/repo' })
+      else if (args[0] === 'api' && args[1] === 'graphql') stdout = GRAPHQL
+      else return Promise.reject(new Error('unexpected command: ' + args.join(' ')))
+      return { collected: { stdout: { readFrom: () => ({ text: stdout }) }, stderr: { readFrom: () => ({ text: '' }) } }, done: Promise.resolve({ exitCode: 0 }) }
+    },
+  }
+  const services = { name: 'fake-services', inject: [], apply(ctx: any) { ctx.provide('subprocess', subprocess); ctx.provide('connection', connection) } }
+  return { routes, services }
+}
+
+async function boot() {
+  const root = new Context()
+  await root.use(storage.default)
+  await root.use({ apply: storageJson.apply, Config: storageJson.Config, name: storageJson.name, inject: storageJson.inject }, { root: dataDir })
+  await root.use({ apply: storageDomain.apply, Config: storageDomain.Config, name: storageDomain.name, inject: storageDomain.inject }, { backend: 'json' })
+  const services = makeServices()
+  await root.use(services.services)
+  await root.use({ apply: plugin.apply, inject: plugin.inject, name: plugin.name })
+  for (let i = 0; i < 50 && !services.routes.has('/api/dsh-issue-panel'); i += 1) await new Promise((resolve) => setTimeout(resolve, 10))
+  const fetchRoute = services.routes.get('/api/dsh-issue-panel')
+  if (fetchRoute === undefined) throw new Error('RPC route not registered')
+  const call = async (method: string, params: unknown) => {
+    const response = await fetchRoute(new Request('http://localhost/api/dsh-issue-panel', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ method, params }) }))
+    return (await response.json()) as any
+  }
+  return { root, call }
+}
+
+try {
+  const first = await boot()
+  const a = await first.call('snapshot.get', { workspaceRoot: workspace })
+  console.log('first load', { ok: a.ok, fromCache: a.data?.fromCache, spawns, items: a.data?.items?.length })
+  if (!a.ok || a.data.fromCache !== false || spawns !== 2) throw new Error('first load should be live')
+  const b = await first.call('snapshot.get', { workspaceRoot: workspace })
+  console.log('second load within TTL', { ok: b.ok, fromCache: b.data?.fromCache, fetchedAtSame: b.data?.fetchedAt === a.data.fetchedAt, spawns })
+  if (!b.ok || b.data.fromCache !== true || spawns !== 2 || b.data.fetchedAt !== a.data.fetchedAt) throw new Error('second load should hit cache')
+  const c = await first.call('snapshot.get', { workspaceRoot: workspace, force: true })
+  console.log('forced refresh', { ok: c.ok, fromCache: c.data?.fromCache, spawns })
+  if (!c.ok || c.data.fromCache !== false || spawns !== 4) throw new Error('forced load should read live')
+  await first.root.fiber.dispose()
+
+  const beforeRestart = spawns
+  const second = await boot()
+  const d = await second.call('snapshot.get', { workspaceRoot: workspace })
+  console.log('after host restart within TTL', { ok: d.ok, fromCache: d.data?.fromCache, spawnsAdded: spawns - beforeRestart, items: d.data?.items?.length, title: d.data?.items?.[0]?.title })
+  if (!d.ok || d.data.fromCache !== true || spawns !== beforeRestart || d.data.items?.[0]?.title !== '缓存端到端') throw new Error('restart should restore persisted cache')
+  const e = await second.call('snapshot.get', { workspaceRoot: workspace, force: true })
+  console.log('forced refresh after restart', { ok: e.ok, fromCache: e.data?.fromCache, spawnsAdded: spawns - beforeRestart })
+  if (!e.ok || e.data.fromCache !== false || spawns - beforeRestart !== 2) throw new Error('forced load after restart should read live')
+  await second.root.fiber.dispose()
+  const files = (await readdir(dataDir, { recursive: true })).filter((file) => String(file).endsWith('.json'))
+  console.log('cache files', files.map((file) => String(file)))
+  console.log('HOST PLUGIN INTEGRATION PASSED')
+} finally {
+  await rm(dataDir, { recursive: true, force: true })
+  await rm(workspace, { recursive: true, force: true })
+}

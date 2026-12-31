@@ -1,9 +1,10 @@
-/** 面板顶层：Issue / PR / Wiki / 环境检查四个页签，Issue 内是看板与工单详情。 */
+/** 面板顶层：Issue / PR / Wiki / 帮助 / 环境检查五个页签，Issue 内是看板与工单详情。 */
 import * as React from 'react'
 
 import type { ActionRequest, WorkflowSnapshot } from '../protocol/workflow.ts'
 import { EnvCheckView } from './env-check-view.tsx'
 import { Icon, type IconName } from './icons.tsx'
+import type { PrepareAction } from './action-runner.ts'
 import { IssueBoard } from './issue-board.tsx'
 import { IssueDetail } from './issue-detail.tsx'
 import { M } from './messages.ts'
@@ -23,18 +24,26 @@ import {
 } from './styles.ts'
 import { useIssuePanel } from './use-issue-panel.ts'
 
-type TopTab = 'issue' | 'pr' | 'wiki' | 'env'
+type TopTab = 'issue' | 'pr' | 'wiki' | 'help' | 'env'
 
 const TOP_TABS: readonly {
   readonly id: TopTab
   readonly label: string
   readonly icon: IconName
   readonly disabled: boolean
+  readonly hint: string | null
 }[] = [
-  { id: 'issue', label: M.tabs.issue, icon: 'issue', disabled: false },
-  { id: 'pr', label: M.tabs.pr, icon: 'pr', disabled: true },
-  { id: 'wiki', label: M.tabs.wiki, icon: 'wiki', disabled: true },
-  { id: 'env', label: M.tabs.env, icon: 'shield', disabled: false },
+  { id: 'issue', label: M.tabs.issue, icon: 'issue', disabled: false, hint: null },
+  { id: 'pr', label: M.tabs.pr, icon: 'pr', disabled: true, hint: M.common.prSoon },
+  { id: 'wiki', label: M.tabs.wiki, icon: 'wiki', disabled: true, hint: M.common.wikiSoon },
+  {
+    id: 'help',
+    label: M.tabs.help,
+    icon: 'help',
+    disabled: true,
+    hint: M.common.helpSoon,
+  },
+  { id: 'env', label: M.tabs.env, icon: 'shield', disabled: false, hint: null },
 ]
 
 export interface AppProps {
@@ -52,7 +61,10 @@ export function App(props: AppProps): React.ReactElement {
     starterStore.get,
     starterStore.get,
   )
-  const { snapshot, loading, error, refresh, runAction } = useIssuePanel(client, workspaceRoot)
+  const { snapshot, loading, error, refresh, prepareAction, runAction } = useIssuePanel(
+    client,
+    workspaceRoot,
+  )
 
   React.useEffect(() => {
     setSelectedKey(null)
@@ -90,6 +102,7 @@ export function App(props: AppProps): React.ReactElement {
             onRefresh={refresh}
             onStartSession={startSession}
             onAction={runAction}
+            onPrepareAction={prepareAction}
           />
         ) : tab === 'env' ? (
           <EnvCheckView
@@ -117,8 +130,6 @@ function TopTabs(props: {
           : active
             ? TOP_TAB_ACTIVE_STYLE
             : TOP_TAB_STYLE
-        const title =
-          entry.id === 'pr' ? M.common.prSoon : entry.id === 'wiki' ? M.common.wikiSoon : undefined
         return (
           <button
             key={entry.id}
@@ -127,12 +138,12 @@ function TopTabs(props: {
             disabled={entry.disabled}
             aria-selected={active}
             style={style}
-            title={title}
+            title={entry.hint ?? undefined}
             onClick={() => {
               onSelect(entry.id)
             }}
           >
-            <Icon name={entry.icon} size={12} />
+            <Icon name={entry.icon} size={13} style={{ transform: 'translateY(-1px)' }} />
             {entry.label}
           </button>
         )
@@ -152,6 +163,7 @@ interface IssueTabProps {
   readonly onRefresh: () => void
   readonly onStartSession: (prompt: string) => void
   readonly onAction: (request: ActionRequest) => Promise<boolean>
+  readonly onPrepareAction: PrepareAction
 }
 
 function IssueTab(props: IssueTabProps): React.ReactElement {
@@ -197,6 +209,7 @@ function IssueTab(props: IssueTabProps): React.ReactElement {
             props.onSelect(null)
           }}
           onAction={props.onAction}
+          prepareAction={props.onPrepareAction}
         />
       )}
     </>

@@ -30,9 +30,9 @@ signals.
 - Register eleven `flow-*` runtime skills from the host. Keep Matt's `ask-matt`; provide
   `flow-guide` and the `flow-anything` dispatcher in addition to the eight stage skills
   and `flow-setup`.
-- The panel has top-level Issue / PR / Wiki / 环境检查 tabs. PR and Wiki are disabled
-  placeholders. Issue contains only the workflow board and issue detail with confirmed
-  write actions. UI copy is Chinese only.
+- The panel has top-level Issue / PR / Wiki / 教程 / 环境检查 tabs. PR, Wiki and 教程
+  are disabled placeholders. Issue contains only the workflow board and issue detail
+  with confirmed write actions. UI copy is Chinese only.
 - Use DIP's own package, RPC and tab identities (`@cwt9562/dsh-issue-panel`,
   `/api/dsh-issue-panel`, `dsh-issue-panel`). Saved tabs from inherited versions are not
   migrated; reopen the panel once after upgrading.
@@ -42,8 +42,8 @@ signals.
 - Inherited snapshot caches, preference keys, source modules, historical docs and the
   packaged skill files are not part of the current tree.
 - GitLab can be added later behind a new read/write adapter; it is not supported yet.
-- PR and Wiki tabs, insights, timeline/evidence galleries, auto-refresh and a persisted
-  cache remain follow-up work.
+- PR, Wiki and 教程 tabs, insights, timeline/evidence galleries, auto-refresh and a
+  persisted cache remain follow-up work.
 - `docs/agents/workflow.md` and this ADR describe the current system; the DIP UI design
   archive records the panel-specific decisions and screenshots.
 
@@ -53,3 +53,11 @@ Gitea is now a read/write backend alongside GitHub and local Markdown: REST read
 issues, dependencies, PR details, reviews and commit status, and REST writes assignees,
 review requests, approvals/change requests, merges and closes using `GITEA_TOKEN` or
 `tea`'s token. GitLab remains follow-up work.
+
+## Update — snapshot cache
+
+[ADR 0004](0004-persisted-snapshot-cache.md) supersedes the restriction on persisting
+snapshots: the host now keeps a read-only, 1-hour-TTL snapshot cache per workspace in
+DSH user-level storage (with in-memory fallback), while the ticket system remains the
+single source of truth, manual refresh always reads remotely, and writes always read
+fresh state before validating. The rest of this ADR remains in force.

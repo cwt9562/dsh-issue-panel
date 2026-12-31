@@ -1,7 +1,8 @@
-/** 面板数据层：读取快照、刷新、提交写操作，并保护过期的异步结果。 */
+/** 面板数据层：读取缓存快照、强制刷新、写前准备与提交写操作，并保护过期的异步结果。 */
 import * as React from 'react'
 
 import type { ActionRequest, WorkflowSnapshot } from '../protocol/workflow.ts'
+import { M } from './messages.ts'
 import type { PanelClient } from './rpc.ts'
 
 export interface IssuePanelState {
@@ -9,7 +10,12 @@ export interface IssuePanelState {
   readonly loading: boolean
   readonly error: string | null
   readonly refresh: () => void
+  readonly prepareAction: () => Promise<WorkflowSnapshot | null>
   readonly runAction: (request: ActionRequest) => Promise<boolean>
+}
+
+interface LoadOptions {
+  readonly keepError?: boolean
 }
 
 export function useIssuePanel(
@@ -23,34 +29,53 @@ export function useIssuePanel(
   const workspaceRef = React.useRef(workspaceRoot)
   workspaceRef.current = workspaceRoot
 
-  const load = React.useCallback(async (): Promise<void> => {
-    const seq = ++requestRef.current
-    if (workspaceRoot === undefined) {
+  const load = React.useCallback(
+    async (force: boolean, options?: LoadOptions): Promise<WorkflowSnapshot | null> => {
+      const seq = ++requestRef.current
+      if (workspaceRoot === undefined) {
+        setLoading(false)
+        return null
+      }
+      setLoading(true)
+      if (options?.keepError !== true) setError(null)
+      const result = force
+        ? await client.snapshot(workspaceRoot, { force: true })
+        : await client.snapshot(workspaceRoot)
+      if (seq !== requestRef.current || workspaceRef.current !== workspaceRoot) return null
       setLoading(false)
-      return
-    }
-    setLoading(true)
-    setError(null)
-    const result = await client.snapshot(workspaceRoot)
-    if (seq !== requestRef.current) return
-    if (result.ok) setSnapshot(result.data)
-    else setError(result.error.message)
-    setLoading(false)
-  }, [client, workspaceRoot])
+      if (!result.ok) {
+        if (options?.keepError !== true) setError(result.error.message)
+        return null
+      }
+      setSnapshot(result.data)
+      return result.data
+    },
+    [client, workspaceRoot],
+  )
 
   React.useEffect(() => {
     requestRef.current += 1
     setSnapshot(null)
     setError(null)
     setLoading(false)
-    if (workspaceRoot !== undefined) void load()
+    if (workspaceRoot !== undefined) void load(false)
     return () => {
       requestRef.current += 1
     }
   }, [load, workspaceRoot])
 
   const refresh = React.useCallback((): void => {
-    void load()
+    void load(true)
+  }, [load])
+
+  const prepareAction = React.useCallback(async (): Promise<WorkflowSnapshot | null> => {
+    const fresh = await load(true)
+    if (fresh === null) return null
+    if (fresh.fromCache) {
+      setError(M.actions.freshUnavailable)
+      return null
+    }
+    return fresh
   }, [load])
 
   const runAction = React.useCallback(
@@ -58,15 +83,17 @@ export function useIssuePanel(
       const result = await client.action(request)
       if (workspaceRef.current !== request.workspaceRoot) return false
       if (result.ok) {
+        requestRef.current += 1
         setSnapshot(result.data)
         setError(null)
         return true
       }
       setError(result.error.message)
+      void load(true, { keepError: true })
       return false
     },
-    [client],
+    [client, load],
   )
 
-  return { snapshot, loading, error, refresh, runAction }
+  return { snapshot, loading, error, refresh, prepareAction, runAction }
 }

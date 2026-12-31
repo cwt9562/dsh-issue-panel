@@ -1,0 +1,9 @@
+first load { ok: true, fromCache: false, spawns: 2, items: 1 }
+second load within TTL { ok: true, fromCache: true, fetchedAtSame: true, spawns: 2 }
+forced refresh { ok: true, fromCache: false, spawns: 4 }
+after host restart within TTL { ok: true, fromCache: true, spawnsAdded: 0, items: 1, title: '缓存端到端' }
+forced refresh after restart { ok: true, fromCache: false, spawnsAdded: 2 }
+cache files [
+  'dsh_issue_panel_snapshots\\snapshots\\6a3a4abf406ecdf0a84ddd7608f61c526f3abaf8bf2a9a65234f17f96d0810a1.json'
+]
+HOST PLUGIN INTEGRATION PASSED

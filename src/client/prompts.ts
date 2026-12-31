@@ -15,5 +15,5 @@ export function sessionPrompt(skill: string, item: IssueView): string {
 }
 
 export function registerPrompt(): string {
-  return `/${FLOW.toIssue}`
+  return `/${FLOW.toIssue} `
 }

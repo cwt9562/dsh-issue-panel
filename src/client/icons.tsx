@@ -14,6 +14,7 @@ export type IconName =
   | 'chevronDown'
   | 'user'
   | 'flag'
+  | 'flagSolid'
   | 'sparkle'
   | 'code'
   | 'message'
@@ -21,6 +22,7 @@ export type IconName =
   | 'target'
   | 'sliders'
   | 'compass'
+  | 'help'
   | 'layers'
   | 'bug'
   | 'eye'
@@ -87,6 +89,12 @@ const ICONS: Readonly<Record<IconName, React.ReactNode>> = {
       <path d="M5 5h11l-2 3.5 2 3.5H5" />
     </>
   ),
+  flagSolid: (
+    <>
+      <path d="M5 21V4" fill="none" />
+      <path d="M5 5h11l-2 3.5 2 3.5H5Z" fill="currentColor" />
+    </>
+  ),
   sparkle: (
     <>
       <path d="m12 3 1.6 5.4L19 10l-5.4 1.6L12 17l-1.6-5.4L5 10l5.4-1.6L12 3Z" />
@@ -133,6 +141,13 @@ const ICONS: Readonly<Record<IconName, React.ReactNode>> = {
     <>
       <circle cx="12" cy="12" r="8.5" />
       <path d="m15.5 8.5-2.1 4.9-4.9 2.1 2.1-4.9 4.9-2.1Z" />
+    </>
+  ),
+  help: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M9.2 9.3a2.8 2.8 0 1 1 4.3 2.3c-.9.6-1.5 1.1-1.5 2.1" />
+      <circle cx="12" cy="16.8" r="0.9" fill="currentColor" stroke="none" />
     </>
   ),
   layers: (

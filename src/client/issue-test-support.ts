@@ -6,6 +6,7 @@ import {
   type ReviewInfo,
   type Stage,
   type StageInfo,
+  type WorkflowSnapshot,
 } from '../protocol/workflow.ts'
 
 const PRIMARY: Partial<Record<Stage, string>> = {
@@ -108,4 +109,21 @@ export function review(
   commitSha = 'head-sha',
 ): ReviewInfo {
   return { login, state, commitSha, submittedAt: '2026-01-01T00:00:00Z' }
+}
+
+export function panelSnapshot(
+  items: readonly IssueView[],
+  overrides: Partial<WorkflowSnapshot> = {},
+): WorkflowSnapshot {
+  return {
+    workspaceRoot: '/work/demo',
+    backend: 'github',
+    repo: 'owner/repo',
+    viewer: 'alice',
+    items,
+    fetchedAt: Date.UTC(2026, 0, 1),
+    warnings: [],
+    fromCache: false,
+    ...overrides,
+  }
 }

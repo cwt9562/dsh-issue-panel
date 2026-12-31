@@ -59,6 +59,7 @@ function snapshot(
     items,
     fetchedAt: Date.UTC(2026, 11, 28, 5, 0, 0),
     warnings: [],
+    fromCache: false,
     ...overrides,
   }
 }
@@ -323,7 +324,7 @@ describe('IssueBoard', () => {
     expect([...milestone.options].map((option) => option.textContent)).toEqual([
       '里程碑',
       '无里程碑',
-      'v2.0',
+      '2.0.0',
     ])
     expect(assignee.closest('label')?.querySelectorAll('svg[data-icon]')).toHaveLength(1)
     expect(
@@ -344,7 +345,7 @@ describe('IssueBoard', () => {
     expect(screen.getByRole('button', { name: '待结票的票' })).toBeTruthy()
 
     fireEvent.change(milestone, { target: { value: 'v2.0' } })
-    expect(milestone.title).toBe('v2.0')
+    expect(milestone.title).toBe('2.0.0')
     expect(visibleTicketTitles()).toEqual(['总票', '子票修复'])
     expect(screen.getByRole('button', { name: '全部 1' })).toBeTruthy()
     expect(assignee.value).toBe('alice')
@@ -437,7 +438,7 @@ describe('IssueBoard', () => {
   it('登记按主流程提示词开新会话；刷新交给宿主', () => {
     const { onStart, onRefresh } = renderBoard(snapshot(sampleItems()))
     fireEvent.click(screen.getByRole('button', { name: '登记' }))
-    expect(onStart).toHaveBeenCalledWith('/flow-to-issue')
+    expect(onStart).toHaveBeenCalledWith('/flow-to-issue ')
     const refresh = screen.getByRole('button', { name: '刷新' })
     expect(refresh.textContent.trim()).toBe('刷新')
     expect(refresh.querySelector('svg')?.getAttribute('data-icon')).toBe('refresh')

@@ -63,12 +63,12 @@ export const SKILL_LABELS: Readonly<Record<string, string>> = {
   [FLOW.setup]: '初始化',
   [FLOW.guide]: '导航',
   [FLOW.anything]: '总入口',
-  'diagnosing-bugs': '诊断 bug',
+  'diagnosing-bugs': '诊断',
   research: '调研',
   prototype: '原型',
   wayfinder: '寻路',
   'code-review': '代码评审',
-  [CHAT_ACTION]: 'Chat',
+  [CHAT_ACTION]: '聊聊',
 }
 
 export type Stage =
@@ -84,14 +84,14 @@ export type Stage =
 
 export const STAGE_LABELS: Readonly<Record<Stage, string>> = {
   'needs-triage': '待分析',
-  'needs-info': '等补充信息',
+  'needs-info': '待补充',
   ready: '待实现',
   'in-progress': '实现中',
   'awaiting-acceptance': '待验收',
   closing: '待结票',
   umbrella: '总票',
   closed: '已关闭',
-  abandoned: '已放弃',
+  abandoned: '已废弃',
 }
 
 /** 看板和分组视图的顺序。 */
@@ -201,6 +201,8 @@ export interface WorkflowSnapshot {
   readonly items: readonly IssueView[]
   readonly fetchedAt: number
   readonly warnings: readonly string[]
+  /** 本次响应是否来自缓存（命中或刷新失败回退），而不是本次实时读取。 */
+  readonly fromCache: boolean
 }
 
 export interface EnvCheckItem {
@@ -220,6 +222,7 @@ export type ActionKind =
 
 export interface SnapshotRequest {
   readonly workspaceRoot: string
+  readonly force?: boolean
 }
 
 export interface ActionRequest {

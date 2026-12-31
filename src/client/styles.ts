@@ -17,7 +17,11 @@ export const COLORS = {
   error: 'var(--dsw-alias-state-error-primary, #cf222e)',
 } as const
 
-export const MONO_FONT = 'ui-monospace, SFMono-Regular, Menlo, monospace'
+export const FONT_FAMILY =
+  '-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif'
+
+export const MONO_FONT =
+  'ui-monospace, SFMono-Regular, "Cascadia Code", Consolas, "Liberation Mono", monospace'
 
 export const PAGE_STYLE: CSSProperties = {
   display: 'flex',
@@ -25,18 +29,21 @@ export const PAGE_STYLE: CSSProperties = {
   height: '100%',
   minHeight: 0,
   color: COLORS.text,
+  fontFamily: FONT_FAMILY,
+  WebkitFontSmoothing: 'antialiased',
+  MozOsxFontSmoothing: 'grayscale',
   fontSize: 13,
   lineHeight: 1.5,
 }
 
 export const TOP_TABS_STYLE: CSSProperties = {
-  display: 'grid',
-  gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
+  display: 'flex',
+  alignItems: 'stretch',
   gap: 2,
-  margin: '6px 0 0',
+  margin: '6px 6px 0',
   padding: 2,
   borderRadius: 10,
-  background: 'rgba(128, 128, 128, 0.10)',
+  background: 'rgba(148, 163, 184, 0.16)',
   flexShrink: 0,
 }
 
@@ -44,19 +51,22 @@ export const TOP_TAB_STYLE: CSSProperties = {
   display: 'inline-flex',
   alignItems: 'center',
   justifyContent: 'center',
-  gap: 3,
+  flex: '1 1 auto',
+  gap: 4,
   minWidth: 0,
-  padding: '5px 4px',
+  minHeight: 26,
+  padding: '3px 4px',
   border: 0,
   borderRadius: 7,
   background: 'transparent',
   color: COLORS.secondary,
   fontSize: 11.5,
   fontWeight: 500,
-  lineHeight: 1.5,
+  lineHeight: 1.4,
   cursor: 'pointer',
   whiteSpace: 'nowrap',
   fontFamily: 'inherit',
+  transition: 'background 0.15s, color 0.15s, box-shadow 0.15s',
 }
 
 export const TOP_TAB_ACTIVE_STYLE: CSSProperties = {
@@ -64,7 +74,7 @@ export const TOP_TAB_ACTIVE_STYLE: CSSProperties = {
   background: 'var(--dsw-alias-bg-layer-2, #ffffff)',
   color: COLORS.text,
   fontWeight: 600,
-  boxShadow: '0 1px 2px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(148, 163, 184, 0.22)',
+  boxShadow: '0 1px 2px rgba(15, 23, 42, 0.10), 0 0 0 1px rgba(148, 163, 184, 0.18)',
 }
 
 export const TOP_TAB_DISABLED_STYLE: CSSProperties = {
@@ -77,7 +87,7 @@ export const CONTENT_STYLE: CSSProperties = {
   flex: 1,
   minHeight: 0,
   overflow: 'auto',
-  padding: '2px 8px 12px',
+  padding: '4px 6px 12px',
 }
 
 export const HEADER_ROW_STYLE: CSSProperties = {
@@ -295,27 +305,28 @@ export const MENU_STYLE: CSSProperties = {
   minWidth: 190,
   maxHeight: 320,
   overflow: 'auto',
-  padding: 4,
-  border: `1px solid ${COLORS.borderStrong}`,
-  borderRadius: 9,
+  padding: 5,
+  border: `1px solid ${COLORS.border}`,
+  borderRadius: 10,
   background: COLORS.surfaceRaised,
   color: COLORS.text,
-  boxShadow: '0 10px 30px rgba(15, 23, 42, 0.16)',
+  boxShadow: '0 12px 32px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.06)',
 }
 
 export const MENU_ITEM_STYLE: CSSProperties = {
   display: 'flex',
   alignItems: 'center',
-  gap: 6,
+  gap: 7,
   width: '100%',
   boxSizing: 'border-box',
   border: 'none',
-  borderRadius: 6,
+  borderRadius: 7,
   background: 'transparent',
   color: COLORS.text,
   textAlign: 'left',
-  padding: '5px 8px',
+  padding: '6px 8px',
   fontSize: 12,
+  fontWeight: 500,
   cursor: 'pointer',
   whiteSpace: 'nowrap',
   fontFamily: 'inherit',
@@ -330,7 +341,7 @@ export const MENU_ITEM_DISABLED_STYLE: CSSProperties = {
 export const MENU_ITEM_LABEL_STYLE: CSSProperties = {
   display: 'flex',
   alignItems: 'center',
-  gap: 6,
+  gap: 7,
   flex: 1,
   minWidth: 0,
 }
@@ -350,70 +361,35 @@ export const QUICK_WRAP_STYLE: CSSProperties = {
 export const QUICK_MAIN_STYLE: CSSProperties = {
   display: 'inline-flex',
   alignItems: 'center',
+  boxSizing: 'border-box',
   gap: 3,
-  padding: '2px 7px',
+  minHeight: 22,
+  padding: '0 0 2px 4px',
   borderWidth: 1,
   borderStyle: 'solid',
-  borderColor: '#bfdbfe',
   borderRightWidth: 0,
-  borderRadius: '7px 0 0 7px',
-  background: '#eff6ff',
-  color: '#1d4ed8',
-  fontSize: 11,
+  borderRadius: '8px 0 0 8px',
+  fontSize: 12,
   fontWeight: 600,
-  lineHeight: 1.45,
+  lineHeight: 1.35,
   cursor: 'pointer',
   whiteSpace: 'nowrap',
   fontFamily: 'inherit',
+  boxShadow: '0 1px 2px rgba(15, 23, 42, 0.12)',
 }
 
 export const QUICK_CARET_STYLE: CSSProperties = {
   display: 'grid',
   placeItems: 'center',
-  width: 20,
-  padding: 0,
+  boxSizing: 'border-box',
+  width: 18,
+  padding: '0 0 2px',
   borderWidth: 1,
   borderStyle: 'solid',
-  borderColor: '#bfdbfe',
-  borderRadius: '0 7px 7px 0',
-  background: '#eff6ff',
-  color: '#1d4ed8',
+  borderRadius: '0 8px 8px 0',
   cursor: 'pointer',
   fontFamily: 'inherit',
-}
-
-export const QUICK_MAIN_CHAT_STYLE: CSSProperties = {
-  ...QUICK_MAIN_STYLE,
-  borderColor: '#cbd5e1',
-  background: '#f8fafc',
-  color: '#475569',
-}
-
-export const QUICK_CARET_CHAT_STYLE: CSSProperties = {
-  ...QUICK_CARET_STYLE,
-  borderColor: '#cbd5e1',
-  background: '#f8fafc',
-  color: '#64748b',
-}
-
-export const QUICK_MAIN_HOVER_STYLE: CSSProperties = {
-  borderColor: '#93c5fd',
-  background: '#dbeafe',
-}
-
-export const QUICK_CARET_HOVER_STYLE: CSSProperties = {
-  borderColor: '#93c5fd',
-  background: '#dbeafe',
-}
-
-export const QUICK_MAIN_CHAT_HOVER_STYLE: CSSProperties = {
-  borderColor: '#cbd5e1',
-  background: '#f1f5f9',
-}
-
-export const QUICK_CARET_CHAT_HOVER_STYLE: CSSProperties = {
-  borderColor: '#cbd5e1',
-  background: '#f1f5f9',
+  boxShadow: '0 1px 2px rgba(15, 23, 42, 0.12)',
 }
 
 export const SECTION_STYLE: CSSProperties = {

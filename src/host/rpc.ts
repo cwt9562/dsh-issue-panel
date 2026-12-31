@@ -9,13 +9,17 @@ import {
 import { runAction } from './actions.ts'
 import { isRecord, readSkillRegistry, type DshContext } from './dsh-types.ts'
 import { runEnvCheck } from './env-check.ts'
-import { loadSnapshot } from './snapshot.ts'
+import type { SnapshotCacheService } from './snapshot-cache.ts'
 
 export interface RpcHandler {
   handle(method: string, params: unknown): Promise<RpcResult<unknown>>
 }
 
-export function createRpcHandler(scope: DshContext, run: CommandRunner): RpcHandler {
+export function createRpcHandler(
+  scope: DshContext,
+  run: CommandRunner,
+  snapshots: SnapshotCacheService,
+): RpcHandler {
   return {
     async handle(method, params) {
       try {
@@ -34,7 +38,9 @@ export function createRpcHandler(scope: DshContext, run: CommandRunner): RpcHand
 
   async function dispatch(method: string, params: unknown): Promise<unknown> {
     const workspaceRoot = readWorkspaceRoot(params)
-    if (method === RPC_METHODS.snapshot) return loadSnapshot(run, workspaceRoot)
+    if (method === RPC_METHODS.snapshot) {
+      return snapshots.get(workspaceRoot, { force: readSnapshotForce(params) })
+    }
     if (method === RPC_METHODS.envCheck) {
       return runEnvCheck({
         run,
@@ -42,9 +48,15 @@ export function createRpcHandler(scope: DshContext, run: CommandRunner): RpcHand
         listSkills: skillNamesLister(scope, workspaceRoot),
       })
     }
-    if (method === RPC_METHODS.action) return runAction(run, readActionRequest(params))
+    if (method === RPC_METHODS.action) return runAction(run, snapshots, readActionRequest(params))
     throw new Error(`未知 RPC 方法：${method}`)
   }
+}
+
+function readSnapshotForce(params: unknown): boolean {
+  if (!isRecord(params) || params.force === undefined) return false
+  if (typeof params.force !== 'boolean') throw new Error('force 必须是布尔值')
+  return params.force
 }
 
 function errorCode(method: string): string {

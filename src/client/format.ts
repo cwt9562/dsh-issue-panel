@@ -32,6 +32,13 @@ export function formatFullTime(value: string | number | null | undefined): strin
   return FULL_DATE_TIME.format(date)
 }
 
+/** 里程碑统一显示成 x.y.z；不是数字版本名时原样显示。 */
+export function formatMilestone(name: string): string {
+  const match = /^[vV]?(\d+)(?:\.(\d+))?(?:\.(\d+))?$/.exec(name.trim())
+  if (match === null) return name
+  return `${match[1] ?? '0'}.${match[2] ?? '0'}.${match[3] ?? '0'}`
+}
+
 /** 列表里的短相对时间；超过几周的旧票退回固定月日。 */
 export function formatRelativeTime(
   value: string | number | null | undefined,

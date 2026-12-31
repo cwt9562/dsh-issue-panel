@@ -1,0 +1,74 @@
+import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
+
+const rootDir = 'C:/Users/z7m/AppData/Local/Programs/DeepSeek Harness/resources/app.asar/dsh/node_modules'
+const mod = async (name: string) => import(pathToFileURL(join(rootDir, name)).href)
+const { Context } = await mod('@deepseek-ai/cordis/lib/index.js')
+const storage = await mod('@deepseek-ai/dsh-storage/lib/index.js')
+const storageJson = await mod('@deepseek-ai/dsh-storage-json/lib/index.js')
+const storageDomain = await mod('@deepseek-ai/dsh-storage-domain/lib/index.js')
+const { createSnapshotCache } = await import(pathToFileURL(join(process.cwd(), 'src/host/snapshot-cache.ts')).href)
+const { createDshSnapshotPersistence } = await import(pathToFileURL(join(process.cwd(), 'src/host/snapshot-persistence.ts')).href)
+
+const dataDir = await mkdtemp(join(tmpdir(), 'dip-cache-int-'))
+const workspace = 'C:/work/demo'
+const liveSnapshot = { workspaceRoot: workspace, backend: 'github', repo: 'owner/repo', viewer: 'alice', items: [], fetchedAt: 1000, warnings: [], fromCache: false }
+let liveCalls = 0
+
+async function boot() {
+  const root = new Context()
+  await root.use(storage.default)
+  await root.use({ apply: storageJson.apply, Config: storageJson.Config, name: storageJson.name, inject: storageJson.inject }, { root: dataDir })
+  await root.use({ apply: storageDomain.apply, Config: storageDomain.Config, name: storageDomain.name, inject: storageDomain.inject }, { backend: 'json' })
+  return root
+}
+
+async function shutdown(root: unknown, persistence?: { close(): Promise<void> }) {
+  if (persistence !== undefined) await persistence.close()
+  await (root as { fiber: { dispose(): Promise<void> } }).fiber.dispose()
+}
+
+async function files(dir: string): Promise<string[]> {
+  return (await readdir(dir, { recursive: true, withFileTypes: true })).filter((entry) => entry.isFile()).map((entry) => join(entry.parentPath, entry.name))
+}
+
+try {
+  const root1 = await boot()
+  const p1 = createDshSnapshotPersistence(root1.storageDomain)
+  const cache1 = createSnapshotCache({ loadLive: () => { liveCalls += 1; return Promise.resolve(liveSnapshot) }, persistence: p1, now: () => 1000, trackerFingerprint: () => Promise.resolve('fp') })
+  const first = await cache1.get(workspace)
+  console.log('first', { fromCache: first.fromCache, liveCalls })
+  if (first.fromCache || liveCalls !== 1) throw new Error('first load should be live')
+  const stored = await files(dataDir)
+  console.log('stored files', stored.map((file) => file.slice(dataDir.length + 1)))
+  await shutdown(root1, p1)
+
+  const root2 = await boot()
+  const p2 = createDshSnapshotPersistence(root2.storageDomain)
+  const cache2 = createSnapshotCache({ loadLive: () => { liveCalls += 1; return Promise.reject(new Error('must not read live')) }, persistence: p2, now: () => 1500, trackerFingerprint: () => Promise.resolve('fp') })
+  const restored = await cache2.get(workspace)
+  console.log('after restart', { fromCache: restored.fromCache, fetchedAt: restored.fetchedAt, liveCalls })
+  if (!restored.fromCache || restored.fetchedAt !== 1000 || liveCalls !== 1) throw new Error('persisted cache should be restored')
+  await shutdown(root2, p2)
+
+  const recordFile = stored.find((file) => file.endsWith('.json'))
+  if (recordFile === undefined) throw new Error('no record file')
+  const document = JSON.parse(await readFile(recordFile, 'utf8')) as { record: { schemaVersion: number } }
+  document.record.schemaVersion = 2
+  await writeFile(recordFile, JSON.stringify(document), 'utf8')
+
+  const root3 = await boot()
+  const p3 = createDshSnapshotPersistence(root3.storageDomain)
+  const cache3 = createSnapshotCache({ loadLive: () => { liveCalls += 1; return Promise.resolve({ ...liveSnapshot, fetchedAt: 2000 }) }, persistence: p3, now: () => 2100, trackerFingerprint: () => Promise.resolve('fp') })
+  const recovered = await cache3.get(workspace)
+  const afterFiles = await files(dataDir)
+  console.log('after corrupt record', { fromCache: recovered.fromCache, fetchedAt: recovered.fetchedAt, liveCalls, backups: afterFiles.filter((file) => file.includes('.bak.')).length })
+  if (recovered.fromCache || recovered.fetchedAt !== 2000 || liveCalls !== 2) throw new Error('invalid record should be skipped and re-read')
+  if (!afterFiles.some((file) => file.includes('.bak.'))) throw new Error('invalid record should be backed up')
+  await shutdown(root3, p3)
+  console.log('REAL STORAGE INTEGRATION PASSED')
+} finally {
+  await rm(dataDir, { recursive: true, force: true })
+}

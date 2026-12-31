@@ -9,7 +9,10 @@ import type {
 import { M } from './messages.ts'
 
 export interface PanelClient {
-  snapshot(workspaceRoot: string): Promise<RpcResult<WorkflowSnapshot>>
+  snapshot(
+    workspaceRoot: string,
+    options?: { readonly force?: boolean },
+  ): Promise<RpcResult<WorkflowSnapshot>>
   envCheck(workspaceRoot: string): Promise<RpcResult<EnvCheckReport>>
   action(request: ActionRequest): Promise<RpcResult<WorkflowSnapshot>>
 }
@@ -18,8 +21,12 @@ type FetchLike = typeof fetch
 
 export function createPanelClient(fetchImpl: FetchLike = fetch): PanelClient {
   return {
-    snapshot: (workspaceRoot) =>
-      call<WorkflowSnapshot>(fetchImpl, RPC_METHODS.snapshot, { workspaceRoot }),
+    snapshot: (workspaceRoot, options) =>
+      call<WorkflowSnapshot>(
+        fetchImpl,
+        RPC_METHODS.snapshot,
+        options?.force === true ? { workspaceRoot, force: true } : { workspaceRoot },
+      ),
     envCheck: (workspaceRoot) =>
       call<EnvCheckReport>(fetchImpl, RPC_METHODS.envCheck, { workspaceRoot }),
     action: (request) => call<WorkflowSnapshot>(fetchImpl, RPC_METHODS.action, request),

@@ -1,14 +1,12 @@
 /** 判定当前工作区的工单后端，并装载为带推导结果的快照。 */
-import { readFile } from 'node:fs/promises'
-import { join } from 'node:path'
-
 import { readGithubItems } from '../adapters/github/read.ts'
 import { resolveGiteaConnection } from '../adapters/gitea/connection.ts'
 import { readGiteaItems } from '../adapters/gitea/read.ts'
 import { readLocalItems } from '../adapters/local/read.ts'
 import type { CommandRunner } from '../core/command.ts'
 import { buildIssueViews, withLinkedChildren } from '../core/stage.ts'
-import { ISSUE_TRACKER_DOC, type WorkflowSnapshot } from '../protocol/workflow.ts'
+import type { WorkflowSnapshot } from '../protocol/workflow.ts'
+import { readTrackerDeclaration } from './tracker-doc.ts'
 
 export type BackendKind = 'github' | 'gitea' | 'local' | 'unsupported'
 
@@ -21,7 +19,7 @@ export async function detectBackend(
   run: CommandRunner,
   workspaceRoot: string,
 ): Promise<BackendDetection> {
-  const doc = await readFile(join(workspaceRoot, ISSUE_TRACKER_DOC), 'utf8').catch(() => undefined)
+  const doc = await readTrackerDeclaration(workspaceRoot)
   if (doc !== undefined) {
     const heading = /^#\s+(?:Issue tracker|工单后端)\s*[:：]\s*(.+)$/im.exec(doc)?.[1]?.trim()
     if (heading !== undefined && heading.length > 0) {
@@ -70,6 +68,7 @@ async function loadGithub(run: CommandRunner, workspaceRoot: string): Promise<Wo
     items: buildIssueViews(items, result.viewer),
     fetchedAt: Date.now(),
     warnings: result.warnings,
+    fromCache: false,
   }
 }
 
@@ -85,6 +84,7 @@ async function loadGitea(run: CommandRunner, workspaceRoot: string): Promise<Wor
     items: buildIssueViews(items, result.viewer),
     fetchedAt: Date.now(),
     warnings: result.warnings,
+    fromCache: false,
   }
 }
 
@@ -99,5 +99,6 @@ async function loadLocal(workspaceRoot: string): Promise<WorkflowSnapshot> {
     items: buildIssueViews(items, null),
     fetchedAt: Date.now(),
     warnings: result.warnings,
+    fromCache: false,
   }
 }

@@ -1,0 +1,7 @@
+first { fromCache: false, liveCalls: 1 }
+stored files [
+  'dsh_issue_panel_snapshots\\snapshots\\486842466e33688ac18ca89c2b48feab7e44f80548812001ac77da9e40a1e2b3.json'
+]
+after restart { fromCache: true, fetchedAt: 1000, liveCalls: 1 }
+after corrupt record { fromCache: false, fetchedAt: 2000, liveCalls: 2, backups: 1 }
+REAL STORAGE INTEGRATION PASSED

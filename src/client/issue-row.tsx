@@ -2,9 +2,9 @@
 import * as React from 'react'
 
 import type { IssueView } from '../protocol/workflow.ts'
-import { formatFullTime, formatRelativeTime } from './format.ts'
+import { formatFullTime, formatMilestone, formatRelativeTime } from './format.ts'
 import { Icon } from './icons.tsx'
-import { displayRef, isBlockedItem } from './issue-filters.ts'
+import { displayRef } from './issue-filters.ts'
 import {
   ISSUE_CONTENT_NARROW_STYLE,
   ISSUE_HEADLINE_NARROW_STYLE,
@@ -17,10 +17,10 @@ import {
   TREE_TOGGLE_NARROW_STYLE,
 } from './issue-row-narrow-styles.ts'
 import {
-  STATUS_TONES,
   TYPE_TONES,
-  displayStatusLabel,
   splitLabels,
+  statusTagFor,
+  type StatusTagView,
   type SplitLabels,
 } from './issue-row-labels.ts'
 import {
@@ -36,12 +36,14 @@ import {
   ISSUE_ROW_ZEBRA_BACKGROUND,
   ISSUE_TITLE_STYLE,
   MILESTONE_TAG_STYLE,
+  MILESTONE_ICON_STYLE,
   MORE_TAG_STYLE,
   PLAIN_TAG_STYLE,
   TREE_TOGGLE_STYLE,
   UPDATED_STYLE,
   UNASSIGNED_STYLE,
   issueStatusTagStyle,
+  issueTypeDotStyle,
   issueTypeTagStyle,
 } from './issue-list-styles.ts'
 import { M } from './messages.ts'
@@ -116,7 +118,7 @@ function TreeToggle(props: {
     >
       <Icon
         name="chevronDown"
-        size={12}
+        size={13}
         style={{
           transform: props.expanded ? 'none' : 'rotate(-90deg)',
           transition: 'transform 0.12s',
@@ -135,7 +137,27 @@ function AssigneeBadge(props: { readonly logins: readonly string[] }): React.Rea
       style={first === undefined ? UNASSIGNED_STYLE : ASSIGNEE_STYLE}
       title={first === undefined ? undefined : M.issue.assigneeList(props.logins)}
     >
-      <Icon name="user" size={11} strokeWidth={2} />
+      <Icon name="user" size={14} strokeWidth={2} />
+      {label}
+    </span>
+  )
+}
+
+function TypeTag(props: { readonly type: string }): React.ReactElement {
+  const tone = TYPE_TONES[props.type.toLowerCase()] ?? '#64748b'
+  return (
+    <span style={issueTypeTagStyle()}>
+      <span aria-hidden="true" style={issueTypeDotStyle(tone)} />
+      {props.type}
+    </span>
+  )
+}
+
+function MilestoneTag(props: { readonly milestone: string }): React.ReactElement {
+  const label = formatMilestone(props.milestone)
+  return (
+    <span style={MILESTONE_TAG_STYLE} title={M.issue.milestone(label)}>
+      <Icon name="flagSolid" size={12} strokeWidth={1.5} style={MILESTONE_ICON_STYLE} />
       {label}
     </span>
   )
@@ -143,14 +165,13 @@ function AssigneeBadge(props: { readonly logins: readonly string[] }): React.Rea
 
 function IssueHeadline(props: {
   readonly item: IssueView
-  readonly status: string | null
-  readonly statusLabel: string | null
+  readonly statusTag: StatusTagView | null
   readonly narrow: boolean
   readonly canStartSession: boolean
   readonly onOpen: (key: string) => void
   readonly onStartSession: (prompt: string) => void
 }): React.ReactElement {
-  const { item, status, statusLabel, narrow, canStartSession, onOpen, onStartSession } = props
+  const { item, statusTag, narrow, canStartSession, onOpen, onStartSession } = props
   const ref = displayRef(item)
   return (
     <div style={narrow ? ISSUE_HEADLINE_NARROW_STYLE : ISSUE_HEADLINE_STYLE}>
@@ -176,12 +197,9 @@ function IssueHeadline(props: {
       </button>
       {narrow ? null : (
         <div style={ISSUE_HEADLINE_RIGHT_STYLE}>
-          {status !== null && statusLabel !== null ? (
-            <span
-              style={issueStatusTagStyle(STATUS_TONES[status.toLowerCase()] ?? '#64748b')}
-              title={status}
-            >
-              {statusLabel}
+          {statusTag !== null ? (
+            <span style={issueStatusTagStyle(statusTag.tone)} title={statusTag.title ?? undefined}>
+              {statusTag.label}
             </span>
           ) : null}
           <QuickButton
@@ -211,19 +229,9 @@ function IssueMetaLine(props: {
       <span ref={containerRef} style={ISSUE_META_LEFT_STYLE}>
         <AssigneeBadge logins={item.assignees} />
         {labels.types.map((type, index) => (
-          <span
-            key={`type:${type}:${String(index)}`}
-            style={issueTypeTagStyle(TYPE_TONES[type.toLowerCase()] ?? '#64748b')}
-          >
-            {type}
-          </span>
+          <TypeTag key={`type:${type}:${String(index)}`} type={type} />
         ))}
-        {milestone !== null ? (
-          <span style={MILESTONE_TAG_STYLE} title={M.issue.milestone(milestone)}>
-            <Icon name="flag" size={10} strokeWidth={2.2} />
-            {milestone}
-          </span>
-        ) : null}
+        {milestone !== null ? <MilestoneTag milestone={milestone} /> : null}
         {visibleOtherTags.map((tag, index) => (
           <span
             key={`other:${tag}:${String(index)}`}
@@ -253,22 +261,18 @@ function IssueMetaLine(props: {
 
 function IssueStatusRow(props: {
   readonly item: IssueView
-  readonly status: string | null
-  readonly statusLabel: string | null
+  readonly statusTag: StatusTagView | null
   readonly canStartSession: boolean
   readonly onStartSession: (prompt: string) => void
 }): React.ReactElement {
-  const { item, status, statusLabel, canStartSession, onStartSession } = props
+  const { item, statusTag, canStartSession, onStartSession } = props
   return (
     <div style={ISSUE_STATUS_ROW_STYLE}>
       <AssigneeBadge logins={item.assignees} />
       <span style={ISSUE_STATUS_ACTIONS_STYLE}>
-        {status !== null && statusLabel !== null ? (
-          <span
-            style={issueStatusTagStyle(STATUS_TONES[status.toLowerCase()] ?? '#64748b')}
-            title={status}
-          >
-            {statusLabel}
+        {statusTag !== null ? (
+          <span style={issueStatusTagStyle(statusTag.tone)} title={statusTag.title ?? undefined}>
+            {statusTag.label}
           </span>
         ) : null}
         <QuickButton
@@ -296,19 +300,9 @@ function IssueMetaRow(props: {
     <div style={ISSUE_META_ROW_STYLE}>
       <span ref={containerRef} style={ISSUE_TAG_LINE_STYLE}>
         {labels.types.map((type, index) => (
-          <span
-            key={`type:${type}:${String(index)}`}
-            style={issueTypeTagStyle(TYPE_TONES[type.toLowerCase()] ?? '#64748b')}
-          >
-            {type}
-          </span>
+          <TypeTag key={`type:${type}:${String(index)}`} type={type} />
         ))}
-        {milestone !== null ? (
-          <span style={MILESTONE_TAG_STYLE} title={M.issue.milestone(milestone)}>
-            <Icon name="flag" size={10} strokeWidth={2.2} />
-            {milestone}
-          </span>
-        ) : null}
+        {milestone !== null ? <MilestoneTag milestone={milestone} /> : null}
         {visibleOtherTags.map((tag, index) => (
           <span
             key={`other:${tag}:${String(index)}`}
@@ -371,7 +365,7 @@ function issueRowStyle(input: {
   return {
     ...(narrow ? ISSUE_ROW_NARROW_STYLE : ISSUE_ROW_STYLE),
     padding: narrow
-      ? `7px 10px 7px ${String(paddingLeft)}px`
+      ? `6px 10px 5px ${String(paddingLeft)}px`
       : `6px 10px 5px ${String(paddingLeft)}px`,
     borderBottom: last ? 'none' : ISSUE_ROW_STYLE.borderBottom,
     background: hovered
@@ -400,9 +394,9 @@ export function IssueRow(props: IssueRowProps): React.ReactElement {
   const labels = splitLabels(item.labels)
   const milestone =
     typeof item.milestone === 'string' && item.milestone.length > 0 ? item.milestone : null
-  const blocked = isBlockedItem(item)
-  const status = blocked ? 'blocked' : labels.status
-  const statusLabel = blocked ? M.issue.blocked : displayStatusLabel(labels.status)
+  const trackerStatus =
+    item.source === 'local' ? (item.localStatus ?? labels.status) : labels.status
+  const statusTag = statusTagFor(item, trackerStatus)
   const metaKey = [
     item.assignees.join('\u0000'),
     labels.types.join('\u0000'),
@@ -431,8 +425,7 @@ export function IssueRow(props: IssueRowProps): React.ReactElement {
       <div style={narrow ? ISSUE_CONTENT_NARROW_STYLE : ISSUE_CONTENT_STYLE}>
         <IssueHeadline
           item={item}
-          status={status}
-          statusLabel={statusLabel}
+          statusTag={statusTag}
           narrow={narrow}
           canStartSession={canStartSession}
           onOpen={onOpen}
@@ -442,8 +435,7 @@ export function IssueRow(props: IssueRowProps): React.ReactElement {
           <>
             <IssueStatusRow
               item={item}
-              status={status}
-              statusLabel={statusLabel}
+              statusTag={statusTag}
               canStartSession={canStartSession}
               onStartSession={onStartSession}
             />

@@ -3,7 +3,13 @@ import * as React from 'react'
 
 import type { IssueView } from '../protocol/workflow.ts'
 import { useActionDialog, type ActionDialogApi } from './action-dialog.tsx'
-import { useStageActions, type RunStageAction, type StageActionRunner } from './action-runner.ts'
+import {
+  useStageActions,
+  withFreshItem,
+  type PrepareAction,
+  type RunStageAction,
+  type StageActionRunner,
+} from './action-runner.ts'
 import { M } from './messages.ts'
 import {
   BUTTON_DISABLED_STYLE,
@@ -17,19 +23,18 @@ import {
 export interface StageActionsProps {
   readonly item: IssueView
   readonly run: RunStageAction
+  readonly prepareAction: PrepareAction
 }
 
 type Execute = StageActionRunner['execute']
 
 export function StageActions(props: StageActionsProps): React.ReactElement | null {
-  const { item, run } = props
-  const { busy, execute } = useStageActions(run)
+  const { item, run, prepareAction } = props
+  const { busy, prepare, execute } = useStageActions(run, prepareAction)
   const dialog = useActionDialog(busy)
-  const stage = item.derived.stage
-  const local = item.source === 'local'
-  const canAccept = local && stage === 'awaiting-acceptance'
-  const canClose = stage === 'closing'
-  const canClaim = !local && (stage === 'ready' || stage === 'in-progress')
+  const canAccept = canAcceptLocalItem(item)
+  const canClose = canCloseItem(item)
+  const canClaim = canClaimItem(item)
   if (!canAccept && !canClose && !canClaim) return null
 
   return (
@@ -42,14 +47,18 @@ export function StageActions(props: StageActionsProps): React.ReactElement | nul
               label={M.actions.claim}
               busy={busy}
               onClick={() => {
-                openClaimDialog(dialog, execute)
+                void withFreshItem(prepare, item.key, canClaimItem, () => {
+                  openClaimDialog(dialog, execute)
+                })
               }}
             />
             <StageActionButton
               label={M.actions.assign}
               busy={busy}
               onClick={() => {
-                openAssignDialog(dialog, execute)
+                void withFreshItem(prepare, item.key, canClaimItem, () => {
+                  openAssignDialog(dialog, execute)
+                })
               }}
             />
           </>
@@ -61,14 +70,18 @@ export function StageActions(props: StageActionsProps): React.ReactElement | nul
               busy={busy}
               primary
               onClick={() => {
-                openLocalAcceptDialog(dialog, execute)
+                void withFreshItem(prepare, item.key, canAcceptLocalItem, () => {
+                  openLocalAcceptDialog(dialog, execute)
+                })
               }}
             />
             <StageActionButton
               label={M.actions.reject}
               busy={busy}
               onClick={() => {
-                openLocalRejectDialog(dialog, execute)
+                void withFreshItem(prepare, item.key, canAcceptLocalItem, () => {
+                  openLocalRejectDialog(dialog, execute)
+                })
               }}
             />
           </>
@@ -79,7 +92,9 @@ export function StageActions(props: StageActionsProps): React.ReactElement | nul
             busy={busy}
             primary
             onClick={() => {
-              openCloseDialog(item.ref, dialog, execute)
+              void withFreshItem(prepare, item.key, canCloseItem, (fresh) => {
+                openCloseDialog(fresh.ref, dialog, execute)
+              })
             }}
           />
         ) : null}
@@ -87,6 +102,21 @@ export function StageActions(props: StageActionsProps): React.ReactElement | nul
       </div>
       {dialog.element}
     </div>
+  )
+}
+
+function canAcceptLocalItem(item: IssueView): boolean {
+  return item.source === 'local' && item.derived.stage === 'awaiting-acceptance'
+}
+
+function canCloseItem(item: IssueView): boolean {
+  return item.derived.stage === 'closing'
+}
+
+function canClaimItem(item: IssueView): boolean {
+  return (
+    item.source !== 'local' &&
+    (item.derived.stage === 'ready' || item.derived.stage === 'in-progress')
   )
 }
 
