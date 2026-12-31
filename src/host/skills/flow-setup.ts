@@ -45,6 +45,7 @@ export const flowSetup = defineSkill(
 - commit 属于实现阶段；PR 是实现出口；验收绑在当前 PR head；结票负责 merge 与 close。别人实现时验收必做；代码评审是验收的可选部分，不单独开阶段。
 - 本地记录（主要中文，也识别英文标题与字段）：“## 交付”（Handoff）字段为 时间/改动/证据，可选 谁/备注；“## 验收”（Acceptance）字段为 时间/结论（通过或打回），可选 谁/备注。时间用 ISO 8601；改动和证据是仓库内路径，证据可放 .scratch/<feature>/evidence/。按时间排序；新的交付会让之前的验收作废；本地不要求 SHA。
 - 本地单人没有 assignee，不记录“实现中”，也不要求分支或 commit。
+- 向用户提问时必须无限等待：提问工具的 schema 没有 timeout 参数（默认阻塞模式）时正常调用、不传 timeout 参数；schema 提供 timeout 参数（timed 模式）时传 timeout: -1；未收到用户真实回答前不得继续依赖该回答的动作；pending 不是回答、同意或跳过，收到后应停止推进并等待用户真实回复。
 
 ### docs/agents/issue-tracker.md
 
