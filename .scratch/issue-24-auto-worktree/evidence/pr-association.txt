@@ -1,0 +1,26 @@
+== gh pr view 31 ==
+{"closingIssuesReferences":[24],"headRefOid":"6b458bb7bbaf27fc419bb77cf0453191dd7636f2","isDraft":false,"number":31,"state":"OPEN","url":"https://github.com/cwt9562/dsh-issue-panel/pull/31"}
+
+== git worktree list (this repo) ==
+D:/workspaces/dsh-issue-panel/.agents/worktrees/feat/24-auto-worktree 6b458bb [feat/24-auto-worktree]
+
+== DSH session projection forgeChangeRequests (session-e12c5ac9-b063-430b-8f17-8295eb5ed033) ==
+{
+  "pending": [],
+  "bindings": [
+    {
+      "url": "https://github.com/cwt9562/dsh-issue-panel/pull/31",
+      "origin": "created",
+      "dismissed": false
+    }
+  ],
+  "pushes": [
+    {
+      "remote": "https://github.com/cwt9562/dsh-issue-panel",
+      "branch": "feat/24-auto-worktree",
+      "seq": 1425
+    }
+  ]
+}
+
+注：本次会话 cwd 为主检出，git push 与 gh pr create 在 .agents/worktrees/feat/24-auto-worktree 目录内通过 workdir 执行。
