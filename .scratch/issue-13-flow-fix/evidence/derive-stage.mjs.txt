@@ -1,0 +1,60 @@
+// #13 阶段推导证据：用生产 src/core/stage.ts 对真实 enhancement 快照与合成 bug 快照计算。
+// 运行：复制到 .tmp/derive-stage.mjs 后在仓库根执行 node .tmp/derive-stage.mjs
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
+
+const { deriveStage } = await import(pathToFileURL(join(process.cwd(), 'src/core/stage.ts')).href)
+const evidenceDir = join(process.cwd(), '.scratch/issue-13-flow-fix/evidence')
+
+function issueFromGh(file) {
+  const raw = JSON.parse(readFileSync(join(evidenceDir, file), 'utf8'))
+  return {
+    key: `github:${raw.number}`,
+    ref: `#${raw.number}`,
+    number: raw.number,
+    title: raw.title,
+    url: raw.url,
+    body: '',
+    state: raw.state.toLowerCase(),
+    labels: raw.labels.map((label) => label.name),
+    milestone: null,
+    author: raw.author?.login ?? null,
+    assignees: raw.assignees.map((assignee) => assignee.login),
+    parent: null,
+    children: [],
+    blockedCount: 0,
+    createdAt: raw.createdAt ?? null,
+    updatedAt: raw.updatedAt ?? null,
+    closedAt: null,
+    source: 'github',
+    localStatus: null,
+    records: [],
+    prs: [],
+  }
+}
+
+const enhancement = issueFromGh('github-9-enhancement.json')
+const bugBase = {
+  ...enhancement,
+  key: 'github:14',
+  ref: '#14',
+  number: 14,
+  title: '现在不会自动修改指派人',
+  url: 'https://github.com/cwt9562/dsh-issue-panel/issues/14',
+  labels: ['bug', 'needs-triage'],
+  assignees: [],
+}
+
+const cases = [
+  ['enhancement #9（真实 OPEN 快照）', enhancement],
+  ['bug #14（按真实结构合成的 OPEN 待分析信号）', bugBase],
+  ['bug 待实现（合成：bug + ready-for-agent）', { ...bugBase, labels: ['bug', 'ready-for-agent'] }],
+  ['bug 实现中（合成：bug + ready-for-agent + assignee）', { ...bugBase, labels: ['bug', 'ready-for-agent'], assignees: ['cwt9562'] }],
+  ['bug 被阻塞（合成：bug + ready-for-agent + blockedCount=1）', { ...bugBase, labels: ['bug', 'ready-for-agent'], blockedCount: 1 }],
+]
+
+for (const [when, item] of cases) {
+  const derived = deriveStage(item, new Map([[item.key, item]]))
+  console.log(JSON.stringify({ when, labels: item.labels, assignees: item.assignees, stage: derived.stage, primarySkill: derived.primarySkill, skillOptions: derived.skillOptions, disabledSkills: derived.disabledSkills, reasons: derived.reasons }, null, 2))
+}

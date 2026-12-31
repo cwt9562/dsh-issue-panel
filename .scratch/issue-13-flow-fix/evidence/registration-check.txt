@@ -1,0 +1,11 @@
+PASS Config 默认 autoWorktree=false
+PASS Config 接受 autoWorktree=true
+PASS Config 拒绝非布尔 autoWorktree
+PASS 默认注册 12 个技能且含 flow-fix
+PASS 默认 flow-fix 不含 worktree 规则
+PASS 默认 flow-fix 带无限等待与下一步建议块约定
+PASS 开启 autoWorktree 后仍注册 12 个技能
+PASS 开启 autoWorktree 时其他技能正文不变
+PASS 开启 autoWorktree 时 flow-fix 与 flow-impl 都注入 worktree 规则
+PASS 开启 autoWorktree 时 flow-fix 仍保留诊断、确认、认领与恢复规则
+RESULT: ALL PASS

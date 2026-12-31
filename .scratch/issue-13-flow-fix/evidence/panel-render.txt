@@ -1,0 +1,153 @@
+
+ RUN  v5.1.0 D:/workspaces/dsh-issue-panel
+
+stderr | src/client/__evidence13.test.tsx
+Your app (or one of its dependencies) is using an outdated JSX transform. Update to the modern JSX transform for faster performance: https://react.dev/link/new-jsx-transform
+
+stdout | src/client/__evidence13.test.tsx > flow-fix 面板渲染证据 > bug 与 enhancement 票的快捷按钮和菜单对照
+EVIDENCE [
+  {
+    "ref": "#9",
+    "title": "明确插件发布流程与索引源位置",
+    "labels": [
+      "enhancement",
+      "needs-triage"
+    ],
+    "stage": "needs-triage",
+    "statusTag": {
+      "label": "待分析",
+      "title": "needs-triage"
+    },
+    "primarySkill": "flow-triage-grill",
+    "primaryPrompt": "/flow-triage-grill #9「明确插件发布流程与索引源位置」",
+    "mainButton": {
+      "label": "分析",
+      "icon": "sparkle",
+      "title": "用 分析 开新会话"
+    },
+    "menu": [
+      {
+        "text": "聊聊",
+        "disabled": false,
+        "icon": "message"
+      },
+      {
+        "text": "分析",
+        "disabled": false,
+        "icon": "sparkle"
+      },
+      {
+        "text": "定票",
+        "disabled": false,
+        "icon": "target"
+      },
+      {
+        "text": "调研",
+        "disabled": false,
+        "icon": "search"
+      },
+      {
+        "text": "原型",
+        "disabled": false,
+        "icon": "layers"
+      },
+      {
+        "text": "寻路",
+        "disabled": false,
+        "icon": "compass"
+      }
+    ]
+  },
+  {
+    "ref": "#14",
+    "title": "现在不会自动修改指派人",
+    "labels": [
+      "bug",
+      "needs-triage"
+    ],
+    "stage": "needs-triage",
+    "statusTag": {
+      "label": "待分析",
+      "title": "needs-triage"
+    },
+    "primarySkill": "flow-fix",
+    "primaryPrompt": "/flow-fix #14「现在不会自动修改指派人」",
+    "mainButton": {
+      "label": "修复",
+      "icon": "bug",
+      "title": "用 修复 开新会话"
+    },
+    "menu": [
+      {
+        "text": "聊聊",
+        "disabled": false,
+        "icon": "message"
+      },
+      {
+        "text": "修复",
+        "disabled": false,
+        "icon": "bug"
+      },
+      {
+        "text": "诊断",
+        "disabled": false,
+        "icon": "bug"
+      },
+      {
+        "text": "调研",
+        "disabled": false,
+        "icon": "search"
+      },
+      {
+        "text": "原型",
+        "disabled": false,
+        "icon": "layers"
+      },
+      {
+        "text": "寻路",
+        "disabled": false,
+        "icon": "compass"
+      }
+    ]
+  },
+  {
+    "ref": "#14",
+    "title": "现在不会自动修改指派人",
+    "labels": [
+      "bug",
+      "ready-for-agent"
+    ],
+    "stage": "ready",
+    "statusTag": {
+      "label": "被阻塞",
+      "title": "ready-for-agent"
+    },
+    "primarySkill": "chat",
+    "primaryPrompt": "聊聊 #14「现在不会自动修改指派人」",
+    "mainButton": {
+      "label": "聊聊",
+      "icon": "message",
+      "title": "用 聊聊 开新会话"
+    },
+    "menu": [
+      {
+        "text": "聊聊",
+        "disabled": false,
+        "icon": "message"
+      },
+      {
+        "text": "修复被阻塞，暂不能开始",
+        "disabled": true,
+        "icon": "bug"
+      }
+    ]
+  }
+]
+
+ ✓ |client| src/client/__evidence13.test.tsx > flow-fix 面板渲染证据 > bug 与 enhancement 票的快捷按钮和菜单对照 777ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  15:07:36
+   Duration  2.43s (environment 42%, tests 35%, import 16%, transform 6%)
+

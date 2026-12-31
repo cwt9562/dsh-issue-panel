@@ -1,0 +1,99 @@
+{
+  "when": "enhancement #9（真实 OPEN 快照）",
+  "labels": [
+    "enhancement",
+    "needs-triage"
+  ],
+  "assignees": [],
+  "stage": "needs-triage",
+  "primarySkill": "flow-triage-grill",
+  "skillOptions": [
+    "flow-triage-grill",
+    "flow-to-spec",
+    "research",
+    "prototype",
+    "wayfinder"
+  ],
+  "disabledSkills": [],
+  "reasons": [
+    "标签 needs-triage"
+  ]
+}
+{
+  "when": "bug #14（按真实结构合成的 OPEN 待分析信号）",
+  "labels": [
+    "bug",
+    "needs-triage"
+  ],
+  "assignees": [],
+  "stage": "needs-triage",
+  "primarySkill": "flow-fix",
+  "skillOptions": [
+    "flow-fix",
+    "diagnosing-bugs",
+    "research",
+    "prototype",
+    "wayfinder"
+  ],
+  "disabledSkills": [],
+  "reasons": [
+    "标签 needs-triage"
+  ]
+}
+{
+  "when": "bug 待实现（合成：bug + ready-for-agent）",
+  "labels": [
+    "bug",
+    "ready-for-agent"
+  ],
+  "assignees": [],
+  "stage": "ready",
+  "primarySkill": "flow-fix",
+  "skillOptions": [
+    "flow-fix"
+  ],
+  "disabledSkills": [],
+  "reasons": [
+    "标签 ready-for-agent / ready-for-human"
+  ]
+}
+{
+  "when": "bug 实现中（合成：bug + ready-for-agent + assignee）",
+  "labels": [
+    "bug",
+    "ready-for-agent"
+  ],
+  "assignees": [
+    "cwt9562"
+  ],
+  "stage": "in-progress",
+  "primarySkill": "flow-fix",
+  "skillOptions": [
+    "flow-fix",
+    "diagnosing-bugs"
+  ],
+  "disabledSkills": [],
+  "reasons": [
+    "已指派：@cwt9562"
+  ]
+}
+{
+  "when": "bug 被阻塞（合成：bug + ready-for-agent + blockedCount=1）",
+  "labels": [
+    "bug",
+    "ready-for-agent"
+  ],
+  "assignees": [],
+  "stage": "ready",
+  "primarySkill": "chat",
+  "skillOptions": [
+    "flow-fix"
+  ],
+  "disabledSkills": [
+    "flow-fix"
+  ],
+  "reasons": [
+    "有 1 个未关闭的阻塞项",
+    "标签 ready-for-agent / ready-for-human"
+  ]
+}
