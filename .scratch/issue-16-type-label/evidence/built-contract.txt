@@ -1,6 +1,8 @@
 {
   "flow-to-issue 自动推断": true,
   "flow-to-issue 强制恰好一个类型": true,
+  "flow-to-issue 单边映射停止": true,
+  "flow-to-issue 不指派": true,
   "flow-triage-grill 纠正类型": true,
   "flow-setup 登记约定": true
 }
