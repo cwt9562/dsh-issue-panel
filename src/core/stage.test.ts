@@ -279,32 +279,148 @@ describe('总票与阻塞', () => {
 })
 
 describe('阶段建议', () => {
-  it('bug 票在待分析和实现中额外推荐诊断', () => {
-    const bug = info(github({ labels: ['bug'] }))
-    expect(bug.stage).toBe('needs-triage')
-    expect(bug.primarySkill).toBe('diagnosing-bugs')
-    expect(bug.skillOptions[0]).toBe('diagnosing-bugs')
-    expect(bug.skillOptions).toContain('diagnosing-bugs')
-    expect(bug.skillOptions).toEqual(
-      expect.arrayContaining(['research', 'prototype', 'wayfinder', FLOW.toSpec]),
+  it('bug 票在待分析、待补充、待实现、实现中主推 flow-fix，菜单不含通用流程技能', () => {
+    const triage = info(github({ labels: ['bug', 'needs-triage'] }))
+    expect(triage.stage).toBe('needs-triage')
+    expect(triage.primarySkill).toBe(FLOW.fix)
+    expect(triage.skillOptions).toEqual([
+      FLOW.fix,
+      'diagnosing-bugs',
+      'research',
+      'prototype',
+      'wayfinder',
+    ])
+
+    const waiting = info(github({ labels: ['bug', 'needs-info'] }))
+    expect(waiting.stage).toBe('needs-info')
+    expect(waiting.primarySkill).toBe(FLOW.fix)
+    expect(waiting.skillOptions).toEqual([FLOW.fix])
+
+    const ready = info(github({ labels: ['bug', 'ready-for-agent'] }))
+    expect(ready.stage).toBe('ready')
+    expect(ready.primarySkill).toBe(FLOW.fix)
+    expect(ready.skillOptions).toEqual([FLOW.fix])
+
+    const inProgress = info(github({ labels: ['bug', 'ready-for-agent'], assignees: ['bob'] }))
+    expect(inProgress.stage).toBe('in-progress')
+    expect(inProgress.primarySkill).toBe(FLOW.fix)
+    expect(inProgress.skillOptions).toEqual([FLOW.fix, 'diagnosing-bugs'])
+
+    const rejected = info(
+      github({
+        labels: ['bug', 'ready-for-agent'],
+        prs: [pull({ reviews: [review('bob', 'changes-requested')] })],
+      }),
     )
-    const regular = info(github())
-    expect(regular.primarySkill).toBe(FLOW.triageGrill)
-    expect(regular.skillOptions).not.toContain('diagnosing-bugs')
+    expect(rejected.stage).toBe('in-progress')
+    expect(rejected.primarySkill).toBe(FLOW.fix)
+    expect(rejected.skillOptions).toEqual([FLOW.fix, 'diagnosing-bugs'])
+
+    for (const options of [
+      triage.skillOptions,
+      waiting.skillOptions,
+      ready.skillOptions,
+      inProgress.skillOptions,
+    ]) {
+      expect(options).not.toContain(FLOW.triageGrill)
+      expect(options).not.toContain(FLOW.toSpec)
+      expect(options).not.toContain(FLOW.toTickets)
+      expect(options).not.toContain(FLOW.assign)
+      expect(options).not.toContain(FLOW.impl)
+    }
   })
 
-  it('待分析和实现中的 bug 票带诊断选项，非 bug 不带', () => {
-    const triage = info(github({ labels: ['bug', 'needs-info'] }))
-    expect(triage.stage).toBe('needs-info')
-    expect(triage.skillOptions).toEqual([FLOW.triageGrill, FLOW.toSpec])
+  it('bug 票在待验收与待结票仍由验收和结票主推', () => {
+    const awaiting = info(github({ labels: ['bug', 'ready-for-agent'], prs: [pull()] }))
+    expect(awaiting.stage).toBe('awaiting-acceptance')
+    expect(awaiting.primarySkill).toBe(FLOW.verify)
+    expect(awaiting.skillOptions).toEqual([FLOW.verify, 'code-review'])
 
-    const bugPr = pull({ reviews: [review('bob', 'changes-requested')] })
-    const bugImpl = info(github({ labels: ['bug'], prs: [bugPr] }))
-    expect(bugImpl.skillOptions).toEqual(expect.arrayContaining([FLOW.impl, 'diagnosing-bugs']))
-    const plainImpl = info(github({ labels: ['bug'], assignees: ['bob'] }))
-    expect(plainImpl.skillOptions).toContain('diagnosing-bugs')
-    const noBug = info(github({ assignees: ['bob'] }))
-    expect(noBug.skillOptions).not.toContain('diagnosing-bugs')
+    const closing = info(
+      github({
+        labels: ['bug', 'ready-for-agent'],
+        prs: [pull({ reviews: [review('bob', 'approved')] })],
+      }),
+    )
+    expect(closing.stage).toBe('closing')
+    expect(closing.primarySkill).toBe(FLOW.close)
+    expect(closing.skillOptions).toEqual([FLOW.close, FLOW.verify])
+  })
+
+  it('enhancement 与无类型标签票保持原有的通用流程建议', () => {
+    const triage = info(github({ labels: ['enhancement', 'needs-triage'] }))
+    expect(triage.primarySkill).toBe(FLOW.triageGrill)
+    expect(triage.skillOptions).toEqual([
+      FLOW.triageGrill,
+      FLOW.toSpec,
+      'research',
+      'prototype',
+      'wayfinder',
+    ])
+
+    const waiting = info(github({ labels: ['enhancement', 'needs-info'] }))
+    expect(waiting.primarySkill).toBe(FLOW.triageGrill)
+    expect(waiting.skillOptions).toEqual([FLOW.triageGrill, FLOW.toSpec])
+
+    const ready = info(github({ labels: ['enhancement', 'ready-for-agent'] }))
+    expect(ready.primarySkill).toBe(FLOW.impl)
+    expect(ready.skillOptions).toEqual([
+      FLOW.impl,
+      FLOW.toTickets,
+      FLOW.assign,
+      FLOW.toSpec,
+      FLOW.triageGrill,
+    ])
+
+    const inProgress = info(
+      github({ labels: ['enhancement', 'ready-for-agent'], assignees: ['bob'] }),
+    )
+    expect(inProgress.primarySkill).toBe(FLOW.impl)
+    expect(inProgress.skillOptions).toEqual([
+      FLOW.impl,
+      FLOW.toSpec,
+      FLOW.toTickets,
+      FLOW.triageGrill,
+    ])
+
+    const untyped = info(github({ labels: ['needs-triage'] }))
+    expect(untyped.primarySkill).toBe(FLOW.triageGrill)
+    expect(untyped.skillOptions).toEqual([
+      FLOW.triageGrill,
+      FLOW.toSpec,
+      'research',
+      'prototype',
+      'wayfinder',
+    ])
+  })
+
+  it('本地 bug 票按 Labels 同样走 flow-fix', () => {
+    const triage = info(local({ labels: ['bug'], localStatus: 'needs-triage' }))
+    expect(triage.primarySkill).toBe(FLOW.fix)
+
+    const ready = info(local({ labels: ['bug'], localStatus: 'ready-for-agent' }))
+    expect(ready.primarySkill).toBe(FLOW.fix)
+    expect(ready.skillOptions).toEqual([FLOW.fix])
+
+    const nonBug = info(local({ labels: ['enhancement'], localStatus: 'ready-for-agent' }))
+    expect(nonBug.primarySkill).toBe(FLOW.impl)
+  })
+
+  it('被阻塞的 bug 票禁用 flow-fix 并把主推回退为聊聊', () => {
+    const ready = info(github({ labels: ['bug', 'ready-for-agent'], blockedCount: 1 }))
+    expect(ready.stage).toBe('ready')
+    expect(ready.blocked).toBe(true)
+    expect(ready.disabledSkills).toEqual([FLOW.fix])
+    expect(ready.primarySkill).toBe(CHAT_ACTION)
+    expect(ready.skillOptions).toEqual([FLOW.fix])
+
+    const triage = info(github({ labels: ['bug'], blockedCount: 2 }))
+    expect(triage.primarySkill).toBe(CHAT_ACTION)
+    expect(triage.disabledSkills).toEqual([FLOW.fix])
+
+    const generic = info(github({ labels: ['enhancement', 'ready-for-agent'], blockedCount: 1 }))
+    expect(generic.disabledSkills).toEqual([FLOW.impl])
+    expect(generic.primarySkill).toBe(CHAT_ACTION)
   })
 
   it('待实现与实现中带上流程辅助选项', () => {

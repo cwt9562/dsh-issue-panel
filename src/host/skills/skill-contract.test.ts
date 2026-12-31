@@ -70,6 +70,99 @@ describe('flow-* 技能契约', () => {
     })
   })
 
+  describe('flow-fix', () => {
+    it('先核对 bug 类型，明确标反时与 triage-grill 同权纠正并停止', () => {
+      const content = skillContent(FLOW.fix)
+
+      expect(content).toContain('docs/agents/workflow.md')
+      expect(content).toContain('docs/agents/issue-tracker.md')
+      expect(content).toContain('docs/agents/triage-labels.md')
+      expect(content).toMatch(/带 `bug` 类型标签/)
+      expect(content).toMatch(/没有 `bug` 标签[^。\n]*停下/)
+      expect(content).toMatch(/证据清楚表明类型标反[\s\S]*另一个类型/)
+      expect(content).toMatch(/恰好保留一个类型标签/)
+      expect(content).toMatch(/不同时保留两个/)
+      expect(content).toMatch(/不确定[^。\n]*(不要改|不改)[^。\n]*询问/)
+      expect(content).toMatch(/Blocked by[^。\n]*(停下|停)/)
+    })
+
+    it('复现诊断后在票上留下可恢复的修复方案与验收要点', () => {
+      const content = skillContent(FLOW.fix)
+
+      expect(content).toContain('/diagnosing-bugs')
+      expect(content).toMatch(/复现[^。\n]*定位根因/)
+      expect(content).toMatch(/不能复现[^。\n]*未知/)
+      expect(content).toMatch(/needs-info/)
+      expect(content).toContain('## 诊断与修复方案')
+      expect(content).toMatch(/根因[\s\S]*修复方向[\s\S]*验收要点/)
+      expect(content).toMatch(/验收要点[^。\n]*逐条可判定/)
+      expect(content).toMatch(/复现验证与回归验证/)
+      expect(content).toMatch(/GitHub\/Gitea 用一条新评论/)
+      expect(content).toMatch(/本地 Markdown 追加到票文件/)
+    })
+
+    it('用户确认前不改标签、assignee 或代码；确认后才设一个 ready-for-*', () => {
+      const content = skillContent(FLOW.fix)
+
+      expect(content).toMatch(/用户确认前[^。\n]*不改任何标签[^。\n]*不改 assignee[^。\n]*不改代码/)
+      expect(content).toMatch(/每次只问[^。\n]*1 个问题/)
+      expect(content).toMatch(/事实背景和推荐答案/)
+      expect(content).toMatch(/把 needs-triage 或 needs-info 替换为恰好一个 ready-for-\*/)
+      expect(content).toMatch(/ready-for-agent[\s\S]*ready-for-human/)
+      expect(content).toMatch(/本地 Markdown 把 Status 设为对应值/)
+      expect(content).toMatch(/不保留其它状态标签/)
+    })
+
+    it('确认后先认领再改代码，遵循 GitHub/Gitea 规则且失败不阻塞', () => {
+      const content = skillContent(FLOW.fix)
+      const claim = paragraphsOf(content).find(
+        (paragraph) =>
+          paragraph.includes('--add-assignee @me') && paragraph.includes('GITEA_TOKEN'),
+      )
+
+      expect(claim).toBeDefined()
+      expect(content).toMatch(/## 确认之后[\s\S]*认领（改代码前）/)
+      expect(claim).toMatch(/已有\s*assignee[^。\n]*(跳过|不改)/)
+      expect(claim).toContain('--add-assignee @me')
+      expect(claim).toMatch(/Gitea[\s\S]*GITEA_TOKEN[\s\S]*tea/)
+      expect(claim).toMatch(/\/api\/v1\/user/)
+      expect(claim).toMatch(/\/api\/v1\/repos\/<owner>\/<repo>\/issues\/<index>\/assignees/)
+      expect(claim).toMatch(/不要打印|不回显/)
+      expect(claim).toMatch(/不要修改任何状态标签/)
+      expect(claim).toMatch(/ready-for-agent[\s\S]*ready-for-human/)
+      expect(claim).toMatch(/认领失败[^。\n]*说明原因[^。\n]*继续修复/)
+      expect(claim).toMatch(/不要因此停下|不阻塞/)
+      expect(claim).toMatch(/本地[^。\n]*跳过/)
+      expect(claim).toMatch(/前置检查或确认未通过时不得认领/)
+    })
+
+    it('先用失败复现测试修复并交付后停下，指向 flow-verify', () => {
+      const content = skillContent(FLOW.fix)
+
+      expect(content).toContain('/tdd')
+      expect(content).toMatch(/先补一个当前会失败的复现\/回归测试/)
+      expect(content).toMatch(/再做最小修复让它通过/)
+      expect(content).toMatch(/Closes #N/)
+      expect(content).toContain('## 交付')
+      expect(content).toMatch(/不要自动验收、不要合并或关票/)
+      expect(content).toMatch(/交付后停下[^。\n]*\/flow-verify/)
+      expect(content).toMatch(/不负责登记、验收、合入和关票/)
+    })
+
+    it('可从中断处恢复，并在大改动或非 bug 时退回通用流程', () => {
+      const content = skillContent(FLOW.fix)
+
+      expect(content).toMatch(/## 中断后恢复/)
+      expect(content).toMatch(/不重复诊断/)
+      expect(content).toMatch(/不覆盖或重复追加已有的/)
+      expect(content).toMatch(/有诊断但用户未确认[^。\n]*停在确认关卡/)
+      expect(content).toMatch(/已确认（ready-for-\*）但未交付[^。\n]*从认领与修复继续/)
+      expect(content).toMatch(/契约\/跨模块大改|本质是新需求/)
+      expect(content).toMatch(/改走通用流程（如 \/flow-to-spec）/)
+      expect(content).toMatch(/不要拦截/)
+    })
+  })
+
   describe('flow-impl', () => {
     it('开工时自动认领无 assignee 的工单，不改状态标签，失败不阻塞', () => {
       const content = skillContent(FLOW.impl)

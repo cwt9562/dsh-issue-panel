@@ -55,7 +55,9 @@ export function deriveStage(item: WorkItem, byKey: ReadonlyMap<string, WorkItem>
 
   const result = deriveRawStage(item, byKey, reasons)
   const advice = adviceForStage(result.stage, item)
-  const disabled: string[] = blocked && advice.options.includes(FLOW.impl) ? [FLOW.impl] : []
+  const disabled: string[] = blocked
+    ? advice.options.filter((skill) => skill === FLOW.impl || skill === FLOW.fix)
+    : []
   const primary = disabled.includes(advice.primary) ? CHAT_ACTION : advice.primary
   return {
     stage: result.stage,
@@ -183,25 +185,34 @@ interface Advice {
 function adviceForStage(stage: Stage, item: WorkItem): Advice {
   const bug = hasLabel(item, 'bug')
   switch (stage) {
-    case 'needs-triage': {
-      const options: string[] = bug
-        ? ['diagnosing-bugs', FLOW.triageGrill, FLOW.toSpec]
-        : [FLOW.triageGrill, FLOW.toSpec]
-      options.push('research', 'prototype', 'wayfinder')
-      return { primary: bug ? 'diagnosing-bugs' : FLOW.triageGrill, options }
-    }
+    case 'needs-triage':
+      return bug
+        ? {
+            primary: FLOW.fix,
+            options: [FLOW.fix, 'diagnosing-bugs', 'research', 'prototype', 'wayfinder'],
+          }
+        : {
+            primary: FLOW.triageGrill,
+            options: [FLOW.triageGrill, FLOW.toSpec, 'research', 'prototype', 'wayfinder'],
+          }
     case 'needs-info':
-      return { primary: FLOW.triageGrill, options: [FLOW.triageGrill, FLOW.toSpec] }
+      return bug
+        ? { primary: FLOW.fix, options: [FLOW.fix] }
+        : { primary: FLOW.triageGrill, options: [FLOW.triageGrill, FLOW.toSpec] }
     case 'ready':
-      return {
-        primary: FLOW.impl,
-        options: [FLOW.impl, FLOW.toTickets, FLOW.assign, FLOW.toSpec, FLOW.triageGrill],
-      }
-    case 'in-progress': {
-      const options: string[] = [FLOW.impl, FLOW.toSpec, FLOW.toTickets, FLOW.triageGrill]
-      if (bug) options.push('diagnosing-bugs')
-      return { primary: FLOW.impl, options }
-    }
+      return bug
+        ? { primary: FLOW.fix, options: [FLOW.fix] }
+        : {
+            primary: FLOW.impl,
+            options: [FLOW.impl, FLOW.toTickets, FLOW.assign, FLOW.toSpec, FLOW.triageGrill],
+          }
+    case 'in-progress':
+      return bug
+        ? { primary: FLOW.fix, options: [FLOW.fix, 'diagnosing-bugs'] }
+        : {
+            primary: FLOW.impl,
+            options: [FLOW.impl, FLOW.toSpec, FLOW.toTickets, FLOW.triageGrill],
+          }
     case 'awaiting-acceptance':
       return { primary: FLOW.verify, options: [FLOW.verify, 'code-review'] }
     case 'closing':

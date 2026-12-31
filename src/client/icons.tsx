@@ -199,6 +199,7 @@ export function Icon(props: IconProps): React.ReactElement {
 const SKILL_ICONS: Readonly<Record<string, IconName>> = {
   [FLOW.toIssue]: 'plus',
   [FLOW.triageGrill]: 'sparkle',
+  [FLOW.fix]: 'bug',
   [FLOW.toSpec]: 'target',
   [FLOW.toTickets]: 'list',
   [FLOW.assign]: 'user',

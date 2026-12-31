@@ -3,6 +3,7 @@ import type { DshLogger, SkillRegistrationLike, SkillRegistryLike } from '../dsh
 import { flowAnything } from './flow-anything.ts'
 import { flowAssign } from './flow-assign.ts'
 import { flowClose } from './flow-close.ts'
+import { buildFlowFix, flowFix } from './flow-fix.ts'
 import { flowGuide } from './flow-guide.ts'
 import { buildFlowImpl, flowImpl } from './flow-impl.ts'
 import { flowSetup } from './flow-setup.ts'
@@ -15,6 +16,7 @@ import { flowVerify } from './flow-verify.ts'
 export const FLOW_SKILL_DEFINITIONS: readonly SkillRegistrationLike[] = [
   flowToIssue,
   flowTriageGrill,
+  flowFix,
   flowToSpec,
   flowToTickets,
   flowAssign,
@@ -26,12 +28,14 @@ export const FLOW_SKILL_DEFINITIONS: readonly SkillRegistrationLike[] = [
   flowAnything,
 ]
 
-/** 按插件配置生成技能列表；autoWorktree 开启时只替换 flow-impl 的正文。 */
+/** 按插件配置生成技能列表；autoWorktree 开启时替换 flow-impl 与 flow-fix 的正文。 */
 export function flowSkillDefinitions(autoWorktree: boolean): readonly SkillRegistrationLike[] {
   if (!autoWorktree) return FLOW_SKILL_DEFINITIONS
-  return FLOW_SKILL_DEFINITIONS.map((skill) =>
-    skill.name === FLOW.impl ? buildFlowImpl(true) : skill,
-  )
+  return FLOW_SKILL_DEFINITIONS.map((skill) => {
+    if (skill.name === FLOW.impl) return buildFlowImpl(true)
+    if (skill.name === FLOW.fix) return buildFlowFix(true)
+    return skill
+  })
 }
 
 export interface FlowSkillRegistrationOptions {

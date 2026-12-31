@@ -14,6 +14,13 @@ the panel, remains the source of truth.
 Steps in brackets are optional. Keep one stage moving at a time; stop at a
 human gate instead of running ahead.
 
+Bug tickets follow their own skill path: a ticket labelled `bug` uses `/flow-fix`
+from analysis through fix delivery instead of the generic
+`/flow-triage-grill` → `/flow-to-spec` → `/flow-impl` sequence. It diagnoses,
+gets the user's confirmation and fixes in one skill; acceptance and closing are
+still handled by `/flow-verify` and `/flow-close`. The generic flow skills stay
+available when the user explicitly chooses them.
+
 | Stage | Primary skill        | Done when                                                        |
 | ----- | -------------------- | ---------------------------------------------------------------- |
 | 登记  | `/flow-to-issue`     | the original situation and request are captured as a ticket      |
@@ -38,7 +45,8 @@ The panel derives the stage from strong signals first:
   there with a progress count and a 聊聊 primary; once every child is closed it
   becomes **待结票**;
 - an unresolved `Blocked by` is only a badge. It never changes the stage; it
-  disables the implementation option and changes a blocked primary to 聊聊;
+  disables the implementation option (`/flow-impl` or `/flow-fix`) and changes a
+  blocked primary to 聊聊;
 - on GitHub and Gitea, an open PR is **实现中** while it is a draft, **待验收** once it is
   ready, and **待结票** when its current head is accepted; a requested change is
   **实现中** again. A merged PR with its issue still open is also **待结票**;
@@ -50,8 +58,12 @@ The panel derives the stage from strong signals first:
   **实现中**. Its `Status:` chooses the early stages; a newer handoff record
   moves it to **待验收**, and a later acceptance chooses **待结票** or
   **待实现** (rejected).
-- a `bug` ticket in **待分析** puts `/diagnosing-bugs` first as the primary
-  skill; other needs-triage tickets keep `/flow-triage-grill`.
+- a `bug` ticket uses `/flow-fix` as the primary skill in **待分析**,
+  **待补充**, **待实现** and **实现中**; its menu keeps 聊聊 and helper skills
+  only and drops `/flow-triage-grill`, `/flow-to-spec`, `/flow-to-tickets`,
+  `/flow-assign` and `/flow-impl`. Other tickets keep `/flow-triage-grill` in
+  **待分析**, `/flow-impl` in **待实现**/**实现中** and their existing menus.
+  **待验收** still puts `/flow-verify` first and **待结票** `/flow-close`.
 
 `needs-*` and `ready-for-*` labels describe readiness, not ownership. Keep
 `ready-for-*` when work starts; the assignee/PR signal shows that it started.
@@ -64,6 +76,46 @@ A failed claim is reported and does not block implementation; local Markdown has
 no assignee and skips the claim. After the claim, the panel derives **实现中** on
 its next refresh (at most 60 seconds while the list is visible; returning to the
 list, the page becoming visible again, or a manual refresh is immediate).
+`/flow-fix` claims at the same point in its own flow: only after the user has
+confirmed the diagnosis and acceptance criteria and the ticket is set to
+`ready-for-*`, and before changing code. It follows the same claim rules above;
+a precondition check or confirmation that has not passed must not claim.
+
+## Bug flow (`/flow-fix`)
+
+A ticket carrying the `bug` type label uses `/flow-fix` by default from
+**待分析**/**待补充** to fix delivery. The skill:
+
+- verifies the type label; a non-bug ticket stops, and a clearly mislabelled
+  one is corrected to the other mapped type with the reason recorded before
+  stopping; when unsure it leaves the label and asks;
+- stops when the ticket has an unresolved blocker;
+- reproduces and diagnoses with `/diagnosing-bugs`, sets `needs-info` when the
+  reporter must supply information, and records `## 诊断与修复方案` on the
+  ticket: root cause, fix direction, verifiable acceptance criteria (including
+  reproduction and regression checks) and open unknowns. GitHub/Gitea use a
+  new comment; local Markdown appends a section;
+- gets the user's confirmation of the root cause, fix direction and acceptance
+  criteria before changing any label, assignee or code;
+- after confirmation replaces `needs-triage`/`needs-info` with exactly one
+  `ready-for-*` (`ready-for-agent` when an AFK agent can finish, otherwise
+  `ready-for-human`), claims an unassigned GitHub/Gitea ticket, and continues
+  in the same session;
+- fixes with `/tdd` (a failing reproduction test first), leaves end-to-end
+  evidence, then delivers a ready PR with `Closes #N` or a local `## 交付`
+  record and stops. It never accepts, merges or closes; the next step is
+  `/flow-verify`;
+- when invoked again on the same ticket, resumes from the diagnosis record,
+  labels and PR/delivery signals instead of re-diagnosing;
+- stops and asks the user to choose an explicit generic-flow skill (or correct
+  the type) when the fix turns out to cross module/contract boundaries or is
+  really a new feature.
+
+`/flow-fix` is not a verification or closing skill. Acceptance stays bound to
+the revision and follows the rules below; `/flow-to-spec`, `/flow-to-tickets`,
+`/flow-assign` and `/flow-impl` are not blocked on bug tickets when the user
+explicitly invokes them, though `flow-impl` still expects a confirmed spec and
+acceptance criteria.
 
 ## PR acceptance
 
@@ -85,10 +137,10 @@ explicitly chooses that; closing still needs confirmation.
 
 ## Worktrees
 
-`flow-impl` can start each ticket in its own Git worktree. It is opt-in: the
-DIP plugin config `autoWorktree` is a boolean and defaults to `false`. With it
-off, `flow-impl` keeps committing to the current branch and never fetches,
-creates or switches a worktree. Enable it in the plugin's config row:
+`flow-impl` and `flow-fix` can start each ticket in its own Git worktree. It is
+opt-in: the DIP plugin config `autoWorktree` is a boolean and
+defaults to `false`. With it off, they keep committing to the current branch and
+never fetch, create or switch a worktree. Enable it in the plugin's config row:
 
 ```yaml
 - id: '@cwt9562/dsh-issue-panel'
@@ -97,9 +149,10 @@ creates or switches a worktree. Enable it in the plugin's config row:
     autoWorktree: true
 ```
 
-When it is on, `/flow-impl` ensures the ticket's worktree before changing
-code. Registration, analysis, spec, splitting, verification and closing do
-not trigger it.
+When it is on, `/flow-impl` and `/flow-fix` ensure the ticket's worktree before
+changing code. Registration, analysis, spec, splitting, verification and
+closing do not trigger it; `/flow-fix` does not create a worktree while it is
+still diagnosing or waiting for confirmation.
 
 - **Main ticket**: a child ticket defaults to its parent's branch and
   worktree; only an explicit instruction to build the child separately gives
@@ -137,8 +190,12 @@ These are human gates; stop and ask instead of continuing past them:
 
 - `/flow-to-spec` restates the request and gets the user's confirmation before
   publishing the spec and acceptance criteria;
-- a rejected acceptance goes back to `/flow-impl`; new scope goes back to
-  `/flow-to-spec` or `/flow-triage-grill`;
+- `/flow-fix` gets the user's confirmation of root cause, fix direction and
+  acceptance criteria before setting `ready-for-*`, claiming and changing
+  code;
+- a rejected acceptance goes back to `/flow-fix` for a bug ticket or
+  `/flow-impl` for the generic flow; new scope goes back to `/flow-to-spec` or
+  `/flow-triage-grill`;
 - `/flow-close` confirms before merging or closing. Review reminders and merge
   choices follow the repository settings and the user's choice.
 

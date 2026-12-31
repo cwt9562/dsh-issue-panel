@@ -13,6 +13,7 @@ export const TAB_KIND = 'dsh-issue-panel'
 export const FLOW = {
   toIssue: 'flow-to-issue',
   triageGrill: 'flow-triage-grill',
+  fix: 'flow-fix',
   toSpec: 'flow-to-spec',
   toTickets: 'flow-to-tickets',
   assign: 'flow-assign',
@@ -29,6 +30,7 @@ export type FlowSkillName = (typeof FLOW)[keyof typeof FLOW]
 export const FLOW_SKILL_NAMES: readonly FlowSkillName[] = [
   FLOW.toIssue,
   FLOW.triageGrill,
+  FLOW.fix,
   FLOW.toSpec,
   FLOW.toTickets,
   FLOW.assign,
@@ -54,6 +56,7 @@ export const CHAT_ACTION = 'chat'
 export const SKILL_LABELS: Readonly<Record<string, string>> = {
   [FLOW.toIssue]: '登记',
   [FLOW.triageGrill]: '分析',
+  [FLOW.fix]: '修复',
   [FLOW.toSpec]: '定票',
   [FLOW.toTickets]: '拆票',
   [FLOW.assign]: '指派',
