@@ -110,6 +110,21 @@ target.
 `needs-triage` (tracker label or local `Status: needs-triage`) and does not
 analyse, design, split, assign or set `ready-for-*`.
 
+### Asking the user
+
+Every `flow-*` skill must wait indefinitely when it asks the user a question
+through the ask tool:
+
+- If the tool schema has no `timeout` parameter (the default blocking mode),
+  call it normally and do not pass a `timeout` parameter.
+- If the schema has a `timeout` parameter (timed mode), pass `timeout: -1`.
+  Do not omit it and fall back to the default 120 seconds, and do not pass any
+  finite timeout.
+- Do not perform the next step that depends on the answer (such as creating a
+  ticket, confirming a spec, splitting or assigning, merging or closing) until
+  the user replies. A `pending` result is not an answer, approval, or skip:
+  stop and wait for the user's real reply before continuing.
+
 ## Local Markdown
 
 The local backend uses `.scratch/<feature>/issues/NN-slug.md` and
