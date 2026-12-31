@@ -191,6 +191,8 @@ export const M = {
   },
   nextSteps: {
     title: '下一步建议',
+    kicker: '下一步',
+    recommended: '推荐',
     dismiss: '收起建议',
   },
   rpc: {
