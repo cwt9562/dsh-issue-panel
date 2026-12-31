@@ -1,0 +1,167 @@
+$ pnpm run format:check && pnpm run lint && pnpm run typecheck && pnpm run deps && pnpm run files && pnpm run test
+$ prettier --check .
+Checking formatting...
+All matched files use Prettier code style!
+$ eslint --max-warnings=0 .
+$ tsc -p tsconfig.json && tsc -p src/client/tsconfig.json
+$ depcruise src --config .dependency-cruiser.json
+
+✔ no dependency violations found (92 modules, 314 dependencies cruised)
+
+$ node scripts/check-file-size.ts
+文件大小检查通过：176 个文件都不超过 1 MB
+$ vitest run --coverage
+
+ RUN  v5.1.0 D:/workspaces/dsh-issue-panel-16
+      Coverage enabled with v8
+
+ ✓ |client| src/client/tree.test.ts (2 tests) 14ms
+stderr | src/client/issue-board.test.tsx
+Your app (or one of its dependencies) is using an outdated JSX transform. Update to the modern JSX transform for faster performance: https://react.dev/link/new-jsx-transform
+
+stderr | src/client/quick-button.test.tsx
+Your app (or one of its dependencies) is using an outdated JSX transform. Update to the modern JSX transform for faster performance: https://react.dev/link/new-jsx-transform
+
+stderr | src/client/app.test.tsx
+Your app (or one of its dependencies) is using an outdated JSX transform. Update to the modern JSX transform for faster performance: https://react.dev/link/new-jsx-transform
+
+stderr | src/client/issue-row.test.tsx
+Your app (or one of its dependencies) is using an outdated JSX transform. Update to the modern JSX transform for faster performance: https://react.dev/link/new-jsx-transform
+
+stderr | src/client/stage-actions.test.tsx > StageActions > 本地验收在面板对话框里输入可选备注，确认后提交 accept
+Your app (or one of its dependencies) is using an outdated JSX transform. Update to the modern JSX transform for faster performance: https://react.dev/link/new-jsx-transform
+
+stderr | src/client/pr-card.test.tsx > PrCard > 请求评审通过面板对话框提交登录名
+Your app (or one of its dependencies) is using an outdated JSX transform. Update to the modern JSX transform for faster performance: https://react.dev/link/new-jsx-transform
+
+ ✓ |client| src/client/app.test.tsx (1 test) 524ms
+   ✓ App (1)
+     ✓ 顶部有 Issue、PR、Wiki、帮助、环境检查五个页签，帮助目前是置灰占位 520ms
+ ✓ |client| src/client/pr-card.test.tsx (4 tests) 819ms
+   ✓ PrCard (4)
+     ✓ 请求评审通过面板对话框提交登录名 607ms
+ ✓ |client| src/client/quick-button.test.tsx (5 tests) 799ms
+   ✓ QuickButton (5)
+     ✓ 正面点击用主推 skill 开新会话，只预填提示词 381ms
+ ✓ |client| src/client/stage-actions.test.tsx (4 tests) 869ms
+   ✓ StageActions (4)
+     ✓ 本地验收在面板对话框里输入可选备注，确认后提交 accept 601ms
+ ✓ |node| src/adapters/local/read.test.ts (2 tests) 183ms
+ ✓ |node| src/host/snapshot.test.ts (11 tests) 331ms
+ ✓ |node| scripts/build-pipeline.test.ts (13 tests) 424ms
+ ✓ |client| src/client/format.test.ts (3 tests) 14ms
+ ✓ |client| src/client/issue-row.test.tsx (26 tests) 2424ms
+   ✓ IssueRow (26)
+     ✓ 显示去前导零编号、两行元信息和相对更新时间 698ms
+ ✓ |node| src/adapters/gitea/read.test.ts (3 tests) 117ms
+ ✓ |node| src/host/env-check.test.ts (2 tests) 140ms
+ ✓ |node| src/host/actions.test.ts (3 tests) 550ms
+   ✓ runAction（本地） (3)
+     ✓ 拒绝本地不支持的认领与未到阶段的关票 345ms
+ ✓ |node| src/adapters/gitea/write.test.ts (8 tests) 123ms
+ ✓ |node| src/core/stage.test.ts (43 tests) 59ms
+ ✓ |node| src/core/local-records.test.ts (35 tests) 42ms
+ ✓ |node| src/adapters/github/write.test.ts (10 tests) 24ms
+ ✓ |node| src/adapters/github/read.test.ts (3 tests) 28ms
+ ✓ |node| src/adapters/gitea/connection.test.ts (5 tests) 21ms
+ ✓ |node| src/core/command.test.ts (2 tests) 12ms
+ ✓ |node| src/protocol/pr-review.test.ts (9 tests) 18ms
+ ✓ |node| src/host/skills/skill-contract.test.ts (5 tests) 16ms
+ ✓ |client| src/client/issue-board.test.tsx (11 tests) 4837ms
+   ✓ IssueBoard (11)
+     ✓ 默认未关闭桶，顶部是紧凑工作区 hero，不再有旧的布局与开关 1406ms
+     ✓ 状态筛选项独立计数；待收尾保留祖先但只显示命中的票 975ms
+     ✓ 五个状态筛选共用一个连体按钮组，全部显示所有状态的票 490ms
+     ✓ 搜索只匹配标题或编号；命中子票保留祖先，空结果可清除筛选 597ms
+     ✓ 指派人与里程碑都是单选下拉，默认项、未指派和无里程碑齐全，条件取交集 521ms
+(node:572) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ ✓ |node| scripts/release-contract.test.ts (8 tests) 12118ms
+   ✓ 发布载荷 (6)
+     ✓ npm 接受的就是这一份 tarball 1255ms
+
+ Test Files  24 passed (24)
+      Tests  218 passed (218)
+   Start at  10:53:47
+   Duration  18.46s (tests 52%, environment 34%, import 9%, worker 3%, transform 1%)
+
+    Isolate  24 workers spawned · ~1.14s startup each (spawn + environment, per file)
+             at least ~2.76s faster with isolate: false — reuses workers across files instead of one per file
+
+ % Coverage report from v8
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   73.97 |     61.8 |   72.69 |   76.03 |                   
+ adapters/gitea    |   84.69 |    72.66 |   93.05 |   88.85 |                   
+  connection.ts    |   76.06 |    72.52 |   86.66 |   81.37 | ...93-199,214,220 
+  http.ts          |    82.6 |    58.33 |      75 |   86.36 | 48,63-68          
+  read.ts          |   88.17 |    70.62 |   95.34 |   92.76 | ...49,379,470,492 
+  write.ts         |   92.45 |    83.72 |     100 |   93.61 | 153-157           
+ adapters/github   |   93.06 |    76.22 |     100 |   97.29 |                   
+  read.ts          |   91.04 |    70.37 |     100 |   96.55 | 113,167,318-319   
+  write.ts         |     100 |    94.28 |     100 |     100 | 39-44             
+ adapters/local    |   80.91 |    63.38 |    90.9 |   85.58 |                   
+  read.ts          |   80.34 |    63.07 |   89.47 |   84.69 | ...78,185-187,218 
+  write.ts         |   85.71 |    66.66 |     100 |    92.3 | 14                
+ client            |   74.08 |    60.26 |   66.66 |   75.85 |                   
+  action-colors.ts |     100 |      100 |     100 |     100 |                   
+  ...on-dialog.tsx |   96.66 |    84.61 |     100 |     100 | 56,89-102,115     
+  action-runner.ts |   91.66 |       50 |     100 |     100 | 24                
+  app.tsx          |   70.96 |    37.93 |   54.54 |   73.33 | ...67,169-183,203 
+  ...heck-view.tsx |       0 |        0 |       0 |       0 | 25-130            
+  format.ts        |   92.85 |    77.77 |     100 |     100 | 22-24,31,39,50    
+  icons.tsx        |     100 |       75 |     100 |     100 | 221               
+  index.tsx        |       0 |        0 |       0 |       0 | 67-160            
+  issue-board.tsx  |   94.05 |    92.59 |   85.71 |   94.31 | ...69-372,407-410 
+  ...l-records.tsx |       0 |        0 |       0 |       0 | 10-11             
+  issue-detail.tsx |       0 |        0 |       0 |       0 | 44-214            
+  issue-filters.ts |    93.1 |    81.57 |     100 |   95.34 | 32-33             
+  ...ist-styles.ts |     100 |      100 |     100 |     100 |                   
+  ...row-labels.ts |     100 |    77.77 |     100 |     100 | 70-71,77-80       
+  ...row-styles.ts |     100 |      100 |     100 |     100 |                   
+  issue-row.tsx    |   92.77 |    91.76 |   96.15 |   96.05 | 92-94             
+  ...tus-styles.ts |     100 |      100 |     100 |     100 |                   
+  ...cord-list.tsx |       0 |        0 |       0 |       0 | 12-67             
+  messages.ts      |   71.87 |      100 |   70.96 |   70.96 | ...57,180,192-194 
+  pr-card.tsx      |   90.32 |     87.5 |      80 |      90 | 122,181-189       
+  prompts.ts       |    87.5 |    66.66 |     100 |   85.71 | 7                 
+  quick-button.tsx |   90.74 |    82.85 |   81.81 |   91.66 | 107-110,128-131   
+  rpc.ts           |       0 |        0 |       0 |       0 | 20-67             
+  session.ts       |   63.63 |      100 |   66.66 |      70 | 15,20-21          
+  ...e-actions.tsx |   71.42 |    69.23 |   58.82 |   74.07 | 45-52,112-132,146 
+  styles.ts        |     100 |      100 |     100 |     100 |                   
+  tree.ts          |   93.75 |     92.3 |     100 |   97.14 | 69                
+  ...ssue-panel.ts |   42.85 |     8.33 |      50 |   47.36 | 27-38,53,58-66    
+  ...rrow-board.ts |   94.73 |       75 |     100 |     100 | 16,23             
+ core              |     100 |    98.39 |     100 |     100 |                   
+  command.ts       |     100 |      100 |     100 |     100 |                   
+  local-records.ts |     100 |    97.18 |     100 |     100 | 51,174            
+  stage.ts         |     100 |    99.13 |     100 |     100 | 152               
+ host              |   27.38 |     19.1 |   31.57 |   27.69 |                   
+  actions.ts       |   20.66 |    15.94 |   30.76 |   22.85 | ...,36,72-265,274 
+  command.ts       |       0 |        0 |       0 |       0 | 10-68             
+  dsh-types.ts     |       0 |        0 |       0 |       0 | 79-100            
+  env-check.ts     |   74.46 |       45 |    90.9 |   71.42 | ...13-119,131-136 
+  index.ts         |       0 |        0 |       0 |       0 | 11-61             
+  rpc.ts           |       0 |        0 |       0 |       0 | 19-131            
+  snapshot.ts      |   67.44 |    71.42 |   66.66 |   69.69 | 34,36-37,63-80    
+ host/skills       |   59.09 |        0 |   33.33 |    61.9 |                   
+  define.ts        |     100 |      100 |     100 |     100 |                   
+  flow-anything.ts |     100 |      100 |     100 |     100 |                   
+  flow-assign.ts   |     100 |      100 |     100 |     100 |                   
+  flow-close.ts    |     100 |      100 |     100 |     100 |                   
+  flow-guide.ts    |     100 |      100 |     100 |     100 |                   
+  flow-impl.ts     |     100 |      100 |     100 |     100 |                   
+  flow-setup.ts    |     100 |      100 |     100 |     100 |                   
+  flow-to-issue.ts |     100 |      100 |     100 |     100 |                   
+  flow-to-spec.ts  |     100 |      100 |     100 |     100 |                   
+  ...to-tickets.ts |     100 |      100 |     100 |     100 |                   
+  ...iage-grill.ts |     100 |      100 |     100 |     100 |                   
+  flow-verify.ts   |     100 |      100 |     100 |     100 |                   
+  index.ts         |      10 |        0 |       0 |   11.11 | 30-40             
+ protocol          |     100 |     90.9 |     100 |     100 |                   
+  pr-review.ts     |     100 |     90.9 |     100 |     100 | 39                
+  workflow.ts      |     100 |      100 |     100 |     100 |                   
+-------------------|---------|----------|---------|---------|-------------------
+CHECK_STATUS=0

@@ -106,9 +106,22 @@ already do well, including `grilling`, `diagnosing-bugs`, `research`,
 acceptance, not a separate skill. Do not create a skill just for stretching a
 target.
 
-`/flow-to-issue` only registers the original facts. It creates the ticket in
-`needs-triage` (tracker label or local `Status: needs-triage`) and does not
-analyse, design, split, assign or set `ready-for-*`.
+`/flow-to-issue` registers the original facts and infers the type from the
+reported situation and request. A clear case gets the mapped `bug` or
+`enhancement` label directly; when both are plausible it asks once with a
+recommendation and waits for an answer before creating the ticket. A successful
+registration creates the ticket with `needs-triage` (GitHub/Gitea label, or local
+`Status: needs-triage` plus the mapped type in `Labels:`) and exactly one type
+label from `triage-labels.md`; it never leaves the type empty or adds both. If
+the mapping is missing, unreadable, or the mapped label does not exist on the
+tracker, registration stops and reports what is missing instead of guessing a
+default or creating labels. It still does not analyse, design, split, assign or
+set `ready-for-*`.
+
+During analysis, `/flow-triage-grill` checks the type label. When the evidence
+clearly shows it is wrong, it replaces the label with the other mapped type and
+records the reason in the analysis; when the type is merely uncertain it leaves
+the label unchanged.
 
 ### Asking the user
 

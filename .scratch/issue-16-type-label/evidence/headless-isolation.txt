@@ -1,0 +1,13 @@
+Isolated DSH_HOME with the built local plugin linked into the headless profile.
+Command: dsh --profile headless --json "Reply with exactly OK and do not call any tools."
+Result: live model call could not run because this isolated profile has no API credential.
+
+{"type":"session","sessionId":"session-5b0ad4a4-b57e-4cdf-8f28-43081a99dcde","cwd":"D:\\workspaces\\dsh-e2e-16\\workspace"}
+{"type":"status","phase":"turn_start","turn":1}
+{"type":"status","phase":"step_start","turn":1,"step":1}
+{"type":"status","phase":"step_end","turn":1,"step":1}
+{"type":"status","phase":"turn_end","turn":1,"reason":{"kind":"error","error":{"message":"llm-deepseek: no API key for provider route \"deepseek-official\"; store DEEPSEEK_API_KEY through the credentials service (the web Models page writes it), or export DEEPSEEK_API_KEY in the launching environment","code":"MISSING_CREDENTIAL"}}}
+{"type":"final","sessionId":"session-5b0ad4a4-b57e-4cdf-8f28-43081a99dcde","reason":{"kind":"error","error":{"message":"llm-deepseek: no API key for provider route \"deepseek-official\"; store DEEPSEEK_API_KEY through the credentials service (the web Models page writes it), or export DEEPSEEK_API_KEY in the launching environment","code":"MISSING_CREDENTIAL"}},"text":""}
+dsh: MISSING_CREDENTIAL: llm-deepseek: no API key for provider route "deepseek-official"; store DEEPSEEK_API_KEY through the credentials service (the web Models page writes it), or export DEEPSEEK_API_KEY in the launching environment
+
+EXIT=1
