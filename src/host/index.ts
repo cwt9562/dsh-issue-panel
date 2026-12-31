@@ -4,6 +4,7 @@
  */
 import { PLUGIN_NAME, RPC_PATH } from '../protocol/workflow.ts'
 import { createCommandRunner } from './command.ts'
+import { Config } from './config.ts'
 import {
   readConnection,
   readSkillRegistry,
@@ -20,9 +21,11 @@ import { loadSnapshot } from './snapshot.ts'
 
 export const name = PLUGIN_NAME
 export const inject: string[] = ['subprocess']
+export { Config }
 
-export function apply(rawCtx: unknown): void {
+export function apply(rawCtx: unknown, rawConfig: unknown = {}): void {
   const ctx = rawCtx as DshContext
+  const { autoWorktree } = Config.parse(rawConfig ?? {})
   const logger = ctx.logger(PLUGIN_NAME)
   const subprocess = readSubprocess(ctx.get('subprocess'))
   if (subprocess === undefined) {
@@ -40,7 +43,10 @@ export function apply(rawCtx: unknown): void {
       logger.warn('%s', 'skills 服务不可用，flow-* 技能未注册。')
       return
     }
-    scope.effect(() => registerFlowSkills(registry, logger), `${PLUGIN_NAME}: skills`)
+    scope.effect(
+      () => registerFlowSkills(registry, logger, { autoWorktree }),
+      `${PLUGIN_NAME}: skills`,
+    )
   })
 
   ctx.inject(['connection'], (scope) => {

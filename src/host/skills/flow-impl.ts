@@ -1,10 +1,10 @@
 import { FLOW } from '../../protocol/workflow.ts'
+import type { SkillRegistrationLike } from '../dsh-types.ts'
 import { defineSkill } from './define.ts'
 
-export const flowImpl = defineSkill(
-  FLOW.impl,
-  '实现一张已定票：TDD、端到端实测证据、提交并交付（PR 或本地 Handoff）。',
-  `你负责“实现”一张已经定版的工单。先读 docs/agents/workflow.md、docs/agents/issue-tracker.md、工单与验收标准。引用可能是 #42 或本地文件路径。
+const DESCRIPTION = '实现一张已定票：TDD、端到端实测证据、提交并交付（PR 或本地 Handoff）。'
+
+const BASE_CONTENT = `你负责“实现”一张已经定版的工单。先读 docs/agents/workflow.md、docs/agents/issue-tracker.md、工单与验收标准。引用可能是 #42 或本地文件路径。
 
 开工前：
 
@@ -29,5 +29,41 @@ export const flowImpl = defineSkill(
   - 谁：可选
   不要求写 commit SHA；本地不要求一定有分支或 commit。
 
-不要自动验收、不要合并或关票。交付后停下，报告 revision（PR head 或本地改动文件）、证据、未验证项；下一步是 /flow-verify（别人实现时验收必做）。`,
-)
+不要自动验收、不要合并或关票。交付后停下，报告 revision（PR head 或本地改动文件）、证据、未验证项；下一步是 /flow-verify（别人实现时验收必做）。`
+
+const WORKTREE_RULES = `## 自动 worktree（当前插件已开启 autoWorktree）
+
+开始改代码前，先按以下规则确保这张票的工作树；不要跳过，也不要在主检出里直接改代码。
+
+### 定名与归属
+
+- 主票：当前票就是主票；如果当前票有父票，默认用父票作为主票（沿用父票的编号、slug、type 和那套分支/worktree）。只有用户在本次会话或提示里明确说“这张子票单独建 worktree”时，才改用当前子票作为主票。
+- N：GitHub/Gitea 用票号；本地 Markdown 用票文件编号（NN）。父子关系按各后端已有信号读取。
+- 分支名 = DSH 的 name = \`<type>/<N>-<slug>\`；目录固定为 \`.agents/worktrees/<type>/<N>-<slug>\`。
+- slug 必填：由主票标题生成短英文 kebab-case（约 30 字符内，只含小写字母、数字、连字符），不要省略。
+- type：主票有 bug 标签 → fix；否则有 enhancement → feat；否则 chore。
+- 不要使用旧的 \`.worktrees\` 目录。
+
+### 先检查再创建
+
+1. 当前会话已经在目标 worktree 里 → 直接在里面工作，不 fetch、不新建。
+2. 目标路径已是本仓库登记的 worktree 且分支正确 → 直接复用进入（DSH worktree 可用时用 \`enter_worktree({ name: '<type>/<N>-<slug>' })\`），不 fetch、不新建。
+3. 同名分支已存在但还没有 worktree → \`git worktree add <目标路径> <分支名>\` 挂出来复用，不重开分支。
+4. 目标路径存在但不是本仓库登记的 worktree、挂的是别的分支，或该分支已被其它 worktree 检出 → 停下并报告，不删除、不覆盖、不强制切换。
+5. 当前会话在另一张票的 worktree 中而目标不同 → 停下并提示回主检出新开会话（DSH 只能进入当前检出池里的工作树）。
+
+### 新建
+
+- 只 fetch 仓库默认分支（本仓库 \`git fetch origin main\`；默认分支按远端 HEAD 识别，默认远端 origin），不要 fetch 全部分支。fetch 失败 → 停下报错，不创建 worktree，也不要退回旧的本地 main。
+- 基于更新后的 \`origin/<默认分支>\` 创建；本地 \`main\` 引用保持不变。
+- 如果当前会话有 \`enter_worktree\` 工具（DSH worktree 开着）：调用 \`enter_worktree({ name: '<type>/<N>-<slug>', from: 'origin/<默认分支>' })\`，由 DSH 创建并进入。
+- 如果没有 \`enter_worktree\` 工具（DSH worktree 没开）：自己执行 \`git worktree add .agents/worktrees/<type>/<N>-<slug> -b <type>/<N>-<slug> origin/<默认分支>\`；会话 cwd 不会切换，之后所有命令都要在该 worktree 目录里执行（bash 的 workdir 参数，或文件用绝对路径）。
+- 子票共用父票时，不重新 fetch，也不新建 worktree。
+- 在 worktree 目录里执行 \`git push\` 和 \`gh pr create\`，保持 PR 关联（DSH 从同一会话的命令输出绑定 PR）。`
+
+export function buildFlowImpl(autoWorktree: boolean): SkillRegistrationLike {
+  const content = autoWorktree ? `${BASE_CONTENT.trimEnd()}\n\n${WORKTREE_RULES}` : BASE_CONTENT
+  return defineSkill(FLOW.impl, DESCRIPTION, content)
+}
+
+export const flowImpl = buildFlowImpl(false)

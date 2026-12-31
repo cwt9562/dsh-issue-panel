@@ -74,6 +74,54 @@ Acceptance is required when someone else implemented the ticket. When the
 same person implemented it, verification may be skipped only when the user
 explicitly chooses that; closing still needs confirmation.
 
+## Worktrees
+
+`flow-impl` can start each ticket in its own Git worktree. It is opt-in: the
+DIP plugin config `autoWorktree` is a boolean and defaults to `false`. With it
+off, `flow-impl` keeps committing to the current branch and never fetches,
+creates or switches a worktree. Enable it in the plugin's config row:
+
+```yaml
+- id: '@cwt9562/dsh-issue-panel'
+  name: '@cwt9562/dsh-issue-panel'
+  config:
+    autoWorktree: true
+```
+
+When it is on, `/flow-impl` ensures the ticket's worktree before changing
+code. Registration, analysis, spec, splitting, verification and closing do
+not trigger it.
+
+- **Main ticket**: a child ticket defaults to its parent's branch and
+  worktree; only an explicit instruction to build the child separately gives
+  it its own. A ticket without a parent uses itself.
+- **Name**: `<type>/<N>-<slug>`, where `N` is the ticket number (GitHub/Gitea)
+  or local ticket file number, and the required `slug` is a short English
+  kebab-case slug from the main ticket's title. `type` follows the main
+  ticket's labels: `bug` → `fix`, else `enhancement` → `feat`, else `chore`.
+  The branch name is also the DSH worktree `name`; the directory is
+  `.agents/worktrees/<type>/<N>-<slug>`.
+- **Create**: fetch only the default branch (`git fetch origin main` in this
+  repo; the default branch and remote default to the remote HEAD and
+  `origin`), then branch from the updated `origin/<default>` without moving
+  local `main`. A failed fetch stops with an error: no worktree is created
+  and the stale local `main` is not used. With DSH's worktree capability on
+  (the current session has the `enter_worktree` tool), call
+  `enter_worktree({ name, from: 'origin/<default>' })`; otherwise run
+  `git worktree add .agents/worktrees/<type>/<N>-<slug> -b <type>/<N>-<slug> origin/<default>`
+  and work in that directory. A child sharing its parent does not fetch or
+  create again. DSH's `forge-session` keeps binding PRs from the same
+  session's `git push` / `gh pr create` output.
+- **Reuse**: a session already in the target worktree, or a target path that
+  is a registered worktree on the expected branch, reuses it without fetch
+  or creation. An existing branch without a worktree is attached with
+  `git worktree add <path> <branch>`.
+- **Conflicts**: an occupied path that is not a registered worktree, a
+  different branch, or a branch checked out elsewhere stops with a report;
+  nothing is deleted, overwritten or switched. A session in another ticket's
+  worktree that needs a different one stops and asks for a new session from
+  the main checkout.
+
 ## Gates and skills
 
 These are human gates; stop and ask instead of continuing past them:
