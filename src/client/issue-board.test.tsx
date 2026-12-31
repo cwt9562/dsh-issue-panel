@@ -453,4 +453,70 @@ describe('IssueBoard', () => {
     expect(refresh.disabled).toBe(true)
     expect(refresh.textContent.trim()).toBe('刷新中…')
   })
+
+  it('快照刷新后保留搜索与筛选条件', () => {
+    const first = snapshot(sampleItems())
+    const view = render(
+      <IssueBoard
+        snapshot={first}
+        refreshing={false}
+        canStartSession
+        onRefresh={vi.fn()}
+        onOpen={vi.fn()}
+        onStartSession={vi.fn()}
+      />,
+    )
+    const search = screen.getByPlaceholderText<HTMLInputElement>('搜索标题或编号')
+    fireEvent.change(search, { target: { value: '子票' } })
+    fireEvent.change(screen.getByLabelText('按指派人筛选'), { target: { value: 'alice' } })
+    fireEvent.change(screen.getByLabelText('按里程碑筛选'), { target: { value: 'v2.0' } })
+    fireEvent.click(screen.getByRole('button', { name: /^全部 / }))
+
+    view.rerender(
+      <IssueBoard
+        snapshot={snapshot(sampleItems(), { fetchedAt: first.fetchedAt + 60_000 })}
+        refreshing={false}
+        canStartSession
+        onRefresh={vi.fn()}
+        onOpen={vi.fn()}
+        onStartSession={vi.fn()}
+      />,
+    )
+    expect(screen.getByPlaceholderText<HTMLInputElement>('搜索标题或编号').value).toBe('子票')
+    expect(screen.getByLabelText<HTMLSelectElement>('按指派人筛选').value).toBe('alice')
+    expect(screen.getByLabelText<HTMLSelectElement>('按里程碑筛选').value).toBe('v2.0')
+    expect(screen.getByRole('button', { name: /^全部 / }).getAttribute('aria-pressed')).toBe('true')
+    expect(screen.getByRole('button', { name: '子票修复' })).toBeTruthy()
+  })
+
+  it('快照刷新后保留父票折叠状态', () => {
+    const first = snapshot(sampleItems())
+    const view = render(
+      <IssueBoard
+        snapshot={first}
+        refreshing={false}
+        canStartSession
+        onRefresh={vi.fn()}
+        onOpen={vi.fn()}
+        onStartSession={vi.fn()}
+      />,
+    )
+    fireEvent.click(screen.getByRole('button', { name: '展开或折叠子票' }))
+    expect(screen.queryByRole('button', { name: '子票修复' })).toBeNull()
+
+    view.rerender(
+      <IssueBoard
+        snapshot={snapshot(sampleItems(), { fetchedAt: first.fetchedAt + 60_000 })}
+        refreshing={false}
+        canStartSession
+        onRefresh={vi.fn()}
+        onOpen={vi.fn()}
+        onStartSession={vi.fn()}
+      />,
+    )
+    expect(screen.queryByRole('button', { name: '子票修复' })).toBeNull()
+    expect(
+      screen.getByRole('button', { name: '展开或折叠子票' }).getAttribute('aria-expanded'),
+    ).toBe('false')
+  })
 })

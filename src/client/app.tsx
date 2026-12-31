@@ -23,6 +23,7 @@ import {
   TOP_TAB_STYLE,
 } from './styles.ts'
 import { useIssuePanel } from './use-issue-panel.ts'
+import { useListAutoRefresh } from './use-list-auto-refresh.ts'
 
 type TopTab = 'issue' | 'pr' | 'wiki' | 'help' | 'env'
 
@@ -65,6 +66,11 @@ export function App(props: AppProps): React.ReactElement {
     client,
     workspaceRoot,
   )
+  useListAutoRefresh({
+    workspaceRoot,
+    listVisible: tab === 'issue' && selectedKey === null,
+    refresh,
+  })
 
   React.useEffect(() => {
     setSelectedKey(null)

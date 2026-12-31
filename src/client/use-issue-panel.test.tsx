@@ -44,6 +44,45 @@ describe('useIssuePanel', () => {
     })
   })
 
+  it('读取在途时不追加刷新请求，完成后可以再次刷新', async () => {
+    let settle!: (value: Awaited<ReturnType<PanelClient['snapshot']>>) => void
+    const pending = new Promise<Awaited<ReturnType<PanelClient['snapshot']>>>((resolve) => {
+      settle = resolve
+    })
+    const first = panelSnapshot([], { fetchedAt: 1 })
+    const second = panelSnapshot([], { fetchedAt: 2 })
+    let calls = 0
+    const { client, snapshot } = clientWith(() => {
+      calls += 1
+      return calls === 1 ? pending : Promise.resolve({ ok: true, data: second })
+    })
+    const { result } = renderHook(() => useIssuePanel(client, ROOT))
+    expect(snapshot).toHaveBeenCalledTimes(1)
+
+    act(() => {
+      result.current.refresh()
+      result.current.refresh()
+    })
+    expect(snapshot).toHaveBeenCalledTimes(1)
+    await act(async () => {
+      settle({ ok: true, data: first })
+      await pending
+    })
+    await waitFor(() => {
+      expect(result.current.loading).toBe(false)
+    })
+    expect(result.current.snapshot).toEqual(first)
+
+    act(() => {
+      result.current.refresh()
+    })
+    await waitFor(() => {
+      expect(result.current.snapshot).toEqual(second)
+    })
+    expect(snapshot).toHaveBeenCalledTimes(2)
+    expect(snapshot).toHaveBeenLastCalledWith(ROOT, { force: true })
+  })
+
   it('prepareAction 强制读取并把最新快照交给写操作确认框', async () => {
     const old = panelSnapshot([], { fetchedAt: 1 })
     const fresh = panelSnapshot([], { fetchedAt: 2 })
