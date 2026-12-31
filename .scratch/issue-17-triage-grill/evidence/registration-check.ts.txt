@@ -1,0 +1,63 @@
+import { readFileSync } from 'node:fs'
+import { registerFlowSkills } from '../src/host/skills/index.ts'
+
+const captured: Array<{ name: string; description: string; content: string; source?: string }> = []
+let disposed = 0
+const registry = {
+  register(skill: { name: string; description: string; content: string; source?: string }) {
+    captured.push(skill)
+    return () => {
+      disposed += 1
+    }
+  },
+}
+const errors: string[] = []
+const logger = {
+  error: (...args: unknown[]) => errors.push(args.join(' ')),
+  info: () => {},
+  warn: () => {},
+  debug: () => {},
+}
+const dispose = registerFlowSkills(registry as never, logger as never)
+dispose()
+const skill = captured.find((s) => s.name === 'flow-triage-grill')
+if (!skill) throw new Error('flow-triage-grill 未注册')
+const content = skill.content
+const built = readFileSync(new URL('../lib/index.js', import.meta.url), 'utf8')
+const ascii = (text: string) =>
+  [...text]
+    .map((c) => {
+      const code = c.charCodeAt(0)
+      return code > 0x7f ? '\\u' + code.toString(16).toUpperCase().padStart(4, '0') : c
+    })
+    .join('')
+const checks: Array<[string, boolean]> = [
+  ['注册技能数量为 11', captured.length === 11],
+  ['技能名为 flow-triage-grill', skill.name === 'flow-triage-grill'],
+  ['不再出现 /grill-with-docs', !content.includes('/grill-with-docs')],
+  ['普通需求使用 /grill-me', content.includes('用 /grill-me 盘问')],
+  ['/domain-modeling 为条件性独立步骤', content.includes('只有本阶段确实需要沉淀稳定术语或决策时') && content.includes('不随盘问自动加载')],
+  ['盘问规则声明对所有分支生效', content.includes('盘问规则（对所有分支生效）')],
+  ['显式覆盖 grilling 的一轮问完前沿', content.includes('要求“一轮问完当前所有前沿问题”') && content.includes('明确覆盖它')],
+  ['一次只问最关键的 1 个问题', content.includes('一次只问当前最关键的 1 个问题')],
+  ['每问带事实背景和推荐答案', content.includes('每个问题必须附带回答它所需的事实背景和推荐答案')],
+  ['等用户回答后再问下一个', content.includes('等用户回答后再问下一个')],
+  ['盘问前不输出完整分析', content.includes('用户回答完盘问前，不输出完整分析')],
+  ['盘问前不写 ## 分析 评论', content.includes('不写“## 分析”评论')],
+  ['盘问前不推荐下一步', content.includes('也不推荐下一步')],
+  ['盘问结束后再输出分析记录并推荐下一步', content.includes('盘问结束后再输出分析记录并推荐下一步')],
+  ['盘问结束不加额外确认', content.includes('不额外加“可以出分析了吗”的确认问题')],
+  ['不问微末问题', content.includes('不问微末的问题')],
+  ['不重复票/评论/相关票/文档已定的问题', content.includes('票内正文、评论、相关票或仓库文档里已经定过的问题')],
+  ['无实质待决问题不硬凑', content.includes('不硬凑问题')],
+  ['纯取证分支可直接输出分析', content.includes('纯取证且无需用户取舍的诊断、wayfinder、research、prototype 分支，取证完成后可直接输出分析')],
+  ['保留 needs-info / wontfix / 不越界', ['needs-info', 'wontfix', '不要定版、不要拆票、不要实现、不要关票'].every((s) => content.includes(s))],
+  ['构建产物包含新提示词（esbuild 以 Unicode 转义输出）', built.includes(ascii('不问微末的问题')) && built.includes(ascii('盘问规则（对所有分支生效）'))],
+  ['构建产物包含 /grill-me 且不含 /grill-with-docs', built.includes('/grill-me') && !built.includes('/grill-with-docs')],
+  ['dispose 释放 11 个注册', disposed === 11],
+]
+for (const [label, ok] of checks) console.log(`${ok ? 'PASS' : 'FAIL'} ${label}`)
+console.log(`注册错误: ${errors.length}`)
+console.log('--- flow-triage-grill 注册内容 ---')
+console.log(content)
+if (checks.some(([, ok]) => !ok) || errors.length > 0) process.exit(1)
