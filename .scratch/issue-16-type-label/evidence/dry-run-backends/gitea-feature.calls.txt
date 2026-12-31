@@ -1,0 +1,6 @@
+labels list --repo e2e/local-test
+issues create --repo e2e/local-test --title 增加按标签筛选工单的功能 --body ## 现状
+目前只能按标题搜索工单，不能按标签筛选工单。
+
+## 需求
+增加按标签筛选工单的功能。 --labels needs-triage,type/feature
