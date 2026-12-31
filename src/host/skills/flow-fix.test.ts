@@ -106,6 +106,24 @@ describe('flow-fix 与导航、文档同步', () => {
     expect(flowSetup.content).toMatch(/flow-fix 在用户确认并设好 ready-for-\* 之后/)
   })
 
+  it('文档说明确认前只允许按需设 needs-info，并同步 PRODUCT 与本地 Markdown 文档', () => {
+    const workflow = readFileSync(
+      new URL('../../../docs/agents/workflow.md', import.meta.url),
+      'utf8',
+    )
+    const product = readFileSync(new URL('../../../PRODUCT.md', import.meta.url), 'utf8')
+    const localDoc = readFileSync(new URL('../../../docs/local-issues.md', import.meta.url), 'utf8')
+
+    expect(workflow).toMatch(/needs-info[\s\S]{0,140}only status change/)
+    expect(flowSetup.content).toMatch(/needs-info（这是确认前唯一允许的状态变更）/)
+    expect(flowSetup.content).toMatch(/确认前不改其它标签、assignee 或代码/)
+    expect(product).toMatch(/bug 票[\s\S]{0,120}「修复」/)
+    expect(product).toContain('/flow-fix')
+    expect(localDoc).toMatch(/不参与阶段推导[\s\S]{0,200}bug[\s\S]{0,120}\/flow-fix/)
+    expect(localDoc).toMatch(/禁用开工技能[\s\S]{0,120}flow-fix/)
+    expect(localDoc).toMatch(/记录由 `\/flow-impl`、`\/flow-fix`/)
+  })
+
   it('README 中英文技能表都列出 flow-fix 与 bug 流程说明', () => {
     for (const file of ['README.md', 'README.zh-CN.md']) {
       const text = readFileSync(new URL(`../../../${file}`, import.meta.url), 'utf8')

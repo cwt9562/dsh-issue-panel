@@ -105,6 +105,7 @@ describe('flow-* 技能契约', () => {
       const content = skillContent(FLOW.fix)
 
       expect(content).toMatch(/用户确认前[^。\n]*不改任何标签[^。\n]*不改 assignee[^。\n]*不改代码/)
+      expect(content).toMatch(/不改任何标签（诊断阶段按需设置 needs-info 除外）/)
       expect(content).toMatch(/每次只问[^。\n]*1 个问题/)
       expect(content).toMatch(/事实背景和推荐答案/)
       expect(content).toMatch(/把 needs-triage 或 needs-info 替换为恰好一个 ready-for-\*/)
