@@ -1,0 +1,36 @@
+真实 DSH 端到端实测记录（2026-12-31 11:47–11:57 +08:00）
+========================================================
+
+环境：DSH 0.4.1-alpha.1；临时 profile e2e20（由 web 模板创建，验证后已删除）；
+      `dsh plugin --profile e2e20 add link:D:/workspaces/dsh-issue-panel-20`；
+      `dsh --profile e2e20 --no-open --port 0 --host 127.0.0.1` 起在 http://127.0.0.1:65004/；
+      浏览器：Chrome headless + CDP 自动化；模型：DeepSeek-V4.1-Flash（DeepSeek 账号）。
+      被测插件产物 = PR head 3cedd2e 构建出的 lib/（与本次验收 revision 相同）。
+
+1. 会话 session-169a0b42-14f6-4267-8ba1-0140c0210a26（标题「按 flow-guide 确定下一步」）
+   - 用户让 agent 按 flow-guide 回答；第一次因信息不足中途提问（未输出建议块，符合约定）。
+   - 第二次给出「#20 当前标签 ready-for-agent」后，assistant/message(seq 48) 末尾包含：
+     ```dip-next-steps
+     {"suggestions":[{"label":"去实现","prompt":"/flow-impl #20"},{"label":"先拆票","prompt":"/flow-to-tickets #20"},{"label":"先指派","prompt":"/flow-assign #20"}]}
+     ```
+   - Chat 中看不到原始 dip-next-steps 代码块；输入框上方渲染「去实现 / 先拆票 / 先指派 / ×」建议条。
+     DOM：role=group aria-label=下一步建议；去实现 data-primary=true、title=/flow-impl #20；× title=收起建议。
+     截图：e2e-strip.png
+2. 点击建议「先拆票」（title=/flow-to-tickets #20）：
+   - 150ms 内建议条消失；会话日志追加 user/message `/flow-to-tickets #20`（seq 55）并进入下一轮。
+   - 随即点击「停止生成」：seq 57 assistant/attempt → step/end → turn/end，没有工具调用（未改票、未建子票）。
+   - 截图：e2e-after-click.png（可见用户消息 /flow-to-tickets #20、已停止、建议条已消失）。
+3. 新建会话 session-621015cd-4d6b-45f1-877e-5de2e762855d：
+   - 提示：「请加载 flow-guide 技能后回答：票 #20 当前标签是 ready-for-agent（待实现），下一步是什么？给出建议并收尾，不要再问我问题。」
+   - assistant/message(seq 135) 输出（基于真实票/PR 状态）：
+     ```dip-next-steps
+     {"suggestions":[{"label":"去验收 #20","prompt":"/flow-verify #20「给出自动化的下一步建议」"},{"label":"聊聊 #20","prompt":"聊聊 #20「给出自动化的下一步建议」"},{"label":"打回后去补实现","prompt":"/flow-impl #20「给出自动化的下一步建议」"}]}
+     ```
+   - Chat 中原始块不可见；输入框上方出现「去验收 #20 / 聊聊 #20 / 打回后去补实现 / ×」。
+     截图：e2e-strip-after-reload.png
+4. 刷新页面（重新打开会话）后建议条仍出现，内容相同（e2e-strip-after-reload.png 为刷新后截图）。
+5. 在输入框插入草稿「草稿」：建议条隐藏（DOM 查询 group 为 null）；清空草稿后恢复显示。
+6. 点击 ×（收起建议）：建议条隐藏；刷新页面后重新出现（收起仅为本地状态，不写回会话日志）。
+
+结果：1–6 全部符合规格；测试会话对 #20 未产生任何标签/状态/子票变更（gh issue view 20 仍为 open、ready-for-agent、无 assignee）。
+说明：本次真实端到端在 DSH Web 前端（真实浏览器、真实模型、真实 CLI 宿主）完成；未在 DSH Desktop Electron 壳内重复，桌面与 Web 共用同一客户端 bundle 与宿主插件。
