@@ -15,39 +15,40 @@ function isPageVisible(): boolean {
 
 export function useListAutoRefresh(options: ListAutoRefreshOptions): void {
   const { workspaceRoot, listVisible, refresh } = options
-  const [pageVisible, setPageVisible] = React.useState<boolean>(isPageVisible)
+  const [, setVisibilityRevision] = React.useState(0)
   const refreshRef = React.useRef(refresh)
   refreshRef.current = refresh
-  const historyRef = React.useRef<{
+  const activationRef = React.useRef<{
     readonly workspaceRoot: string | undefined
     readonly hasBeenActive: boolean
   }>({ workspaceRoot, hasBeenActive: false })
+  const watchingVisibility = workspaceRoot !== undefined && listVisible
 
   React.useEffect(() => {
+    if (!watchingVisibility) return undefined
     const update = (): void => {
-      setPageVisible(isPageVisible())
+      setVisibilityRevision((revision) => revision + 1)
     }
     document.addEventListener('visibilitychange', update)
-    update()
     return () => {
       document.removeEventListener('visibilitychange', update)
     }
-  }, [])
+  }, [watchingVisibility, workspaceRoot])
 
-  const active = workspaceRoot !== undefined && listVisible && pageVisible
+  const active = watchingVisibility && isPageVisible()
 
   React.useEffect(() => {
     if (!active) {
-      const previous = historyRef.current
-      historyRef.current = {
+      const previous = activationRef.current
+      activationRef.current = {
         workspaceRoot,
         hasBeenActive: previous.workspaceRoot === workspaceRoot ? previous.hasBeenActive : false,
       }
       return undefined
     }
-    const previous = historyRef.current
+    const previous = activationRef.current
     const returning = previous.workspaceRoot === workspaceRoot && previous.hasBeenActive
-    historyRef.current = { workspaceRoot, hasBeenActive: true }
+    activationRef.current = { workspaceRoot, hasBeenActive: true }
     if (returning) refreshRef.current()
     const timer = globalThis.setInterval(() => {
       refreshRef.current()

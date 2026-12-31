@@ -16,6 +16,7 @@ function setVisibility(state: DocumentVisibilityState): void {
 
 afterEach(() => {
   cleanup()
+  vi.restoreAllMocks()
   if (originalVisibility === undefined) {
     delete (document as { visibilityState?: DocumentVisibilityState }).visibilityState
   } else {
@@ -166,5 +167,56 @@ describe('useListAutoRefresh', () => {
       setVisibility('visible')
     })
     expect(refresh).not.toHaveBeenCalled()
+  })
+
+  it('离开列表后移除监听，返回时页面仍隐藏则不抢刷，恢复可见后立即刷新', () => {
+    vi.useFakeTimers()
+    const add = vi.spyOn(document, 'addEventListener')
+    const remove = vi.spyOn(document, 'removeEventListener')
+    const visibilityCalls = (spy: typeof add | typeof remove): number =>
+      spy.mock.calls.filter(([type]) => type === 'visibilitychange').length
+    const { refresh, rerender } = renderAuto()
+    expect(visibilityCalls(add)).toBe(1)
+
+    rerender({ workspaceRoot: ROOT, listVisible: false, refresh })
+    expect(visibilityCalls(remove)).toBe(1)
+    act(() => {
+      setVisibility('hidden')
+    })
+    rerender({ workspaceRoot: ROOT, listVisible: true, refresh })
+    expect(visibilityCalls(add)).toBe(2)
+    expect(refresh).not.toHaveBeenCalled()
+    act(() => {
+      vi.advanceTimersByTime(120_000)
+    })
+    expect(refresh).not.toHaveBeenCalled()
+
+    act(() => {
+      setVisibility('visible')
+    })
+    expect(refresh).toHaveBeenCalledTimes(1)
+    act(() => {
+      vi.advanceTimersByTime(60_000)
+    })
+    expect(refresh).toHaveBeenCalledTimes(2)
+  })
+
+  it('切换工作区与卸载时清理并重新挂载可见性监听', () => {
+    vi.useFakeTimers()
+    const add = vi.spyOn(document, 'addEventListener')
+    const remove = vi.spyOn(document, 'removeEventListener')
+    const calls = (spy: typeof add | typeof remove): readonly unknown[][] =>
+      spy.mock.calls.filter(([type]) => type === 'visibilitychange')
+    const { refresh, rerender, unmount } = renderAuto()
+    const firstAdded = calls(add)[0]?.[1]
+
+    rerender({ workspaceRoot: '/work/other', listVisible: true, refresh })
+    expect(calls(remove)[0]?.[1]).toBe(firstAdded)
+    expect(calls(add)).toHaveLength(2)
+    expect(refresh).not.toHaveBeenCalled()
+
+    unmount()
+    expect(calls(remove)).toHaveLength(2)
+    expect(calls(remove)[1]?.[1]).toBe(calls(add)[1]?.[1])
   })
 })

@@ -87,7 +87,7 @@ describe('App', () => {
       .fn<PanelClient['snapshot']>()
       .mockResolvedValueOnce({ ok: true, data: first })
       .mockReturnValueOnce(pending.promise)
-    render(
+    const view = render(
       <App
         client={clientWith(snapshot)}
         starterStore={createSessionStore()}
@@ -98,6 +98,9 @@ describe('App', () => {
     expect(screen.getByRole('button', { name: '演示工单' })).toBeTruthy()
     expect(snapshot).toHaveBeenCalledTimes(1)
     expect(snapshot).toHaveBeenCalledWith(ROOT)
+    const page = view.container.firstElementChild
+    if (!(page instanceof HTMLElement)) throw new Error('缺少面板容器')
+    page.scrollTop = 120
 
     const search = screen.getByPlaceholderText<HTMLInputElement>('搜索标题或编号')
     fireEvent.change(search, { target: { value: '演示' } })
@@ -127,6 +130,7 @@ describe('App', () => {
     expect(screen.getByRole('button', { name: '演示工单 新' })).toBeTruthy()
     expect(screen.getByRole('button', { name: '刷新' })).toBeTruthy()
     expect(search.value).toBe('演示')
+    expect(page.scrollTop).toBe(120)
   })
 
   it('进入详情暂停自动刷新，返回列表立即强制刷新', async () => {
