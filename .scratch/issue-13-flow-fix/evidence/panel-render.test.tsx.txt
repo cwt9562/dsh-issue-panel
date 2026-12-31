@@ -1,0 +1,117 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+
+import * as React from 'react'
+
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { afterEach, describe, expect, it } from 'vitest'
+
+import { buildIssueViews } from '../core/stage.ts'
+import type { IssueView, WorkItem } from '../protocol/workflow.ts'
+import { statusTagFor } from './issue-row-labels.ts'
+import { sessionPrompt } from './prompts.ts'
+import { QuickButton } from './quick-button.tsx'
+
+afterEach(cleanup)
+
+interface RawGhIssue {
+  readonly number: number
+  readonly title: string
+  readonly url: string
+  readonly state: string
+  readonly labels: readonly { readonly name: string }[]
+  readonly assignees: readonly { readonly login: string }[]
+  readonly author: { readonly login: string } | null
+  readonly createdAt: string
+  readonly updatedAt: string
+}
+
+function issueFromFile(path: string): WorkItem {
+  const raw = JSON.parse(readFileSync(path, 'utf8')) as RawGhIssue
+  return {
+    key: `github:${String(raw.number)}`,
+    ref: `#${String(raw.number)}`,
+    number: raw.number,
+    title: raw.title,
+    url: raw.url,
+    body: '',
+    state: raw.state.toLowerCase() === 'closed' ? 'closed' : 'open',
+    labels: raw.labels.map((label) => label.name),
+    milestone: null,
+    author: raw.author?.login ?? null,
+    assignees: raw.assignees.map((assignee) => assignee.login),
+    parent: null,
+    children: [],
+    blockedCount: 0,
+    createdAt: raw.createdAt,
+    updatedAt: raw.updatedAt,
+    closedAt: null,
+    source: 'github',
+    localStatus: null,
+    records: [],
+    prs: [],
+  }
+}
+
+function describeView(view: IssueView): unknown {
+  const status = view.labels.find((label) =>
+    ['needs-triage', 'needs-info', 'ready-for-agent', 'ready-for-human', 'wontfix'].includes(
+      label.toLowerCase(),
+    ),
+  )
+  const statusTag = statusTagFor(view, status ?? null)
+  render(<QuickButton item={view} canStartSession onStartSession={() => undefined} />)
+  const buttons = screen.getAllByRole('button')
+  const main = buttons[0]
+  const caret = screen.getByRole('button', { name: '选择技能' })
+  fireEvent.click(caret)
+  const menu = screen.getByRole('menu')
+  const items = within(menu).getAllByRole('menuitem')
+  const snapshot = {
+    ref: view.ref,
+    title: view.title,
+    labels: view.labels,
+    stage: view.derived.stage,
+    statusTag: { label: statusTag.label, title: statusTag.title },
+    primarySkill: view.derived.primarySkill,
+    primaryPrompt: sessionPrompt(view.derived.primarySkill, view),
+    mainButton: {
+      label: main?.textContent ?? null,
+      icon: main?.querySelector('svg')?.getAttribute('data-icon') ?? null,
+      title: main?.getAttribute('title') ?? null,
+    },
+    menu: items.map((entry) => ({
+      text: entry.textContent,
+      disabled: (entry as HTMLButtonElement).disabled,
+      icon: entry.querySelector('svg')?.getAttribute('data-icon') ?? null,
+    })),
+  }
+  cleanup()
+  return snapshot
+}
+
+describe('flow-fix 面板渲染证据', () => {
+  it('bug 与 enhancement 票的快捷按钮和菜单对照', () => {
+    const evidenceDir = join(process.cwd(), '.scratch/issue-13-flow-fix/evidence')
+    const enhancement = issueFromFile(join(evidenceDir, 'github-9-enhancement.json'))
+    const bug = {
+      ...enhancement,
+      key: 'github:14',
+      ref: '#14',
+      number: 14,
+      title: '现在不会自动修改指派人',
+      url: 'https://github.com/cwt9562/dsh-issue-panel/issues/14',
+      labels: ['bug', 'needs-triage'],
+      assignees: [],
+    }
+    const blockedBug = {
+      ...bug,
+      labels: ['bug', 'ready-for-agent'],
+      blockedCount: 1,
+    }
+    const views = buildIssueViews([enhancement, bug, blockedBug], 'cwt9562')
+    expect(views).toHaveLength(3)
+    const snapshots = views.map((view) => describeView(view))
+    console.log('EVIDENCE ' + JSON.stringify(snapshots, null, 2))
+  })
+})

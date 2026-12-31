@@ -1,0 +1,136 @@
+// #13 构建产物注册验证：对 lib/index.js 的真实 apply 做检查。
+// 运行：复制到 .tmp/registration-check.mjs 后在仓库根执行 node .tmp/registration-check.mjs
+import assert from 'node:assert/strict'
+import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
+
+const built = await import(pathToFileURL(join(process.cwd(), 'lib/index.js')).href)
+const { apply, Config } = built
+
+let failed = 0
+function check(name, fn) {
+  try {
+    fn()
+    console.log(`PASS ${name}`)
+  } catch (error) {
+    failed++
+    console.log(`FAIL ${name}: ${error.message}`)
+  }
+}
+
+check('Config 默认 autoWorktree=false', () => assert.equal(Config.parse({}).autoWorktree, false))
+check('Config 接受 autoWorktree=true', () => assert.equal(Config.parse({ autoWorktree: true }).autoWorktree, true))
+check('Config 拒绝非布尔 autoWorktree', () => {
+  assert.equal(Config.safeParse({ autoWorktree: 'true' }).success, false)
+  assert.equal(Config.safeParse({ autoWorktree: 1 }).success, false)
+})
+
+function registerWith(rawConfig) {
+  const registered = new Map()
+  const logger = { info() {}, warn() {}, error() {} }
+  const registry = {
+    register(skill) {
+      registered.set(skill.name, skill)
+      return () => registered.delete(skill.name)
+    },
+    list() {
+      return Promise.resolve([...registered.keys()].map((name) => ({ name })))
+    },
+  }
+  const subprocess = {
+    resolveExecutable: () => Promise.resolve('unused'),
+    spawn: () => {
+      throw new Error('unused')
+    },
+  }
+  const scope = {
+    get(name) {
+      return name === 'skills' ? registry : undefined
+    },
+    inject(deps, cb) {
+      if (deps.includes('skills')) cb(scope)
+      return undefined
+    },
+    effect(setup) {
+      return setup()
+    },
+  }
+  const ctx = {
+    logger: () => logger,
+    get(name) {
+      return name === 'subprocess' ? subprocess : undefined
+    },
+    inject(deps, cb) {
+      if (deps.includes('skills')) cb(scope)
+      return undefined
+    },
+    effect(setup) {
+      return setup()
+    },
+  }
+  apply(ctx, rawConfig)
+  return registered
+}
+
+const expected = [
+  'flow-to-issue',
+  'flow-triage-grill',
+  'flow-fix',
+  'flow-to-spec',
+  'flow-to-tickets',
+  'flow-assign',
+  'flow-impl',
+  'flow-verify',
+  'flow-close',
+  'flow-setup',
+  'flow-guide',
+  'flow-anything',
+]
+const off = registerWith(undefined)
+const on = registerWith({ autoWorktree: true })
+const offFix = off.get('flow-fix')?.content ?? ''
+const onFix = on.get('flow-fix')?.content ?? ''
+const onImpl = on.get('flow-impl')?.content ?? ''
+
+check('默认注册 12 个技能且含 flow-fix', () => {
+  assert.deepEqual([...off.keys()].sort(), [...expected].sort())
+  assert.equal(off.size, 12)
+  assert.equal(off.get('flow-fix')?.description, '修复 bug 工单：诊断、确认根因与验收要点、修复并交付（PR ready 或本地 Handoff）；不含验收与结票。')
+})
+check('默认 flow-fix 不含 worktree 规则', () => {
+  assert.ok(!/worktree/i.test(offFix))
+  assert.match(offFix, /## 诊断与修复方案/)
+  assert.match(offFix, /ready-for-agent/)
+  assert.match(offFix, /不要自动验收、不要合并或关票/)
+})
+check('默认 flow-fix 带无限等待与下一步建议块约定', () => {
+  assert.match(offFix, /向用户提问时必须无限等待/)
+  assert.match(offFix, /timeout: -1/)
+  assert.match(offFix, /dip-next-steps/)
+})
+check('开启 autoWorktree 后仍注册 12 个技能', () => assert.equal(on.size, 12))
+check('开启 autoWorktree 时其他技能正文不变', () => {
+  assert.equal(off.get('flow-to-spec')?.content, on.get('flow-to-spec')?.content)
+  assert.equal(off.get('flow-verify')?.content, on.get('flow-verify')?.content)
+  assert.equal(off.get('flow-anything')?.content, on.get('flow-anything')?.content)
+})
+check('开启 autoWorktree 时 flow-fix 与 flow-impl 都注入 worktree 规则', () => {
+  for (const content of [onFix, onImpl]) {
+    assert.match(content, /自动 worktree/)
+    assert.match(content, /<type>\/<N>-<slug>/)
+    assert.match(content, /\.agents\/worktrees\/<type>\/<N>-<slug>/)
+    assert.match(content, /bug 标签 → fix/)
+    assert.match(content, /git fetch origin main/)
+    assert.match(content, /enter_worktree\(\{ name: '<type>\/<N>-<slug>', from: 'origin\/<默认分支>' \}\)/)
+  }
+})
+check('开启 autoWorktree 时 flow-fix 仍保留诊断、确认、认领与恢复规则', () => {
+  assert.match(onFix, /## 诊断与修复方案/)
+  assert.match(onFix, /用户确认前：不改任何标签、不改 assignee、不改代码/)
+  assert.match(onFix, /--add-assignee @me/)
+  assert.match(onFix, /## 中断后恢复/)
+  assert.match(onFix, /\/flow-verify/)
+})
+
+console.log(`RESULT: ${failed === 0 ? 'ALL PASS' : `${failed} FAILED`}`)
+process.exitCode = failed === 0 ? 0 : 1
