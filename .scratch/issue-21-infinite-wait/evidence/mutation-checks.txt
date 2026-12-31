@@ -1,0 +1,18 @@
+=== mutation: pending-continue ===
+exit=1 (expected non-zero)
+AssertionError: expected '请先读工作区的 docs/agents/workflow.md 和 doc…' to match /pending[\s\S]{0,200}?(?:停止推进|停止|stop…/i
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+
+=== mutation: answer-continue ===
+exit=1 (expected non-zero)
+AssertionError: expected '请先读工作区的 docs/agents/workflow.md 和 doc…' to match /未收到[^。\n]*真实回答前[^。\n]*(?:不得|不能|不要|禁止…/i
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+
+=== mutation: finite-timeout ===
+exit=1 (expected non-zero)
+AssertionError: expected '请先读工作区的 docs/agents/workflow.md 和 doc…' to match /timeout\s*:\s*-1/
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+
